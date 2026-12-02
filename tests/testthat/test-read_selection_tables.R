@@ -211,3 +211,11 @@ test_that("results of BirdNET-Analyzer 2.4 and 3.0 together give a warning", {
   expect_no_warning(suppressMessages(read_selection_tables(
     d, site_from = "table_folder")))
 })
+
+test_that("the message on several audio folders shortens long lists", {
+  pred <- tibble::tibble(site = "audio",
+                         begin_path = paste0("D:\\audio\\S", 1:4, "\\a.flac"))
+  expect_message(note_several_audio_folders(pred), "S1, S2, S3, \\.\\.\\.")
+  expect_silent(note_several_audio_folders(
+    tibble::tibble(site = "x", begin_path = "a.flac")))
+})
