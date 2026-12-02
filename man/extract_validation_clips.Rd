@@ -11,6 +11,7 @@ extract_validation_clips(
   table_pattern = "^BirdNET_SelectionTable\\\\.txt$",
   per_audio_pattern = "\\\\.BirdNET\\\\.selection\\\\.table\\\\.txt$",
   site_pattern = NULL,
+  site_from = NULL,
   make_zip = TRUE,
   simulate = FALSE,
   classifier = NULL
@@ -41,6 +42,12 @@ instead of from the folder of the table. For example,
 \code{"^[^_]+_([^_]+)_"} reads \code{Campus01} from
 \code{Campinas_Campus01_20261003_074339.flac}. Use the same pattern in
 \code{\link[=list_recordings]{list_recordings()}}.}
+
+\item{site_from}{\code{NULL} or one of \code{"table_folder"} and \code{"audio_folder"}:
+take the site from the folder of the selection table or from the folder
+of the audio file in \verb{Begin Path}. \code{NULL} takes the folder of the
+table, with a message when the table of a site holds recordings from several
+folders. Cannot be combined with \code{site_pattern}.}
 
 \item{make_zip}{Logical scalar. If \code{TRUE}, zip one package per species
 (skipped when \code{simulate} is

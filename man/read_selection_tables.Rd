@@ -8,7 +8,8 @@ read_selection_tables(
   data_dir,
   table_pattern = "^BirdNET_SelectionTable\\\\.txt$",
   per_audio_pattern = "\\\\.BirdNET\\\\.selection\\\\.table\\\\.txt$",
-  site_pattern = NULL
+  site_pattern = NULL,
+  site_from = NULL
 )
 }
 \arguments{
@@ -28,6 +29,12 @@ instead of from the folder of the table. For example,
 \code{"^[^_]+_([^_]+)_"} reads \code{Campus01} from
 \code{Campinas_Campus01_20261003_074339.flac}. Use the same pattern in
 \code{\link[=list_recordings]{list_recordings()}}.}
+
+\item{site_from}{\code{NULL} or one of \code{"table_folder"} and \code{"audio_folder"}:
+take the site from the folder of the selection table or from the folder
+of the audio file in \verb{Begin Path}. \code{NULL} takes the folder of the
+table, with a message when the table of a site holds recordings from several
+folders. Cannot be combined with \code{site_pattern}.}
 }
 \value{
 A tibble (class \code{tbl_df}) with one row per prediction, the
@@ -42,28 +49,43 @@ of the folder that contains the tables. The \code{output_} prefix of BirdNET
 output folders is removed, so \verb{output_UEM/} becomes site \code{UEM}.
 }
 \details{
-The BirdNET GUI writes the Raven selection tables in one of two ways, and
-both are read:
+BirdNET-Analyzer writes the Raven selection tables in one of two ways,
+and both are read:
 \itemize{
-\item \strong{combined}: one \code{BirdNET_SelectionTable.txt} per site folder, written
-when "Combine selection tables" is checked in the output settings
-(result type "Raven selection table");
-\item \strong{one table per audio file} (the default of the GUI), named
-\verb{<audio file>.BirdNET.selection.table.txt}. The tables of a folder are
+\item \strong{one table for all recordings}, \code{BirdNET_SelectionTable.txt}. Since
+version 3.0 this is what the Batch analysis tab writes by default, for
+all the recordings of the folder analysed; version 2.4 wrote it only
+when "Combine selection tables" was checked. In this table,
+\verb{Begin Time (s)} keeps counting from the first recording to the last,
+and the time within a recording is in \verb{File Offset (s)}, which is the
+column sheepdog uses to place a detection;
+\item \strong{one table per recording}, named
+\verb{<audio file>.BirdNET.selection.table.txt}: the default of version
+2.4, and of version 3.0 when "Split tables by input file" is checked
+(\code{--split_tables} on the command line). The tables of a folder are
 stacked in the order of their file names, and the \code{Selection} column
-is renumbered from 1, as in the combined table. The tables have the
-same columns as the combined one; in them, \verb{Begin Time (s)} counts
-from the start of the audio file, like \verb{File Offset (s)}, which is
-the column sheepdog uses to place a detection.
+is renumbered from 1, as in the combined table.
 }
 
-Run BirdNET once per site, so that the tables of each site end up in
-their own folder: per-audio tables in subfolders of a site folder would be
-read as separate sites. A folder that holds a combined table is read from
-it alone, and its per-audio tables are ignored, with a message. When the
-tables of several sites share a folder, \code{site_pattern} takes the site
-from the name of the audio file of each prediction (\verb{Begin Path})
-instead.
+By default the site is the folder of the table. Run BirdNET once per
+site, so that the tables of each site end up in their own folder:
+per-audio tables in subfolders of a site folder would be read as separate
+sites. A folder that holds a combined table is read from it alone, and
+its per-audio tables are ignored, with a message.
+
+When BirdNET-Analyzer 3.0 analyses a folder with one subfolder per site,
+it writes one table for all of them, and the site has to come from the
+recordings instead: \code{site_from = "audio_folder"} takes it from the folder
+of the audio file of each prediction (\verb{Begin Path}), and \code{site_pattern}
+from the name of the audio file. When the table of a site holds
+recordings from several folders and neither is given, a message says so;
+set \code{site_from = "table_folder"} when those folders belong to one site
+(e.g. memory cards or nights).
+
+Do not mix tables written by BirdNET-Analyzer 2.4 and 3.0: the two score
+recordings differently. A warning is given when \code{data_dir} holds the
+settings files of both (\code{BirdNET_analysis_params.csv} of 2.4,
+\code{birdnet.analyze-params.csv} of 3.0).
 
 Column names are standardised to lower case without units or punctuation,
 e.g. \verb{Begin Time (s)} becomes \code{begin_time} and \verb{File Offset (s)} becomes

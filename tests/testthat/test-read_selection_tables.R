@@ -145,3 +145,69 @@ test_that("per-audio tables in the format of the BirdNET GUI are read", {
   expect_setequal(m$recording_hour, c("07", "08"))
   expect_true(all(m$recording_date == "20261003"))
 })
+
+# tabela unica de uma pasta com um subdiretorio por sitio, no formato do
+# BirdNET-Analyzer 3.0 (coluna Scientific Name, outra ordem de colunas,
+# confianca com todos os digitos, Begin Time contando de um audio ao outro);
+# valores inventados
+write_birdnet3_table <- function(dir) {
+  cab <- paste("Selection", "Begin Time (s)", "End Time (s)", "Common Name",
+               "Scientific Name", "Species Code", "Confidence", "View",
+               "Channel", "File Offset (s)", "Low Freq (Hz)",
+               "High Freq (Hz)", "Begin Path", sep = "\t")
+  linha <- function(sel, t0, off, cod, conf, audio) {
+    paste(sel, t0, t0 + 3, "Sayaca Tanager", "Thraupis sayaca", cod, conf,
+          "Spectrogram 1", 1, off, 0, 15000, audio, sep = "\t")
+  }
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c(cab,
+               linha(1, 6, 6, "saytan1", "0.81405586",
+                     "D:\\audio\\Campus01\\Campus01_20261003_074339.flac"),
+               linha(2, 3612, 12, "saytan1", "0.23031002",
+                     "D:\\audio\\Campus02\\Campus02_20261003_084339.flac")),
+             file.path(dir, "BirdNET_SelectionTable.txt"))
+}
+
+test_that("one table of BirdNET-Analyzer 3.0 for several sites is read", {
+  d <- withr::local_tempdir()
+  write_birdnet3_table(file.path(d, "audio"))
+  msgs <- testthat::capture_messages(pred <- read_selection_tables(d))
+  expect_true(any(grepl("site_from = \"audio_folder\"", msgs)))
+  expect_identical(unique(pred$site), "audio")
+  expect_true("scientific_name" %in% names(pred))
+  expect_equal(pred$confidence, c(0.81405586, 0.23031002))
+  expect_equal(pred$file_offset, c(6, 12))
+
+  pred <- suppressMessages(read_selection_tables(d,
+                                                 site_from = "audio_folder"))
+  expect_identical(pred$site, c("Campus01", "Campus02"))
+  m <- suppressMessages(select_clips(pred, n_top = 1))
+  expect_setequal(m$site, c("Campus01", "Campus02"))
+  expect_setequal(m$recording_hour, c("07", "08"))
+
+  msgs <- testthat::capture_messages(
+    read_selection_tables(d, site_from = "table_folder"))
+  expect_false(any(grepl("site_from", msgs)))
+})
+
+test_that("site_from is checked", {
+  d <- withr::local_tempdir()
+  write_birdnet3_table(file.path(d, "audio"))
+  expect_error(read_selection_tables(d, site_from = "folder"), "site_from")
+  expect_error(read_selection_tables(d, site_from = "audio_folder",
+                                     site_pattern = "^([^_]+)_"),
+               "not both")
+})
+
+test_that("results of BirdNET-Analyzer 2.4 and 3.0 together give a warning", {
+  d <- withr::local_tempdir()
+  write_birdnet3_table(file.path(d, "A"))
+  write_birdnet3_table(file.path(d, "B"))
+  file.create(file.path(d, "A", "BirdNET_analysis_params.csv"))
+  file.create(file.path(d, "B", "birdnet.analyze-params.csv"))
+  expect_warning(suppressMessages(read_selection_tables(
+    d, site_from = "table_folder")), "2.4.*3.0")
+  file.remove(file.path(d, "A", "BirdNET_analysis_params.csv"))
+  expect_no_warning(suppressMessages(read_selection_tables(
+    d, site_from = "table_folder")))
+})
