@@ -209,7 +209,7 @@ pack_clips <- function(manifest, output_dir) {
 extract_validation_clips <- function(data_dir, output_dir, ...,
                                      table_pattern = "^BirdNET_SelectionTable\\.txt$",
                                      per_audio_pattern = "\\.BirdNET\\.selection\\.table\\.txt$",
-                                     site_pattern = NULL,
+                                     site_pattern = NULL, site_from = NULL,
                                      make_zip = TRUE, simulate = FALSE,
                                      classifier = NULL) {
   check_string(output_dir, "output_dir")
@@ -225,7 +225,8 @@ extract_validation_clips <- function(data_dir, output_dir, ...,
          "folder for this round.", call. = FALSE)
   }
   selection <- read_selection_tables(data_dir, table_pattern,
-                                     per_audio_pattern, site_pattern) |>
+                                     per_audio_pattern, site_pattern,
+                                     site_from) |>
     select_clips(...)
   candidates <- attr(selection, "candidates")
   manifest <- cut_clips(selection, output_dir, simulate = simulate)
