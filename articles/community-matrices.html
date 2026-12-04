@@ -379,7 +379,7 @@ matrices and the effort table as CSV files:</p>
 <span>                                 k_min <span class="op">=</span> <span class="fl">2</span>, min_nights_month <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Matrix: 23 rows (site x month) x 5 species | rule k &gt;= 2</span></span>
 <span><span class="co">#&gt; Effort: 23 site x month cells included; 1 dropped for having &lt; 5 recorded nights (see effort_site_month.csv)</span></span>
-<span><span class="co">#&gt; Files in: /tmp/Rtmp4JGf9j/community_matrices</span></span>
+<span><span class="co">#&gt; Files in: /tmp/Rtmp1dCeJf/community_matrices</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "count_matrix_site_month_k2.csv"     "effort_site_month.csv"             </span></span>
 <span><span class="co">#&gt; [3] "frequency_matrix_site_month_k2.csv"</span></span></code></pre></div>
@@ -567,15 +567,13 @@ model without season (<code><a href="https://rdrr.io/r/stats/anova.html" class="
 <span>                           row.eff <span class="op">=</span> <span class="op">~</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">site</span><span class="op">)</span>, studyDesign <span class="op">=</span> <span class="va">design</span>,</span>
 <span>                           starting.val <span class="op">=</span> <span class="st">"zero"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning in gllvm::gllvm(y = Y, X = X, formula = ~season, family = "binomial", : There are responses full of zeros.</span></span>
-<span><span class="co">#&gt; Warning in se.gllvm(out): 2 parameter(s) have negative variance estimates (b</span></span>
-<span><span class="co">#&gt; x2). The model likely has not converged - consider re-fitting.</span></span>
+<span><span class="co">#&gt; Warning in se.gllvm(out): 1 parameter(s) have negative variance estimates (b</span></span>
+<span><span class="co">#&gt; x1). The model likely has not converged - consider re-fitting.</span></span>
 <span><span class="va">fit_null</span>   <span class="op">&lt;-</span> <span class="fu">gllvm</span><span class="fu">::</span><span class="fu"><a href="https://jenniniku.github.io/gllvm/reference/gllvm.html" class="external-link">gllvm</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">Y</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, Ntrials <span class="op">=</span> <span class="va">Nt</span>,</span>
 <span>                           num.lv <span class="op">=</span> <span class="fl">1</span>, row.eff <span class="op">=</span> <span class="op">~</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">site</span><span class="op">)</span>,</span>
 <span>                           studyDesign <span class="op">=</span> <span class="va">design</span>,</span>
 <span>                           starting.val <span class="op">=</span> <span class="st">"zero"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning in gllvm::gllvm(y = Y, family = "binomial", Ntrials = Nt, num.lv = 1, : There are responses full of zeros.</span></span>
-<span><span class="co">#&gt; Warning in se.gllvm(out): 1 parameter(s) have negative variance estimates</span></span>
-<span><span class="co">#&gt; (log_sigma x1). The model likely has not converged - consider re-fitting.</span></span>
 <span><span class="va">lrt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit_null</span>, <span class="va">fit_season</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Model  1 :  y ~ NULL </span></span>
 <span><span class="co">#&gt; Model  2 :  ~ season</span></span></code></pre></div>
@@ -596,13 +594,13 @@ the logit scale) and their 95% Wald intervals:</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">estimate</span><span class="op">:</span><span class="va">upper</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
-<span><span class="co">#&gt;   species estimate  lower  upper</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> boa_ran     1.01  0.392  1.62 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ela_bic    49.5  49.5   49.5  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> lep_fus    -<span style="color: #BB0000;">4.57</span> -<span style="color: #BB0000;">4.57</span>  -<span style="color: #BB0000;">4.57</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> lep_pod    -<span style="color: #BB0000;">2.39</span> -<span style="color: #BB0000;">4.18</span>  -<span style="color: #BB0000;">0.601</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> phy_cuv     5     1.97   8.03</span></span></code></pre></div>
+<span><span class="co">#&gt;   species estimate  lower upper</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> boa_ran     1.01  0.392  1.62</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ela_bic    38.7  38.7   38.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> lep_fus    -<span style="color: #BB0000;">3.38</span> -<span style="color: #BB0000;">3.38</span>  -<span style="color: #BB0000;">3.38</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> lep_pod    -<span style="color: #BB0000;">2.4</span>  -<span style="color: #BB0000;">4.2</span>   -<span style="color: #BB0000;">0.6</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> phy_cuv     4.95  1.94   7.96</span></span></code></pre></div>
 <p>The negative coefficient of lep_fus, lep_pod matches its preference
 for the dry season in the simulation. The estimate of ela_bic is large
 and its interval is degenerate: the species was detected in every

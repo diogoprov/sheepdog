@@ -120,7 +120,7 @@ folder:</p>
     card1/BAI01_20211001_190000.wav
     card2/...
 birdnet/                          BirdNET output, one run per site
-  ARA/BirdNET_SelectionTable.txt  a combined table per site, or
+  ARA/BirdNET_SelectionTable.txt  one table for all recordings, or
   BAI/BAI01_20211001_190000.BirdNET.selection.table.txt
                                   one table per audio file
 validation/                       what sheepdog writes
@@ -137,8 +137,17 @@ root. Recordings are only read, never moved or renamed.</li>
 the selection tables of each site end up in their own folder:
 <code><a href="../reference/read_selection_tables.html">read_selection_tables()</a></code> takes the site from the name of the
 folder that holds the tables (the prefix <code>output_</code> is
-dropped). Both the combined table and the per-audio tables of the
-BirdNET GUI are read.</li>
+dropped). Both the table for all recordings
+(<code>BirdNET_SelectionTable.txt</code>) and the per-audio tables of
+BirdNET-Analyzer are read.</li>
+<li>
+<strong>One run for all sites.</strong> BirdNET-Analyzer 3.0 writes
+one table for all the recordings of the folder analysed. If you analysed
+the root folder of the audio, with one subfolder per site, give
+<code>site_from = "audio_folder"</code> to
+<code><a href="../reference/read_selection_tables.html">read_selection_tables()</a></code>: the site is then the folder of
+each recording in <code>Begin Path</code>. Do not mix tables of
+BirdNET-Analyzer 2.4 and 3.0, which score recordings differently.</li>
 <li>
 <strong>Several sites in one folder.</strong> When the recordings or
 the tables of several sites sit in the same folder, give
@@ -215,9 +224,9 @@ audio folders instead. Here on a small simulated tree:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 2</span></span></span>
 <span><span class="co">#&gt;   site  source_audio                                             </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ARA   /tmp/RtmpWSuALy/audio/ARA/ARA01_20211001_190000.wav      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ARA   /tmp/RtmpWSuALy/audio/ARA/ARA01_20211001_200000.wav      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> BAI   /tmp/RtmpWSuALy/audio/BAI/card1/BAI01_20211001_190000.wav</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ARA   /tmp/RtmpAGh7wG/audio/ARA/ARA01_20211001_190000.wav      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ARA   /tmp/RtmpAGh7wG/audio/ARA/ARA01_20211001_200000.wav      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> BAI   /tmp/RtmpAGh7wG/audio/BAI/card1/BAI01_20211001_190000.wav</span></span></code></pre></div>
 <p>The paths must match <code>Begin Path</code>. When the list is built
 on a computer other than the one that ran BirdNET, rewrite the prefix
 with <code>remap_from</code> and <code>remap_to</code>, and give the

@@ -88,7 +88,8 @@ output folders is removed, so <code>output_UEM/</code> becomes site <code>UEM</c
 <span>  <span class="va">data_dir</span>,</span>
 <span>  table_pattern <span class="op">=</span> <span class="st">"^BirdNET_SelectionTable\\.txt$"</span>,</span>
 <span>  per_audio_pattern <span class="op">=</span> <span class="st">"\\.BirdNET\\.selection\\.table\\.txt$"</span>,</span>
-<span>  site_pattern <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  site_pattern <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  site_from <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -120,6 +121,14 @@ instead of from the folder of the table. For example,
 <code>Campinas_Campus01_20261003_074339.flac</code>. Use the same pattern in
 <code><a href="list_recordings.html">list_recordings()</a></code>.</p></dd>
 
+
+<dt id="arg-site-from">site_from<a class="anchor" aria-label="anchor" href="#arg-site-from"></a></dt>
+<dd><p><code>NULL</code> or one of <code>"table_folder"</code> and <code>"audio_folder"</code>:
+take the site from the folder of the selection table or from the folder
+of the audio file in <code>Begin Path</code>. <code>NULL</code> takes the folder of the
+table, with a message when the table of a site holds recordings from several
+folders. Cannot be combined with <code>site_pattern</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -130,24 +139,37 @@ columns <code>begin_time</code>, <code>end_time</code>, <code>species_code</code
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The BirdNET GUI writes the Raven selection tables in one of two ways, and
-both are read:</p><ul><li><p><strong>combined</strong>: one <code>BirdNET_SelectionTable.txt</code> per site folder, written
-when "Combine selection tables" is checked in the output settings
-(result type "Raven selection table");</p></li>
-<li><p><strong>one table per audio file</strong> (the default of the GUI), named
-<code>&lt;audio file&gt;.BirdNET.selection.table.txt</code>. The tables of a folder are
+    <p>BirdNET-Analyzer writes the Raven selection tables in one of two ways,
+and both are read:</p><ul><li><p><strong>one table for all recordings</strong>, <code>BirdNET_SelectionTable.txt</code>. Since
+version 3.0 this is what the Batch analysis tab writes by default, for
+all the recordings of the folder analysed; version 2.4 wrote it only
+when "Combine selection tables" was checked. In this table,
+<code>Begin Time (s)</code> keeps counting from the first recording to the last,
+and the time within a recording is in <code>File Offset (s)</code>, which is the
+column sheepdog uses to place a detection;</p></li>
+<li><p><strong>one table per recording</strong>, named
+<code>&lt;audio file&gt;.BirdNET.selection.table.txt</code>: the default of version
+2.4, and of version 3.0 when "Split tables by input file" is checked
+(<code>--split_tables</code> on the command line). The tables of a folder are
 stacked in the order of their file names, and the <code>Selection</code> column
-is renumbered from 1, as in the combined table. The tables have the
-same columns as the combined one; in them, <code>Begin Time (s)</code> counts
-from the start of the audio file, like <code>File Offset (s)</code>, which is
-the column sheepdog uses to place a detection.</p></li>
-</ul><p>Run BirdNET once per site, so that the tables of each site end up in
-their own folder: per-audio tables in subfolders of a site folder would be
-read as separate sites. A folder that holds a combined table is read from
-it alone, and its per-audio tables are ignored, with a message. When the
-tables of several sites share a folder, <code>site_pattern</code> takes the site
-from the name of the audio file of each prediction (<code>Begin Path</code>)
-instead.</p>
+is renumbered from 1, as in the combined table.</p></li>
+</ul><p>By default the site is the folder of the table. Run BirdNET once per
+site, so that the tables of each site end up in their own folder:
+per-audio tables in subfolders of a site folder would be read as separate
+sites. A folder that holds a combined table is read from it alone, and
+its per-audio tables are ignored, with a message.</p>
+<p>When BirdNET-Analyzer 3.0 analyses a folder with one subfolder per site,
+it writes one table for all of them, and the site has to come from the
+recordings instead: <code>site_from = "audio_folder"</code> takes it from the folder
+of the audio file of each prediction (<code>Begin Path</code>), and <code>site_pattern</code>
+from the name of the audio file. When the table of a site holds
+recordings from several folders and neither is given, a message says so;
+set <code>site_from = "table_folder"</code> when those folders belong to one site
+(e.g. memory cards or nights).</p>
+<p>Do not mix tables written by BirdNET-Analyzer 2.4 and 3.0: the two score
+recordings differently. A warning is given when <code>data_dir</code> holds the
+settings files of both (<code>BirdNET_analysis_params.csv</code> of 2.4,
+<code>birdnet.analyze-params.csv</code> of 3.0).</p>
 <p>Column names are standardised to lower case without units or punctuation,
 e.g. <code>Begin Time (s)</code> becomes <code>begin_time</code> and <code>File Offset (s)</code> becomes
 <code>file_offset</code>.</p>

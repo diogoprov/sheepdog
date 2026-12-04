@@ -19,7 +19,7 @@ folder:
         card1/BAI01_20211001_190000.wav
         card2/...
     birdnet/                          BirdNET output, one run per site
-      ARA/BirdNET_SelectionTable.txt  a combined table per site, or
+      ARA/BirdNET_SelectionTable.txt  one table for all recordings, or
       BAI/BAI01_20211001_190000.BirdNET.selection.table.txt
                                       one table per audio file
     validation/                       what sheepdog writes
@@ -34,8 +34,17 @@ folder:
   tables of each site end up in their own folder:
   [`read_selection_tables()`](https://provetelab.org/sheepdog/reference/read_selection_tables.md)
   takes the site from the name of the folder that holds the tables (the
-  prefix `output_` is dropped). Both the combined table and the
-  per-audio tables of the BirdNET GUI are read.
+  prefix `output_` is dropped). Both the table for all recordings
+  (`BirdNET_SelectionTable.txt`) and the per-audio tables of
+  BirdNET-Analyzer are read.
+- **One run for all sites.** BirdNET-Analyzer 3.0 writes one table for
+  all the recordings of the folder analysed. If you analysed the root
+  folder of the audio, with one subfolder per site, give
+  `site_from = "audio_folder"` to
+  [`read_selection_tables()`](https://provetelab.org/sheepdog/reference/read_selection_tables.md):
+  the site is then the folder of each recording in `Begin Path`. Do not
+  mix tables of BirdNET-Analyzer 2.4 and 3.0, which score recordings
+  differently.
 - **Several sites in one folder.** When the recordings or the tables of
   several sites sit in the same folder, give `site_pattern`, a regular
   expression with the site in parentheses, to
@@ -118,9 +127,9 @@ rec
 #> # A tibble: 3 × 2
 #>   site  source_audio                                             
 #>   <chr> <chr>                                                    
-#> 1 ARA   /tmp/RtmpWSuALy/audio/ARA/ARA01_20211001_190000.wav      
-#> 2 ARA   /tmp/RtmpWSuALy/audio/ARA/ARA01_20211001_200000.wav      
-#> 3 BAI   /tmp/RtmpWSuALy/audio/BAI/card1/BAI01_20211001_190000.wav
+#> 1 ARA   /tmp/RtmpAGh7wG/audio/ARA/ARA01_20211001_190000.wav      
+#> 2 ARA   /tmp/RtmpAGh7wG/audio/ARA/ARA01_20211001_200000.wav      
+#> 3 BAI   /tmp/RtmpAGh7wG/audio/BAI/card1/BAI01_20211001_190000.wav
 ```
 
 The paths must match `Begin Path`. When the list is built on a computer

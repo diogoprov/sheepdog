@@ -2,6 +2,22 @@
 
 ## sheepdog (development version)
 
+- [`read_selection_tables()`](https://provetelab.org/sheepdog/reference/read_selection_tables.md)
+  and
+  [`extract_validation_clips()`](https://provetelab.org/sheepdog/reference/extract_validation_clips.md)
+  follow the output of BirdNET-Analyzer 3.0, which writes one selection
+  table for all the recordings of the folder analysed. The new argument
+  `site_from = "audio_folder"` takes the site from the folder of each
+  recording in `Begin Path`, for a single run over one subfolder per
+  site; a message says when the table of a site holds recordings from
+  several folders. A warning is given when the settings files of
+  BirdNET-Analyzer 2.4 and 3.0 sit under the same folder, since the two
+  versions score recordings differently. The other changes of the 3.0
+  tables (the `Scientific Name` column, the new column order,
+  confidences with all their digits and `Begin Time (s)` counting across
+  recordings) need no change: sheepdog reads columns by name and places
+  detections by `File Offset (s)`.
+
 - [`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
   writes schema 1.5, which only adds to 1.4: `identity` and
   `identity_certainty` in `validation.csv`, the identity a reviewer gave

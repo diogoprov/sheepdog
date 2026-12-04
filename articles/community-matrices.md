@@ -309,7 +309,7 @@ mats <- build_community_matrices(history_file, out, core_species = core,
                                  k_min = 2, min_nights_month = 5)
 #> Matrix: 23 rows (site x month) x 5 species | rule k >= 2
 #> Effort: 23 site x month cells included; 1 dropped for having < 5 recorded nights (see effort_site_month.csv)
-#> Files in: /tmp/Rtmp4JGf9j/community_matrices
+#> Files in: /tmp/Rtmp1dCeJf/community_matrices
 list.files(out)
 #> [1] "count_matrix_site_month_k2.csv"     "effort_site_month.csv"             
 #> [3] "frequency_matrix_site_month_k2.csv"
@@ -531,15 +531,13 @@ fit_season <- gllvm::gllvm(y = Y, X = X, formula = ~ season,
                            row.eff = ~ (1 | site), studyDesign = design,
                            starting.val = "zero", seed = 2026)
 #> Warning in gllvm::gllvm(y = Y, X = X, formula = ~season, family = "binomial", : There are responses full of zeros.
-#> Warning in se.gllvm(out): 2 parameter(s) have negative variance estimates (b
-#> x2). The model likely has not converged - consider re-fitting.
+#> Warning in se.gllvm(out): 1 parameter(s) have negative variance estimates (b
+#> x1). The model likely has not converged - consider re-fitting.
 fit_null   <- gllvm::gllvm(y = Y, family = "binomial", Ntrials = Nt,
                            num.lv = 1, row.eff = ~ (1 | site),
                            studyDesign = design,
                            starting.val = "zero", seed = 2026)
 #> Warning in gllvm::gllvm(y = Y, family = "binomial", Ntrials = Nt, num.lv = 1, : There are responses full of zeros.
-#> Warning in se.gllvm(out): 1 parameter(s) have negative variance estimates
-#> (log_sigma x1). The model likely has not converged - consider re-fitting.
 lrt <- anova(fit_null, fit_season)
 #> Model  1 :  y ~ NULL 
 #> Model  2 :  ~ season
@@ -565,13 +563,13 @@ season_coef |>
   dplyr::mutate(dplyr::across(estimate:upper, \(x) signif(x, 3))) |>
   tibble::as_tibble()
 #> # A tibble: 5 × 4
-#>   species estimate  lower  upper
-#>   <chr>      <dbl>  <dbl>  <dbl>
-#> 1 boa_ran     1.01  0.392  1.62 
-#> 2 ela_bic    49.5  49.5   49.5  
-#> 3 lep_fus    -4.57 -4.57  -4.57 
-#> 4 lep_pod    -2.39 -4.18  -0.601
-#> 5 phy_cuv     5     1.97   8.03
+#>   species estimate  lower upper
+#>   <chr>      <dbl>  <dbl> <dbl>
+#> 1 boa_ran     1.01  0.392  1.62
+#> 2 ela_bic    38.7  38.7   38.7 
+#> 3 lep_fus    -3.38 -3.38  -3.38
+#> 4 lep_pod    -2.4  -4.2   -0.6 
+#> 5 phy_cuv     4.95  1.94   7.96
 ```
 
 The negative coefficient of lep_fus, lep_pod matches its preference for

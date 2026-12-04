@@ -15,6 +15,7 @@ extract_validation_clips(
   table_pattern = "^BirdNET_SelectionTable\\.txt$",
   per_audio_pattern = "\\.BirdNET\\.selection\\.table\\.txt$",
   site_pattern = NULL,
+  site_from = NULL,
   make_zip = TRUE,
   simulate = FALSE,
   classifier = NULL
@@ -57,6 +58,14 @@ extract_validation_clips(
   `"^[^_]+_([^_]+)_"` reads `Campus01` from
   `Campinas_Campus01_20261003_074339.flac`. Use the same pattern in
   [`list_recordings()`](https://provetelab.org/sheepdog/reference/list_recordings.md).
+
+- site_from:
+
+  `NULL` or one of `"table_folder"` and `"audio_folder"`: take the site
+  from the folder of the selection table or from the folder of the audio
+  file in `Begin Path`. `NULL` takes the folder of the table, with a
+  message when the table of a site holds recordings from several
+  folders. Cannot be combined with `site_pattern`.
 
 - make_zip:
 
@@ -123,8 +132,8 @@ man <- extract_validation_clips(file.path(ex, "birdnet"),
 #> Simulating the cut of 4099 clips...
 #>   audio_not_found: 4099
 #> Warning: Some clips were not created - check the `status` column of the manifest and the path remapping (remap_from/remap_to).
-#> Manifest written to /tmp/RtmpnYqzB0/validation/clip_manifest.csv
-#> Done! The clips in /tmp/RtmpnYqzB0/validation/clips are ready for validation in the BirdNET GUI (review).
+#> Manifest written to /tmp/RtmprecdqS/validation/clip_manifest.csv
+#> Done! The clips in /tmp/RtmprecdqS/validation/clips are ready for validation in the BirdNET GUI (review).
 table(man$status)
 #> 
 #> audio_not_found 

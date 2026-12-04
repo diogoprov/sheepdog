@@ -22,8 +22,9 @@ library(sheepdog)
 
 Each site folder holds a `BirdNET_SelectionTable.txt` that concatenates
 the predictions of the custom classifier on every recording of the site.
-It is written by the BirdNET GUI when “Combine selection tables” is
-checked in the output settings. By default the GUI writes one table per
+It is the default output of BirdNET-Analyzer 3.0 (version 2.4 wrote it
+when “Combine selection tables” was checked). With “Split tables by
+input file” (the default of version 2.4), BirdNET writes one table per
 audio file instead; sheepdog reads those too and stacks the tables of
 each site folder. The recordings live on a NAS mapped as `N:/` on
 Windows; on a Mac the same paths are remapped.

@@ -91,6 +91,7 @@ species. This is the function form of the v1.2.0 script
 <span>  table_pattern <span class="op">=</span> <span class="st">"^BirdNET_SelectionTable\\.txt$"</span>,</span>
 <span>  per_audio_pattern <span class="op">=</span> <span class="st">"\\.BirdNET\\.selection\\.table\\.txt$"</span>,</span>
 <span>  site_pattern <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  site_from <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  make_zip <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  simulate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  classifier <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -136,6 +137,14 @@ instead of from the folder of the table. For example,
 <code>"^[^_]+_([^_]+)_"</code> reads <code>Campus01</code> from
 <code>Campinas_Campus01_20261003_074339.flac</code>. Use the same pattern in
 <code><a href="list_recordings.html">list_recordings()</a></code>.</p></dd>
+
+
+<dt id="arg-site-from">site_from<a class="anchor" aria-label="anchor" href="#arg-site-from"></a></dt>
+<dd><p><code>NULL</code> or one of <code>"table_folder"</code> and <code>"audio_folder"</code>:
+take the site from the folder of the selection table or from the folder
+of the audio file in <code>Begin Path</code>. <code>NULL</code> takes the folder of the
+table, with a message when the table of a site holds recordings from several
+folders. Cannot be combined with <code>site_pattern</code>.</p></dd>
 
 
 <dt id="arg-make-zip">make_zip<a class="anchor" aria-label="anchor" href="#arg-make-zip"></a></dt>
@@ -200,8 +209,8 @@ reads it, so keep it with the manifest.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Simulating the cut of 4099 clips...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   audio_not_found: 4099</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Some clips were not created - check the `status` column of the manifest and the path remapping (remap_from/remap_to).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Manifest written to /tmp/RtmpnYqzB0/validation/clip_manifest.csv</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Done! The clips in /tmp/RtmpnYqzB0/validation/clips are ready for validation in the BirdNET GUI (review).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Manifest written to /tmp/RtmprecdqS/validation/clip_manifest.csv</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Done! The clips in /tmp/RtmprecdqS/validation/clips are ready for validation in the BirdNET GUI (review).</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">man</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> audio_not_found </span>

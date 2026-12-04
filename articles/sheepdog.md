@@ -24,13 +24,16 @@ overlap those of true detections. The generator is
 (`N:\pam\audio\...`); the audio files themselves are not distributed.
 
 The example has one combined selection table per site,
-`BirdNET_SelectionTable.txt`. To get it, run BirdNET once per site with
-“Raven selection table” as the result type and “Combine selection
-tables” checked in the output settings. By default the GUI writes one
-table per audio file instead (`<audio>.BirdNET.selection.table.txt`).
-sheepdog reads those too: the tables of each site folder are stacked,
-and the `Selection` column is renumbered, with the same result as the
-combined table.
+`BirdNET_SelectionTable.txt`. BirdNET-Analyzer 3.0 writes it by default
+when you run the Batch analysis once per site with “Raven selection
+table” as the result type (version 2.4 wrote it only with “Combine
+selection tables” checked). With “Split tables by input file” checked
+(the default of version 2.4), BirdNET writes one table per audio file
+instead (`<audio>.BirdNET.selection.table.txt`). sheepdog reads those
+too: the tables of each site folder are stacked, and the `Selection`
+column is renumbered, with the same result as the combined table. If you
+analysed all sites in one run, see `site_from` in
+[`?read_selection_tables`](https://provetelab.org/sheepdog/reference/read_selection_tables.md).
 
 ``` r
 
