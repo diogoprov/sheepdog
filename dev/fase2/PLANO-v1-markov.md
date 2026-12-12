@@ -1736,6 +1736,121 @@ referência. As conclusões do bootstrap, das faixas e da cobertura de ψ
 (critério 2) não devem mudar (interpretação; não rodadas de novo). A frase
 do JAV sobre o sorteio deve descrever o desenho ponderado por mês e hora.
 
+### Verificação só acima do limiar: desenho (12/12/2026, fixado antes da rodada completa)
+
+Item 2 do plano de 11/12/2026. A rodada aleatória do FrogNet, que vai
+testar o critério 3, é `random_detections` com limiar 0,5: só há minutos
+verificados com score ≥ 0,5. A pergunta é se o v1 identifica ψ quando a
+verificação não cobre os scores de baixo. `sim_trunc.R`, no Mac.
+
+* **Banco de teste:** a estrutura do Curiango e os geradores calibrados da
+  simulação de ψ (`sim_psi_core.R`, `simpsi_inputs.rds`), cenários `ind`
+  e `pers0`. O "limiar" é o limite da faixa de cima (0,4). Abaixo dele
+  está 47% da massa de f₁, então o teste é duro.
+* **Braço A (faixas, referência):** verificação estratificada nas 5 faixas,
+  como o ct12 (960 minutos), pesos N_b / n_b, emissões por faixa
+  (`emis_bins`).
+* **Braço B (truncado):** verificação só na faixa de cima, 65 minutos ao
+  acaso (a rodada do FrogNet tem 1.033 ocasiões para 16 espécies). As
+  faixas de baixo viram uma categoria só, com f₁ ≈ 0: o modelo descreve o
+  canto detectável acima do limiar (θ' = θ × recall), e ψ continua sendo a
+  ocupação.
+* Os dois braços usam o mesmo conjunto (mesmas sementes de canto e
+  faixas). **20 conjuntos por cenário**, sem bootstrap do estágio 1 (a
+  pergunta é de viés), 2 cadeias de 500 + 500: 80 ajustes, ~7,5 min cada,
+  ~1 h com 10 workers.
+* **Critério:** B serve para o critério 3 se |viés da mediana de ψ̄| ≤ 0,05
+  nos dois cenários, a mesma tolerância do critério 2. A cobertura é
+  reportada só como informação, porque sem o bootstrap do estágio 1 o
+  intervalo é estreito demais.
+* **Se B reprovar:** a rodada aleatória do FrogNet, como está, não testa o
+  critério 3 com o v1. As saídas seriam verificar também abaixo do limiar
+  (`score_bands`, ou `random_detections` com limiar baixo) ou testar o
+  critério 3 em outro conjunto.
+* **Transparência:** um piloto com o conjunto 1 de cada cenário rodou
+  antes deste registro, para medir o tempo. No `ind`, B deu ψ̄ 0,41
+  (0,38 a 0,44) contra 0,56 verdadeiro, e A deu 0,54 (0,51 a 0,59). No
+  `pers0`, B deu 0,41 (0,39 a 0,44) contra 0,44, e A deu 0,44. O critério
+  acima foi escrito depois de ver o piloto, mas é o mesmo do critério 2.
+
+### Verificação só acima do limiar: resultados (12/12/2026)
+
+`sim_trunc.R`, 80 ajustes no Mac (10 workers, 1 h 48 min), nenhum erro e
+nenhuma divergência. `Rscript dev/fase2/sim_trunc.R summary
+dev/fase2/results/sim_trunc`:
+
+| Cenário | Braço | ψ̄ | Viés (EP) | Cob. 90% | Largura 90% |
+|---|---|---|---|---|---|
+| `ind` | A (faixas) | 0,560 | 0,003 (0,006) | 0,85 | 0,09 |
+| `pers0` | A (faixas) | 0,441 | −0,002 (0,005) | 0,60 | 0,05 |
+| `ind` | B (truncado) | 0,560 | −0,149 (0,004) | 0,00 | 0,05 |
+| `pers0` | B (truncado) | 0,441 | −0,009 (0,005) | 0,70 | 0,05 |
+
+* **B reprova** pelo critério fixado: o viés de −0,15 no `ind` passa
+  muito da tolerância de 0,05. Em `pers0` o viés é pequeno.
+* A cobertura sem o bootstrap do estágio 1 é baixa mesmo no braço A
+  (0,60 em `pers0`), como esperado: ela é só informativa aqui.
+* Interpretação minha, não testada: no braço B o processo observado é o
+  canto que cai na faixa de cima. No `ind` a faixa de cada minuto com
+  canto é sorteada de forma independente, então esse processo é o canto
+  em surtos (ρ alto) desbastado ao acaso, e ele deixa de ser Markov de
+  primeira ordem. O modelo superestima a detecção por noite e põe
+  sítio-noites ocupados com pouco canto alto como desocupados. No `pers0`
+  a faixa se repete dentro do surto, o desbaste preserva os surtos, e o
+  viés some. O viés depende, portanto, de como o score se comporta
+  dentro de um surto, o que o desenho truncado não deixa estimar.
+* **Consequência para o critério 3**, pela regra abaixo: a rodada
+  aleatória do FrogNet, com verificação só em score ≥ 0,5, não testa o
+  viés de ψ do v1. Ela ainda testa o encanamento, a convergência, a PPC e
+  o critério 1 restrito, com ψ lido como ocupação com canto detectável
+  acima de 0,5. Para testar ψ como ocupação, é preciso verificar também
+  ocasiões abaixo de 0,5 com π conhecido (por exemplo, `score_bands` de
+  0,1 a 0,5), o que pede uma rodada nova de revisão.
+
+### Critério 3 no FrogNet: regra (12/12/2026, fixada antes dos dados)
+
+Item 1 do plano de 11/12/2026. Escrita antes de ajustar o modelo aos
+vereditos da rodada aleatória. Os dados do FrogNet são privados: o script
+(`criterio3_v1.R`) e os resultados ficam fora deste repositório, e aqui
+entram só a regra e o veredito (passa ou não passa), sem números por
+espécie.
+
+* **Dados:** o export 1.4 do sheepdog (`occasions`, `scores`,
+  `validation`). Ocasião = arquivo de 1 min; unidade de ocupação =
+  sítio-noite (`night`), só com as ocasiões das 16h às 6h. Duas ocasiões
+  são adjacentes no termo de Markov quando o início de uma está 15 min
+  depois do da outra. Ocasião sem linha em `scores` está abaixo de
+  `min_confidence` (0,1), na faixa censurada.
+* **Verificação:** só `random_detections`, com veredito por ocasião;
+  `uncertain` conta como não verificada (fica registrado quantas são).
+  Pesos 1/`inclusion_prob`. O desenho `top` não entra no critério; serve
+  só para testar o encanamento, marcado como teste e fora dos resultados.
+* **Faixas:** < 0,1 (censurada), 0,1–0,5, 0,5–0,7, 0,7–0,9, ≥ 0,9. Abaixo
+  de 0,5 não há verificação, então as duas faixas de baixo recebem
+  precisão 0 (f₁ só com a pseudo-contagem): o modelo descreve o canto
+  detectável acima do limiar, como o braço B de `sim_trunc.R`. Se esse
+  braço reprovar, o ψ do FrogNet fica como ψ do canto detectável, não
+  como ocupação, e o critério 3 passa a testar só o encanamento, a
+  convergência, a PPC e o critério 1 restrito (abaixo).
+* **Modelo:** ψ ~ sítio, θ ~ 1, Markov, sem efeito da noite. Estágio 1
+  com 10 réplicas do bootstrap por sítio-noite; cada réplica no estágio 2
+  com 2 cadeias de 1.000 + 1.000. Draws agrupados.
+* **Espécie piloto:** a de mais ocasiões positivas na rodada aleatória
+  (empate: a presente em mais sítios). Passando nela, as outras com pelo
+  menos 20 ocasiões positivas.
+* **Convergência:** em todas as réplicas, R-hat ≤ 1,01, ESS bulk ≥ 200 e
+  nenhuma divergência.
+* **PPC (200 draws):** os valores observados caem no intervalo
+  preditivo de 90% para (i) a fração de ocasiões em cada faixa,
+  (ii) a fração de sítio-noites com alguma ocasião ≥ 0,5 e
+  (iii) P(ocasião ≥ 0,5 | anterior adjacente ≥ 0,5).
+* **Critério 1 restrito:** a fração de ocasiões ≥ 0,5 com canto, pela
+  estimativa de Hájek da rodada aleatória (bootstrap por sítio-noite),
+  e a mesma fração nas réplicas preditivas do modelo têm intervalos de
+  90% que se sobrepõem.
+* **Passa** se convergência, PPC e critério 1 restrito passarem na
+  espécie piloto e em pelo menos 3/4 das outras espécies elegíveis.
+
 ## Critério para levar o v1 de dois estágios ao crywolf (20/11/2026)
 
 Decidido com o Diogo: o v1 fica em `dev/fase2` até cumprir os três
