@@ -32,23 +32,30 @@ extrair_clipes_validacao.R."><meta property="og:image" content="https://provetel
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>The three stages</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/organising-data.html">Organising the data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Stage 1: selecting and reviewing clips</h6></li>
     <li><a class="dropdown-item" href="../articles/sampling-designs.html">Choosing a sampling design</a></li>
-    <li><a class="dropdown-item" href="../articles/reviewing-in-the-gui.html">Reviewing clips in the BirdNET GUI</a></li>
-    <li><a class="dropdown-item" href="../articles/review-app.html">Sampling, reviewing and exporting in the sheepdog app</a></li>
+    <li><a class="dropdown-item" href="../articles/reviewing-clips.html">Reviewing clips: the BirdNET GUI or the sheepdog app</a></li>
     <li><a class="dropdown-item" href="../articles/validation-effort.html">How many clips should I validate?</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Stage 2: calibration</h6></li>
     <li><a class="dropdown-item" href="../articles/calibration.html">Calibrating confidence scores</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian-calibration.html">Bayesian calibration with brms</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Stage 3: from detections to results</h6></li>
     <li><a class="dropdown-item" href="../articles/choosing-a-route.html">Choosing a route: from reviewed clips to histories and occupancy</a></li>
     <li><a class="dropdown-item" href="../articles/community-matrices.html">From detections to community analyses</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Beyond the three stages</h6></li>
-    <li><a class="dropdown-item" href="../articles/performance.html">Performance</a></li>
-    <li><a class="dropdown-item" href="../articles/retraining.html">Retraining the classifier with validated clips</a></li>
-    <li><a class="dropdown-item" href="../articles/migration-3.0.0.html">Migrating from sheepdog 2.x to 3.0.0</a></li>
     <li><a class="dropdown-item" href="../articles/crywolf-integration.html">Integration with crywolf: clip manifest and validation tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/diversons-workflow.html">The DiverSons workflow</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond the workflow</h6></li>
+    <li><a class="dropdown-item" href="../articles/retraining.html">Retraining the classifier with validated clips</a></li>
+    <li><a class="dropdown-item" href="../articles/performance.html">Performance</a></li>
+    <li><a class="dropdown-item" href="../articles/migration-3.0.0.html">Migrating from sheepdog 2.x to 3.0.0</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>🇧🇷 Português</h6></li>
     <li><a class="dropdown-item" href="../articles/pt/sheepdog.html">Primeiros passos com o sheepdog</a></li>
@@ -209,8 +216,8 @@ reads it, so keep it with the manifest.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Simulating the cut of 4099 clips...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   audio_not_found: 4099</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Some clips were not created - check the `status` column of the manifest and the path remapping (remap_from/remap_to).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Manifest written to /tmp/RtmpoI7DJr/validation/clip_manifest.csv</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Done! The clips in /tmp/RtmpoI7DJr/validation/clips are ready for validation in the BirdNET GUI (review).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Manifest written to /tmp/RtmpLSy9Fi/validation/clip_manifest.csv</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Done! The clips in /tmp/RtmpLSy9Fi/validation/clips are ready for validation in the BirdNET GUI (review).</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">man</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> audio_not_found </span>
