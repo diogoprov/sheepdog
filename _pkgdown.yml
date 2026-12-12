@@ -163,26 +163,48 @@ reference:
       - sheepdog-package
 
 articles:
-  - title: The three stages
-    navbar: The three stages
+  - title: Get started
+    navbar: Get started
+    desc: The three stages in one run, and how to organise the audio, the
+      BirdNET output and what sheepdog writes.
     contents:
+      - sheepdog
       - organising-data
+  - title: "Stage 1: selecting and reviewing clips"
+    navbar: "Stage 1: selecting and reviewing clips"
+    desc: Which clips to draw, how to review them, and how many are enough.
+    contents:
       - sampling-designs
-      - articles/reviewing-in-the-gui
-      - articles/review-app
+      - articles/reviewing-clips
       - validation-effort
+  - title: "Stage 2: calibration"
+    navbar: "Stage 2: calibration"
+    desc: From confidence scores to the probability that a detection is true,
+      by maximum likelihood or with brms.
+    contents:
       - calibration
       - bayesian-calibration
+  - title: "Stage 3: from detections to results"
+    navbar: "Stage 3: from detections to results"
+    desc: Detection histories, community matrices and the export for
+      occupancy models with false positives.
+    contents:
       - articles/choosing-a-route
       - community-matrices
-  - title: Beyond the three stages
-    navbar: Beyond the three stages
-    contents:
-      - performance
-      - retraining
-      - migration-3.0.0
       - crywolf-integration
+  - title: Case studies
+    navbar: Case studies
+    desc: The complete workflow on real data.
+    contents:
       - diversons-workflow
+  - title: Beyond the workflow
+    navbar: Beyond the workflow
+    desc: Retraining the classifier, the performance of the calibration, and
+      the migration from sheepdog 2.x.
+    contents:
+      - retraining
+      - performance
+      - migration-3.0.0
   - title: internal
     contents:
       - articles/cheatsheets
@@ -198,4 +220,7 @@ articles:
 
 redirects:
   - ["articles/frognet-workflow.html", "articles/diversons-workflow.html"]
+  # Pages merged on 2026-12-11; the old URLs land on the new sections.
+  - ["articles/reviewing-in-the-gui.html", "articles/reviewing-clips.html#in-the-birdnet-gui"]
+  - ["articles/review-app.html", "articles/reviewing-clips.html#in-the-app"]
   - ["articles/pt/frognet-workflow.html", "articles/pt/diversons-workflow.html"]

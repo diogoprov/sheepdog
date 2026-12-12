@@ -213,21 +213,55 @@ verdicts from the review folders of the BirdNET GUI or, with
 
 ## Where next
 
+The articles are grouped as on the website.
+
+**Get started**
+
+- `vignette("organising-data")`: the folders of the audio, the BirdNET
+  output and what sheepdog writes, the file names, the paths written by
+  BirdNET, and predictions of other classifiers (Perch, OpenSoundscape,
+  Arbimon, pamDP).
+
+**Stage 1: selecting and reviewing clips**
+
 - `vignette("sampling-designs")`: choosing between the `"top"`,
-  `"random_detections"` and `"random_recordings"` designs, the inclusion
-  probabilities they record, and limits on the review effort.
+  `"random_detections"`, `"random_recordings"` and `"score_bands"`
+  designs, the inclusion probabilities they record, and limits on the
+  review effort.
+- [Reviewing clips](https://provetelab.org/sheepdog/articles/reviewing-clips.html):
+  the review in the BirdNET GUI or in the sheepdog app (`run_app()`), and
+  with several reviewers.
 - `vignette("validation-effort")`: how many clips to validate, from the
   curve of `calibration_effort()` and the support of each site x species
   cell in `precision_by_bin()` and `suggest_thresholds()`.
-- `vignette("calibration")`: calibrating confidence scores (stage 2): the
-  candidate models, their cross-validated comparison, calibration curves,
-  scoring of every detection and nightly detection histories (`p_min`, k).
-- `vignette("community-matrices")`: from calibrated detections to
-  community analyses (stage 3): `community_matrices()`, the `k_min` rule,
-  the effort filter and ordinations with 'vegan'.
-- `vignette("retraining")`: turning the reviewed clips into training
-  folders for BirdNET-Analyzer, with an independent test set.
+
+**Stage 2: calibration**
+
+- `vignette("calibration")`: the candidate models, their cross-validated
+  comparison, calibration curves, scoring of every detection and nightly
+  detection histories (`p_min`, k).
+- `vignette("bayesian-calibration")`: the same calibration with 'brms',
+  with priors and the uncertainty of the curve carried to the results.
+
+**Stage 3: from detections to results**
+
+- [Choosing a route](https://provetelab.org/sheepdog/articles/choosing-a-route.html):
+  from the reviewed clips to detection histories and occupancy, and which
+  review each route needs.
+- `vignette("community-matrices")`: `community_matrices()`, the `k_min`
+  rule, the effort filter and ordinations with 'vegan' and 'gllvm'.
 - `vignette("crywolf-integration")`: the clip manifest and validation
   tables as input to occupancy models with false positives.
+
+**Case studies**
+
 - `vignette("diversons-workflow")`: the complete workflow as used in the
   [DiverSons project](https://provetelab.org/projects.html#diversons-acoustic-monitoring-of-frogs).
+
+**Beyond the workflow**
+
+- `vignette("retraining")`: turning the reviewed clips into training
+  folders for BirdNET-Analyzer, with an independent test set.
+- `vignette("performance")`: how the calibration performs on real and
+  simulated data, and its computing time.
+- `vignette("migration-3.0.0")`: moving from sheepdog 2.x to 3.0.0.

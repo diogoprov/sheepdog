@@ -159,5 +159,7 @@ if (interactive()) {
 }
 }
 \seealso{
-\code{\link[=app_verdicts]{app_verdicts()}}, \code{vignette("review-app")}.
+\code{\link[=app_verdicts]{app_verdicts()}}, and the article
+\href{https://provetelab.org/sheepdog/articles/reviewing-clips.html#in-the-app}{Reviewing clips}
+on the package website.
 }

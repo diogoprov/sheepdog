@@ -101,7 +101,9 @@
 #' @param ... Further arguments to [shiny::runApp()], e.g. `port`.
 #'
 #' @return Called for its side effect; returns when the app is closed.
-#' @seealso [app_verdicts()], `vignette("review-app")`.
+#' @seealso [app_verdicts()], and the article
+#'   [Reviewing clips](https://provetelab.org/sheepdog/articles/reviewing-clips.html#in-the-app)
+#'   on the package website.
 #' @export
 #' @examples
 #' if (interactive()) {
