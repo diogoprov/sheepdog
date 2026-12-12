@@ -45,30 +45,23 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>The three stages</h6></li>
     <li><a class="dropdown-item" href="../articles/organising-data.html">Organising the data</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Stage 1: selecting and reviewing clips</h6></li>
     <li><a class="dropdown-item" href="../articles/sampling-designs.html">Choosing a sampling design</a></li>
-    <li><a class="dropdown-item" href="../articles/reviewing-clips.html">Reviewing clips: the BirdNET GUI or the sheepdog app</a></li>
+    <li><a class="dropdown-item" href="../articles/reviewing-in-the-gui.html">Reviewing clips in the BirdNET GUI</a></li>
+    <li><a class="dropdown-item" href="../articles/review-app.html">Sampling, reviewing and exporting in the sheepdog app</a></li>
     <li><a class="dropdown-item" href="../articles/validation-effort.html">How many clips should I validate?</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Stage 2: calibration</h6></li>
     <li><a class="dropdown-item" href="../articles/calibration.html">Calibrating confidence scores</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian-calibration.html">Bayesian calibration with brms</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Stage 3: from detections to results</h6></li>
     <li><a class="dropdown-item" href="../articles/choosing-a-route.html">Choosing a route: from reviewed clips to histories and occupancy</a></li>
     <li><a class="dropdown-item" href="../articles/community-matrices.html">From detections to community analyses</a></li>
-    <li><a class="dropdown-item" href="../articles/crywolf-integration.html">Integration with crywolf: clip manifest and validation tables</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/diversons-workflow.html">The DiverSons workflow</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Beyond the workflow</h6></li>
-    <li><a class="dropdown-item" href="../articles/retraining.html">Retraining the classifier with validated clips</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond the three stages</h6></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance</a></li>
+    <li><a class="dropdown-item" href="../articles/retraining.html">Retraining the classifier with validated clips</a></li>
     <li><a class="dropdown-item" href="../articles/migration-3.0.0.html">Migrating from sheepdog 2.x to 3.0.0</a></li>
+    <li><a class="dropdown-item" href="../articles/crywolf-integration.html">Integration with crywolf: clip manifest and validation tables</a></li>
+    <li><a class="dropdown-item" href="../articles/diversons-workflow.html">The DiverSons workflow</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>🇧🇷 Português</h6></li>
     <li><a class="dropdown-item" href="../articles/pt/sheepdog.html">Primeiros passos com o sheepdog</a></li>
@@ -462,78 +455,39 @@ verdicts from the review folders of the BirdNET GUI or, with
 <div class="section level2">
 <h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
 </h2>
-<p>The articles are grouped as on the website.</p>
-<p><strong>Get started</strong></p>
-<ul>
-<li>
-<code><a href="../articles/organising-data.html">vignette("organising-data")</a></code>: the folders of the audio,
-the BirdNET output and what sheepdog writes, the file names, the paths
-written by BirdNET, and predictions of other classifiers (Perch,
-OpenSoundscape, Arbimon, pamDP).</li>
-</ul>
-<p><strong>Stage 1: selecting and reviewing clips</strong></p>
 <ul>
 <li>
 <code><a href="../articles/sampling-designs.html">vignette("sampling-designs")</a></code>: choosing between the
-<code>"top"</code>, <code>"random_detections"</code>,
-<code>"random_recordings"</code> and <code>"score_bands"</code> designs,
-the inclusion probabilities they record, and limits on the review
-effort.</li>
-<li>
-<a href="https://provetelab.org/sheepdog/articles/reviewing-clips.html">Reviewing
-clips</a>: the review in the BirdNET GUI or in the sheepdog app
-(<code><a href="../reference/run_app.html">run_app()</a></code>), and with several reviewers.</li>
+<code>"top"</code>, <code>"random_detections"</code> and
+<code>"random_recordings"</code> designs, the inclusion probabilities
+they record, and limits on the review effort.</li>
 <li>
 <code><a href="../articles/validation-effort.html">vignette("validation-effort")</a></code>: how many clips to
 validate, from the curve of <code><a href="../reference/calibration_effort.html">calibration_effort()</a></code> and the
 support of each site x species cell in <code><a href="../reference/precision_by_bin.html">precision_by_bin()</a></code>
 and <code><a href="../reference/suggest_thresholds.html">suggest_thresholds()</a></code>.</li>
-</ul>
-<p><strong>Stage 2: calibration</strong></p>
-<ul>
 <li>
-<code><a href="../articles/calibration.html">vignette("calibration")</a></code>: the candidate models, their
-cross-validated comparison, calibration curves, scoring of every
-detection and nightly detection histories (<code>p_min</code>, k).</li>
+<code><a href="../articles/calibration.html">vignette("calibration")</a></code>: calibrating confidence scores
+(stage 2): the candidate models, their cross-validated comparison,
+calibration curves, scoring of every detection and nightly detection
+histories (<code>p_min</code>, k).</li>
 <li>
-<code><a href="../articles/bayesian-calibration.html">vignette("bayesian-calibration")</a></code>: the same calibration
-with ‘brms’, with priors and the uncertainty of the curve carried to the
-results.</li>
-</ul>
-<p><strong>Stage 3: from detections to results</strong></p>
-<ul>
-<li>
-<a href="https://provetelab.org/sheepdog/articles/choosing-a-route.html">Choosing
-a route</a>: from the reviewed clips to detection histories and
-occupancy, and which review each route needs.</li>
-<li>
-<code><a href="../articles/community-matrices.html">vignette("community-matrices")</a></code>:
+<code><a href="../articles/community-matrices.html">vignette("community-matrices")</a></code>: from calibrated
+detections to community analyses (stage 3):
 <code><a href="../reference/community_matrices.html">community_matrices()</a></code>, the <code>k_min</code> rule, the
-effort filter and ordinations with ‘vegan’ and ‘gllvm’.</li>
-<li>
-<code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code>: the clip manifest and
-validation tables as input to occupancy models with false
-positives.</li>
-</ul>
-<p><strong>Case studies</strong></p>
-<ul>
-<li>
-<code><a href="../articles/diversons-workflow.html">vignette("diversons-workflow")</a></code>: the complete workflow
-as used in the <a href="https://provetelab.org/projects.html#diversons-acoustic-monitoring-of-frogs" class="external-link">DiverSons
-project</a>.</li>
-</ul>
-<p><strong>Beyond the workflow</strong></p>
-<ul>
+effort filter and ordinations with ‘vegan’.</li>
 <li>
 <code><a href="../articles/retraining.html">vignette("retraining")</a></code>: turning the reviewed clips into
 training folders for BirdNET-Analyzer, with an independent test
 set.</li>
 <li>
-<code><a href="../articles/performance.html">vignette("performance")</a></code>: how the calibration performs
-on real and simulated data, and its computing time.</li>
+<code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code>: the clip manifest and
+validation tables as input to occupancy models with false
+positives.</li>
 <li>
-<code><a href="../articles/migration-3.0.0.html">vignette("migration-3.0.0")</a></code>: moving from sheepdog 2.x
-to 3.0.0.</li>
+<code><a href="../articles/diversons-workflow.html">vignette("diversons-workflow")</a></code>: the complete workflow
+as used in the <a href="https://provetelab.org/projects.html#diversons-acoustic-monitoring-of-frogs" class="external-link">DiverSons
+project</a>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -1,10 +1,10 @@
 # Revisão dos clipes na GUI do BirdNET
 
 > **Tradução.** Este artigo é uma tradução da versão em inglês, que é a
-> referência: [Reviewing clips: the BirdNET GUI or the sheepdog
-> app](https://provetelab.org/sheepdog/articles/reviewing-clips.html#in-the-birdnet-gui),
-> seção “In the BirdNET GUI”. Traduzido da versão 3.2.1 do pacote; se as
-> duas divergirem, vale a versão em inglês.
+> referência: [Reviewing clips in the BirdNET
+> GUI](https://provetelab.org/sheepdog/articles/reviewing-in-the-gui.md).
+> Traduzido da versão 3.2.1 do pacote; se as duas divergirem, vale a
+> versão em inglês.
 
 A revisão manual da etapa 1 é feita fora do R, na aba Review (Revisão)
 da GUI do BirdNET-Analyzer. Este artigo descreve essa revisão, desde a

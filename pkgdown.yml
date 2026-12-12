@@ -14,8 +14,9 @@ articles:
   organising-data: organising-data.html
   performance: performance.html
   retraining: retraining.html
-  articles/reviewing-clips: reviewing-clips.html
+  articles/review-app: review-app.html
   articles/pt/reviewing-in-the-gui: pt/reviewing-in-the-gui.html
+  articles/reviewing-in-the-gui: reviewing-in-the-gui.html
   articles/pt/sampling-designs: pt/sampling-designs.html
   sampling-designs: sampling-designs.html
   articles/pt/sheepdog: pt/sheepdog.html

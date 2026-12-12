@@ -2,18 +2,6 @@
 
 ## sheepdog (development version)
 
-- The articles of the website are grouped in six menus (Get started,
-  Stage 1: selecting and reviewing clips, Stage 2: calibration, Stage 3:
-  from detections to results, Case studies, Beyond the workflow), each
-  with a short description. The articles on reviewing in the BirdNET GUI
-  and in the review app were merged into one, “Reviewing clips: the
-  BirdNET GUI or the sheepdog app”, which compares the two tools and has
-  a single section on several reviewers. Old URLs redirect to the new
-  sections, and the original sources are kept in
-  `dev/articles-archive/`. The “Where next” of
-  [`vignette("sheepdog")`](https://provetelab.org/sheepdog/articles/sheepdog.md)
-  now lists every article, grouped as on the website.
-
 - [`read_selection_tables()`](https://provetelab.org/sheepdog/reference/read_selection_tables.md)
   and
   [`extract_validation_clips()`](https://provetelab.org/sheepdog/reference/extract_validation_clips.md)
