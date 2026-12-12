@@ -132,8 +132,8 @@ man <- extract_validation_clips(file.path(ex, "birdnet"),
 #> Simulating the cut of 4099 clips...
 #>   audio_not_found: 4099
 #> Warning: Some clips were not created - check the `status` column of the manifest and the path remapping (remap_from/remap_to).
-#> Manifest written to /tmp/RtmprecdqS/validation/clip_manifest.csv
-#> Done! The clips in /tmp/RtmprecdqS/validation/clips are ready for validation in the BirdNET GUI (review).
+#> Manifest written to /tmp/RtmpQCx76O/validation/clip_manifest.csv
+#> Done! The clips in /tmp/RtmpQCx76O/validation/clips are ready for validation in the BirdNET GUI (review).
 table(man$status)
 #> 
 #> audio_not_found 

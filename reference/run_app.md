@@ -202,7 +202,9 @@ identity columns, is rewritten once with them empty at its next verdict.
 ## See also
 
 [`app_verdicts()`](https://provetelab.org/sheepdog/reference/app_verdicts.md),
-`vignette("review-app")`.
+and the article [Reviewing
+clips](https://provetelab.org/sheepdog/articles/reviewing-clips.html#in-the-app)
+on the package website.
 
 ## Examples
 

@@ -309,7 +309,7 @@ mats <- build_community_matrices(history_file, out, core_species = core,
                                  k_min = 2, min_nights_month = 5)
 #> Matrix: 23 rows (site x month) x 5 species | rule k >= 2
 #> Effort: 23 site x month cells included; 1 dropped for having < 5 recorded nights (see effort_site_month.csv)
-#> Files in: /tmp/Rtmp1dCeJf/community_matrices
+#> Files in: /tmp/RtmpjDIjRz/community_matrices
 list.files(out)
 #> [1] "count_matrix_site_month_k2.csv"     "effort_site_month.csv"             
 #> [3] "frequency_matrix_site_month_k2.csv"
@@ -595,6 +595,32 @@ estimates of precision.
   values (`starting.val`, `n.init`).
 - The test concerns detection frequency, not occupancy: season may
   change calling activity as well as occurrence.
+
+## Modelling occupancy instead
+
+The matrices above describe detection frequency under fixed rules, and
+the strict entry rule is what keeps false positives out of them. A model
+can instead estimate them.
+[`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
+writes the reviewed clips for crywolf
+([`vignette("crywolf-integration")`](https://provetelab.org/sheepdog/articles/crywolf-integration.md)),
+and its dynamic multispecies occupancy model, `fp_occu_ms_dyn()`
+(experimental in crywolf 2.6.0), fits several species over several
+seasons with the same observation model that accounts for false
+positives. The seasons come from the `night` column of the export,
+e.g. its month; give them as text rather than as dates, since crywolf
+fills in the seasons missing between dates. Its `fp_sites()` returns
+occupancy by site x season x species, the counterpart of the site x
+month rows of
+[`community_matrices()`](https://provetelab.org/sheepdog/reference/community_matrices.md),
+and `fp_state_draws()` passes the occupancy states to a joint species
+distribution model such as a GLLVM, as described in the [multispecies
+article of
+crywolf](https://provetelab.org/crywolf/articles/multispecies.html).
+Like the other occupancy routes, it needs known truth drawn at random, a
+random validation design, as the [choosing a
+route](https://provetelab.org/sheepdog/articles/choosing-a-route.html)
+article explains.
 
 ## References
 

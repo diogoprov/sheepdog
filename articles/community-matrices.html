@@ -45,23 +45,30 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>The three stages</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/organising-data.html">Organising the data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Stage 1: selecting and reviewing clips</h6></li>
     <li><a class="dropdown-item" href="../articles/sampling-designs.html">Choosing a sampling design</a></li>
-    <li><a class="dropdown-item" href="../articles/reviewing-in-the-gui.html">Reviewing clips in the BirdNET GUI</a></li>
-    <li><a class="dropdown-item" href="../articles/review-app.html">Sampling, reviewing and exporting in the sheepdog app</a></li>
+    <li><a class="dropdown-item" href="../articles/reviewing-clips.html">Reviewing clips: the BirdNET GUI or the sheepdog app</a></li>
     <li><a class="dropdown-item" href="../articles/validation-effort.html">How many clips should I validate?</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Stage 2: calibration</h6></li>
     <li><a class="dropdown-item" href="../articles/calibration.html">Calibrating confidence scores</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian-calibration.html">Bayesian calibration with brms</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Stage 3: from detections to results</h6></li>
     <li><a class="dropdown-item" href="../articles/choosing-a-route.html">Choosing a route: from reviewed clips to histories and occupancy</a></li>
     <li><a class="dropdown-item" href="../articles/community-matrices.html">From detections to community analyses</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Beyond the three stages</h6></li>
-    <li><a class="dropdown-item" href="../articles/performance.html">Performance</a></li>
-    <li><a class="dropdown-item" href="../articles/retraining.html">Retraining the classifier with validated clips</a></li>
-    <li><a class="dropdown-item" href="../articles/migration-3.0.0.html">Migrating from sheepdog 2.x to 3.0.0</a></li>
     <li><a class="dropdown-item" href="../articles/crywolf-integration.html">Integration with crywolf: clip manifest and validation tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/diversons-workflow.html">The DiverSons workflow</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond the workflow</h6></li>
+    <li><a class="dropdown-item" href="../articles/retraining.html">Retraining the classifier with validated clips</a></li>
+    <li><a class="dropdown-item" href="../articles/performance.html">Performance</a></li>
+    <li><a class="dropdown-item" href="../articles/migration-3.0.0.html">Migrating from sheepdog 2.x to 3.0.0</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>🇧🇷 Português</h6></li>
     <li><a class="dropdown-item" href="../articles/pt/sheepdog.html">Primeiros passos com o sheepdog</a></li>
@@ -379,7 +386,7 @@ matrices and the effort table as CSV files:</p>
 <span>                                 k_min <span class="op">=</span> <span class="fl">2</span>, min_nights_month <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Matrix: 23 rows (site x month) x 5 species | rule k &gt;= 2</span></span>
 <span><span class="co">#&gt; Effort: 23 site x month cells included; 1 dropped for having &lt; 5 recorded nights (see effort_site_month.csv)</span></span>
-<span><span class="co">#&gt; Files in: /tmp/Rtmp1dCeJf/community_matrices</span></span>
+<span><span class="co">#&gt; Files in: /tmp/RtmpjDIjRz/community_matrices</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "count_matrix_site_month_k2.csv"     "effort_site_month.csv"             </span></span>
 <span><span class="co">#&gt; [3] "frequency_matrix_site_month_k2.csv"</span></span></code></pre></div>
@@ -627,6 +634,29 @@ and results should be checked against several starting values
 change calling activity as well as occurrence.</li>
 </ul>
 </div>
+</div>
+<div class="section level2">
+<h2 id="modelling-occupancy-instead">Modelling occupancy instead<a class="anchor" aria-label="anchor" href="#modelling-occupancy-instead"></a>
+</h2>
+<p>The matrices above describe detection frequency under fixed rules,
+and the strict entry rule is what keeps false positives out of them. A
+model can instead estimate them. <code><a href="../reference/export_occupancy_data.html">export_occupancy_data()</a></code>
+writes the reviewed clips for crywolf
+(<code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code>), and its dynamic
+multispecies occupancy model, <code>fp_occu_ms_dyn()</code>
+(experimental in crywolf 2.6.0), fits several species over several
+seasons with the same observation model that accounts for false
+positives. The seasons come from the <code>night</code> column of the
+export, e.g. its month; give them as text rather than as dates, since
+crywolf fills in the seasons missing between dates. Its
+<code>fp_sites()</code> returns occupancy by site x season x species,
+the counterpart of the site x month rows of
+<code><a href="../reference/community_matrices.html">community_matrices()</a></code>, and <code>fp_state_draws()</code>
+passes the occupancy states to a joint species distribution model such
+as a GLLVM, as described in the <a href="https://provetelab.org/crywolf/articles/multispecies.html" class="external-link">multispecies
+article of crywolf</a>. Like the other occupancy routes, it needs known
+truth drawn at random, a random validation design, as the <a href="https://provetelab.org/sheepdog/articles/choosing-a-route.html">choosing
+a route</a> article explains.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

@@ -398,10 +398,26 @@ the review app
 
 ## Where next
 
+The articles are grouped as on the website.
+
+**Get started**
+
+- [`vignette("organising-data")`](https://provetelab.org/sheepdog/articles/organising-data.md):
+  the folders of the audio, the BirdNET output and what sheepdog writes,
+  the file names, the paths written by BirdNET, and predictions of other
+  classifiers (Perch, OpenSoundscape, Arbimon, pamDP).
+
+**Stage 1: selecting and reviewing clips**
+
 - [`vignette("sampling-designs")`](https://provetelab.org/sheepdog/articles/sampling-designs.md):
-  choosing between the `"top"`, `"random_detections"` and
-  `"random_recordings"` designs, the inclusion probabilities they
-  record, and limits on the review effort.
+  choosing between the `"top"`, `"random_detections"`,
+  `"random_recordings"` and `"score_bands"` designs, the inclusion
+  probabilities they record, and limits on the review effort.
+- [Reviewing
+  clips](https://provetelab.org/sheepdog/articles/reviewing-clips.html):
+  the review in the BirdNET GUI or in the sheepdog app
+  ([`run_app()`](https://provetelab.org/sheepdog/reference/run_app.md)),
+  and with several reviewers.
 - [`vignette("validation-effort")`](https://provetelab.org/sheepdog/articles/validation-effort.md):
   how many clips to validate, from the curve of
   [`calibration_effort()`](https://provetelab.org/sheepdog/reference/calibration_effort.md)
@@ -409,20 +425,44 @@ the review app
   [`precision_by_bin()`](https://provetelab.org/sheepdog/reference/precision_by_bin.md)
   and
   [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md).
+
+**Stage 2: calibration**
+
 - [`vignette("calibration")`](https://provetelab.org/sheepdog/articles/calibration.md):
-  calibrating confidence scores (stage 2): the candidate models, their
-  cross-validated comparison, calibration curves, scoring of every
-  detection and nightly detection histories (`p_min`, k).
+  the candidate models, their cross-validated comparison, calibration
+  curves, scoring of every detection and nightly detection histories
+  (`p_min`, k).
+- [`vignette("bayesian-calibration")`](https://provetelab.org/sheepdog/articles/bayesian-calibration.md):
+  the same calibration with ‘brms’, with priors and the uncertainty of
+  the curve carried to the results.
+
+**Stage 3: from detections to results**
+
+- [Choosing a
+  route](https://provetelab.org/sheepdog/articles/choosing-a-route.html):
+  from the reviewed clips to detection histories and occupancy, and
+  which review each route needs.
 - [`vignette("community-matrices")`](https://provetelab.org/sheepdog/articles/community-matrices.md):
-  from calibrated detections to community analyses (stage 3):
   [`community_matrices()`](https://provetelab.org/sheepdog/reference/community_matrices.md),
-  the `k_min` rule, the effort filter and ordinations with ‘vegan’.
-- [`vignette("retraining")`](https://provetelab.org/sheepdog/articles/retraining.md):
-  turning the reviewed clips into training folders for BirdNET-Analyzer,
-  with an independent test set.
+  the `k_min` rule, the effort filter and ordinations with ‘vegan’ and
+  ‘gllvm’.
 - [`vignette("crywolf-integration")`](https://provetelab.org/sheepdog/articles/crywolf-integration.md):
   the clip manifest and validation tables as input to occupancy models
   with false positives.
+
+**Case studies**
+
 - [`vignette("diversons-workflow")`](https://provetelab.org/sheepdog/articles/diversons-workflow.md):
   the complete workflow as used in the [DiverSons
   project](https://provetelab.org/projects.html#diversons-acoustic-monitoring-of-frogs).
+
+**Beyond the workflow**
+
+- [`vignette("retraining")`](https://provetelab.org/sheepdog/articles/retraining.md):
+  turning the reviewed clips into training folders for BirdNET-Analyzer,
+  with an independent test set.
+- [`vignette("performance")`](https://provetelab.org/sheepdog/articles/performance.md):
+  how the calibration performs on real and simulated data, and its
+  computing time.
+- [`vignette("migration-3.0.0")`](https://provetelab.org/sheepdog/articles/migration-3.0.0.md):
+  moving from sheepdog 2.x to 3.0.0.
