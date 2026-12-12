@@ -84,12 +84,13 @@ rules (`p_min`, `k_min`). To model false positives and imperfect
 detection instead, export the reviewed clips with
 [`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
 and fit the dynamic multispecies occupancy model of 'crywolf'
-(`crywolf::fp_occu_ms_dyn()`, experimental), with the seasons taken from
-`night` (e.g. the month, given as text rather than as a date, so that
-the seasons between them are not filled in). Its `fp_sites()` gives
-occupancy by site x season x species, the counterpart of the site x
-month rows here, and `fp_state_draws()` passes the occupancy states to a
-joint species distribution model (see
+([`crywolf::fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.html),
+experimental), with the seasons taken from `night` (e.g. the month,
+given as text rather than as a date, so that the seasons between them
+are not filled in). Its `fp_sites()` gives occupancy by site x season x
+species, the counterpart of the site x month rows here, and
+`fp_state_draws()` passes the occupancy states to a joint species
+distribution model (see
 [`vignette("multispecies", package = "crywolf")`](https://provetelab.org/crywolf/articles/multispecies.html)).
 
 ## Examples
