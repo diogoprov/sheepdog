@@ -60,6 +60,45 @@ proporcional por sítio. É o equivalente ao `sampling_mode =
 "random_recordings"` do sheepdog e identifica as distribuições de scores dos
 verdadeiros e dos falsos positivos sem depender do classificador.
 
+## Estado (11/12/2026)
+
+- 11/12/2026: **site do sheepdog reorganizado (#180).** Os artigos passam de
+  dois menus sem descrição para seis com descrição (Get started, Stage 1,
+  Stage 2, Stage 3, Case studies, Beyond the workflow), no molde do que o
+  crywolf fez em 08/12 (crywolf#94). `reviewing-in-the-gui` e `review-app`
+  foram fundidos em `articles/reviewing-clips` (15 → 14 páginas), com
+  redirects para as seções novas e os originais em `dev/articles-archive/`.
+  O "Where next" de `vignette("sheepdog")` lista todos os artigos.
+- 11/12/2026: **MSO dinâmico do crywolf e as matrizes de comunidade
+  (#179).** O crywolf 2.6.0 (07/12) traz `fp_occu_ms_dyn()`, experimental:
+  várias espécies em várias temporadas com o modelo de observação de
+  `fp_occu_ms()`. Nada muda no sheepdog: o export de ocupação já é longo
+  por espécie, e a temporada sai de `night` do lado de quem analisa (como
+  texto, não como data, para o crywolf não preencher as temporadas que
+  faltam). A documentação de `community_matrices()` e a vinheta apontam
+  essa rota como a alternativa modelada às matrizes de frequência:
+  `fp_sites()` por sítio × temporada × espécie e `fp_state_draws()`
+  (crywolf 2.5.0) para um modelo de distribuição conjunta.
+- 04/12/2026: **BirdNET-Analyzer 3.0 (#178).** A versão 3.0 escreve uma
+  tabela só para todas as gravações da pasta analisada (antes, só com
+  "Combine selection tables"). A leitura não precisou mudar: os nomes de
+  arquivo são os mesmos e as colunas são lidas pelo nome. Entraram
+  `site_from = "audio_folder"` em `read_selection_tables()` e
+  `extract_validation_clips()`, para uma rodada única sobre uma pasta com
+  uma subpasta por sítio, uma mensagem quando a tabela de um sítio tem
+  gravações de várias pastas e um aviso quando os arquivos de parâmetros
+  do 2.4 e do 3.0 estão na mesma pasta. Falta conferir, com uma saída real
+  do 3.0, o que vai em `Species Code` para as classes que não são aves
+  (anfíbios). Classificadores próprios treinados no 2.4 precisam ser
+  retreinados para o 3.0.
+- 26/11 a 07/12/2026: **crywolf.** O crywolf#75 (26/11) lê `identity` e
+  `identity_certainty` do esquema 1.5; o 2.5.0 traz `fp_state_draws()` e o
+  2.6.0 traz `fp_occu_ms_dyn()`, `simulate_fp_ms_dyn()` e
+  `fp_occu_ms(random_ver = TRUE)`. Nenhum deles muda o contrato do export.
+- 11/12/2026: **versões.** A 3.4.1 foi enviada ao CRAN em 20/11, passou no
+  pré-teste e ainda não teve resposta da revisão manual. A `main` segue em
+  3.4.1.9000, com #178 a #180 para a 3.5.0.
+
 ## Estado (25/11/2026)
 
 - 25/11/2026: **π₁ exato do Curiango (#175).** O script do sorteio
