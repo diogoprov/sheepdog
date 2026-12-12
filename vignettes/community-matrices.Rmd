@@ -464,6 +464,27 @@ Such intervals should not be read as estimates of precision.
 * The test concerns detection frequency, not occupancy: season may change
   calling activity as well as occurrence.
 
+## Modelling occupancy instead
+
+The matrices above describe detection frequency under fixed rules, and
+the strict entry rule is what keeps false positives out of them. A model
+can instead estimate them. `export_occupancy_data()` writes the reviewed
+clips for crywolf (`vignette("crywolf-integration")`), and its dynamic
+multispecies occupancy model, `fp_occu_ms_dyn()` (experimental in crywolf
+2.6.0), fits several species over several seasons with the same
+observation model that accounts for false positives. The seasons come from
+the `night` column of the export, e.g. its month; give them as text rather
+than as dates, since crywolf fills in the seasons missing between dates.
+Its `fp_sites()` returns occupancy by site x season x species, the
+counterpart of the site x month rows of `community_matrices()`, and
+`fp_state_draws()` passes the occupancy states to a joint species
+distribution model such as a GLLVM, as described in the
+[multispecies article of crywolf](https://provetelab.org/crywolf/articles/multispecies.html).
+Like the other occupancy routes, it needs known truth drawn at random, a
+random validation design, as the
+[choosing a route](https://provetelab.org/sheepdog/articles/choosing-a-route.html)
+article explains.
+
 ## References
 
 Legendre, P., & Legendre, L. (2012). *Numerical ecology* (3rd English ed.).

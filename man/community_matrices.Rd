@@ -63,6 +63,18 @@ effort: nights with detection / nights recorded at that site x month.
 Effort (nights recorded) is approximated by the number of distinct
 nights in the history of the site, for any species. With dense
 detections, every night actually recorded appears in the history.
+
+The matrices are a description of detection frequency, built with fixed
+rules (\code{p_min}, \code{k_min}). To model false positives and imperfect
+detection instead, export the reviewed clips with
+\code{\link[=export_occupancy_data]{export_occupancy_data()}} and fit the dynamic multispecies occupancy
+model of 'crywolf' (\code{crywolf::fp_occu_ms_dyn()}, experimental), with the
+seasons taken from \code{night} (e.g. the month, given as text rather than as
+a date, so that the seasons between them are not filled in). Its
+\code{fp_sites()} gives occupancy by site x season x species, the counterpart
+of the site x month rows here, and \code{fp_state_draws()} passes the
+occupancy states to a joint species distribution model (see
+\code{vignette("multispecies", package = "crywolf")}).
 }
 \examples{
 ex <- system.file("extdata", "example", package = "sheepdog")
