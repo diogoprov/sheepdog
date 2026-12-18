@@ -190,7 +190,23 @@ species must weight the clips by \code{1 / inclusion_prob}.}
 \item{balance_by_hour}{Logical scalar. If \code{TRUE}, within each species,
 draw round-robin across the
 hours of the day (covers the diel cycle) when applying \code{target_total}
-or \code{max_per_species}.}
+or \code{max_per_species}.
+
+Order of the cap within an hour: when a site x species has more
+candidates than its share of the cap, the candidates of each hour are
+put in a random order and taken one per hour at a time (first one per
+hour, then a second, and so on) until the share is met; with
+\code{balance_by_hour = FALSE} the share is a simple random sample of the
+site x species. The draw ignores \code{confidence} and is controlled by
+\code{seed} (the same seed keeps the same set). When the last pass has
+fewer places than hours, the hours that fill them follow the row order
+of the candidates rather than a separate random draw. In \code{"top"} the
+cap therefore keeps a random subset of the \code{n_top} best clips per site
+x species x night x hour, not the highest-scoring ones. In
+\code{"random_detections"} it draws occasions in the same way after the
+first-stage draw, and \code{inclusion_prob} is multiplied by the fraction
+of drawn occasions kept in the site x species (x hour when
+\code{balance_by_hour = TRUE}). \code{"score_bands"} does not accept a cap.}
 
 \item{max_per_species}{\code{NULL} or integer scalar >= 1. Simpler
 alternative to \code{target_total}: a fixed
