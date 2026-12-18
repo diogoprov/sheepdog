@@ -131,7 +131,10 @@ the input, with <code>stratum</code>,
 <code>n_candidates</code>, <code>n_drawn</code>, the cumulative <code>inclusion_prob</code> and
 <code>n_rounds</code>, the number of rounds with clips of the site x species.
 Clips of other sampling modes keep their <code>inclusion_prob</code>,
-<code>n_candidates</code> and <code>n_drawn</code>, with <code>stratum</code> and <code>n_rounds</code> <code>NA</code>.</p>
+<code>n_candidates</code> and <code>n_drawn</code>, with <code>stratum</code> and <code>n_rounds</code> <code>NA</code>.
+With clips of <code>"score_bands"</code> and <code>"random_detections"</code> above the
+threshold, also <code>inclusion_prob_design</code>, and <code>inclusion_prob</code> holds the
+pooled value (see Rounds of other designs).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -150,22 +153,38 @@ threshold (<code>previous</code> of the other design in <code><a href="select_cl
 <code>"random_detections"</code> clips form the cumulative sample: the clips of the
 other designs are independent draws and keep their own <code>inclusion_prob</code>,
 <code>n_candidates</code> and <code>n_drawn</code>, and an occasion drawn by both designs is
-not taken as a repeated round. Weighted by <code>1 / inclusion_prob</code>, the
-pooled table adds the Horvitz-Thompson totals of the draws, so the
-weighted precision of <code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>, <code><a href="precision_by_bin.html">precision_by_bin()</a></code> and
-<code><a href="compare_calibration_curves.html">compare_calibration_curves()</a></code> is still a ratio estimate where every
-design covers the predictions: at scores at or above the <code>threshold</code> of
-the <code>"random_detections"</code> rounds. Below it, only the <code>"score_bands"</code>
-clips represent the predictions, while the denominator still adds the
-total of the <code>"random_detections"</code> draw above the threshold, so the
-pooled precision of a cut below it is biased upwards and the threshold
-can come out too low. Choose a threshold that may fall below the
-<code>threshold</code> of the <code>"random_detections"</code> rounds from the
-<code>"score_bands"</code> clips alone (Designs for the threshold, in
-<code><a href="select_clips.html">select_clips()</a></code>). Clips of
-<code>"score_bands"</code> are chosen by their score and are not for occupancy
+not taken as a repeated round.</p>
+<p>A <code>"score_bands"</code> round and the <code>"random_detections"</code> rounds are
+independent samples of the same predictions at or above the <code>threshold</code>
+of the <code>"random_detections"</code> rounds, while below it only the
+<code>"score_bands"</code> clips represent the predictions. Adding the weights of
+both designs as they are would count the predictions above the
+threshold twice, and the pooled precision of a cut below the threshold
+would be biased upwards. So, in each site x species cell with clips of
+both designs above the threshold, their weights <code>1 / inclusion_prob</code>
+are multiplied by <code>theta</code> (<code>"score_bands"</code>) and <code>1 - theta</code>
+(<code>"random_detections"</code>), with <code>theta</code> the share of <code>"score_bands"</code>
+clips among them: the dual-frame estimator of Hartley (1962), with the
+overlap weighted by sample size (reviewed by Lohr 2009). <code>inclusion_prob</code> then holds the inverse of the
+pooled weight (it can exceed 1), and the probability of the design of
+each clip is kept in <code>inclusion_prob_design</code>, which
+<code><a href="export_occupancy_data.html">export_occupancy_data()</a></code> uses. The weighted precision of
+<code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>, <code><a href="precision_by_bin.html">precision_by_bin()</a></code> and
+<code><a href="compare_calibration_curves.html">compare_calibration_curves()</a></code> is then a ratio estimate at every cut,
+and it is less variable than the precision of the <code>"score_bands"</code> clips
+alone. This assumes that the <code>"score_bands"</code> round covers the scores
+down to the threshold (its first <code>score_breaks</code> limit at or below it).
+Clips of <code>"score_bands"</code> are chosen by their score and are not for
+occupancy
 models (<code><a href="export_occupancy_data.html">export_occupancy_data()</a></code> warns about them). See
 <code><a href="../articles/validation-effort.html">vignette("validation-effort")</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Hartley, H. O. (1962). Multiple frame surveys. <em>Proceedings of the
+Social Statistics Section, American Statistical Association</em>, 203–206.</p>
+<p>Lohr, S. L. (2009). Multiple-frame surveys. In <em>Handbook of
+Statistics</em> (pp. 71–88). Elsevier. <a href="https://doi.org/10.1016/S0169-7161%2808%2900004-7" class="external-link">doi:10.1016/S0169-7161(08)00004-7</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

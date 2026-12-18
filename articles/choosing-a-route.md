@@ -141,10 +141,13 @@ interval per cell of the matrices.
 - The precision is weighted by `inclusion_prob`, which must be right,
   cumulatively over review rounds: read them with
   [`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md).
-- Do not pool a `score_bands` round with a `random_detections` round for
-  the threshold: below the threshold of the `random_detections` round,
-  the pooled precision is too high. Take the threshold from the
-  `score_bands` table alone.
+- To pool a `score_bands` round with a `random_detections` round for the
+  threshold, read them with
+  [`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md):
+  it gives the clips of both designs above the threshold of the
+  `random_detections` round dual-frame weights. Stacked by hand, with
+  the weights of each design as they are, the pooled precision is too
+  high below that threshold.
 - Reviewing a cell until it reaches the target makes its precision look
   higher than it is.
   [`review_support()`](https://provetelab.org/sheepdog/reference/review_support.md)

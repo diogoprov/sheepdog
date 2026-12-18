@@ -312,11 +312,12 @@ absent.</li>
 <li>The precision is weighted by <code>inclusion_prob</code>, which must
 be right, cumulatively over review rounds: read them with
 <code><a href="../reference/combine_rounds.html">combine_rounds()</a></code>.</li>
-<li>Do not pool a <code>score_bands</code> round with a
-<code>random_detections</code> round for the threshold: below the
-threshold of the <code>random_detections</code> round, the pooled
-precision is too high. Take the threshold from the
-<code>score_bands</code> table alone.</li>
+<li>To pool a <code>score_bands</code> round with a
+<code>random_detections</code> round for the threshold, read them with
+<code><a href="../reference/combine_rounds.html">combine_rounds()</a></code>: it gives the clips of both designs above
+the threshold of the <code>random_detections</code> round dual-frame
+weights. Stacked by hand, with the weights of each design as they are,
+the pooled precision is too high below that threshold.</li>
 <li>Reviewing a cell until it reaches the target makes its precision
 look higher than it is. <code><a href="../reference/review_support.html">review_support()</a></code> marks those cells
 in <code>reached_last_round</code>

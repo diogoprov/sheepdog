@@ -495,12 +495,12 @@ and <code>previously_reviewed</code> marks the clips reviewed there. Leave
 inheriting only the negative verdicts would select clips by their
 verdict (see Reusing the other design). The overlap is usually
 small.</p></li>
-</ol><p>Keep the two tables apart for the threshold: <code><a href="combine_rounds.html">combine_rounds()</a></code> can
-stack them, but their pooled weighted precision is biased upwards at
-cuts below the <code>threshold</code> of the <code>"random_detections"</code> round, where
-only the <code>"score_bands"</code> clips represent the predictions (see Rounds of
-other designs in <code><a href="combine_rounds.html">combine_rounds()</a></code>). The <code>"random_detections"</code> table
-goes to <code><a href="export_occupancy_data.html">export_occupancy_data()</a></code>.</p>
+</ol><p>The two tables can then be read together with <code><a href="combine_rounds.html">combine_rounds()</a></code>, which
+gives the clips of both designs above the <code>threshold</code> of the
+<code>"random_detections"</code> round dual-frame weights (see Rounds of other
+designs there), so that their pooled precision is a ratio estimate at
+every cut and less variable than the <code>"score_bands"</code> clips alone. The
+<code>"random_detections"</code> table goes to <code><a href="export_occupancy_data.html">export_occupancy_data()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="window-review">Window review<a class="anchor" aria-label="anchor" href="#window-review"></a></h2>

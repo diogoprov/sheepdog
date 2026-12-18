@@ -2,6 +2,19 @@
 
 ## sheepdog (development version)
 
+- [`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md)
+  gives dual-frame weights to `"score_bands"` and `"random_detections"`
+  clips above the `threshold` of the random rounds. Their weights were
+  added as they were, so the pooled weighted precision was biased
+  upwards at cuts below that threshold (found in
+  [\#187](https://github.com/diogoprov/sheepdog/issues/187)). In each
+  site x species cell, the weights of the two designs above the
+  threshold are now scaled by the share of each design among those
+  clips; the design probabilities are kept in `inclusion_prob_design`,
+  which
+  [`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
+  uses.
+
 - [`inclusion_audit()`](https://provetelab.org/sheepdog/reference/inclusion_audit.md)
   checks how a validation set was included, before it is used
   ([\#191](https://github.com/diogoprov/sheepdog/issues/191)). It

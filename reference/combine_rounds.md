@@ -40,7 +40,9 @@ with `stratum`, `n_candidates`, `n_drawn`, the cumulative
 `inclusion_prob` and `n_rounds`, the number of rounds with clips of the
 site x species. Clips of other sampling modes keep their
 `inclusion_prob`, `n_candidates` and `n_drawn`, with `stratum` and
-`n_rounds` `NA`.
+`n_rounds` `NA`. With clips of `"score_bands"` and `"random_detections"`
+above the threshold, also `inclusion_prob_design`, and `inclusion_prob`
+holds the pooled value (see Rounds of other designs).
 
 ## Details
 
@@ -59,28 +61,46 @@ the threshold (`previous` of the other design in
 Only the `"random_detections"` clips form the cumulative sample: the
 clips of the other designs are independent draws and keep their own
 `inclusion_prob`, `n_candidates` and `n_drawn`, and an occasion drawn by
-both designs is not taken as a repeated round. Weighted by
-`1 / inclusion_prob`, the pooled table adds the Horvitz-Thompson totals
-of the draws, so the weighted precision of
+both designs is not taken as a repeated round.
+
+A `"score_bands"` round and the `"random_detections"` rounds are
+independent samples of the same predictions at or above the `threshold`
+of the `"random_detections"` rounds, while below it only the
+`"score_bands"` clips represent the predictions. Adding the weights of
+both designs as they are would count the predictions above the threshold
+twice, and the pooled precision of a cut below the threshold would be
+biased upwards. So, in each site x species cell with clips of both
+designs above the threshold, their weights `1 / inclusion_prob` are
+multiplied by `theta` (`"score_bands"`) and `1 - theta`
+(`"random_detections"`), with `theta` the share of `"score_bands"` clips
+among them: the dual-frame estimator of Hartley (1962), with the overlap
+weighted by sample size (reviewed by Lohr 2009). `inclusion_prob` then
+holds the inverse of the pooled weight (it can exceed 1), and the
+probability of the design of each clip is kept in
+`inclusion_prob_design`, which
+[`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
+uses. The weighted precision of
 [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md),
 [`precision_by_bin()`](https://provetelab.org/sheepdog/reference/precision_by_bin.md)
 and
 [`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md)
-is still a ratio estimate where every design covers the predictions: at
-scores at or above the `threshold` of the `"random_detections"` rounds.
-Below it, only the `"score_bands"` clips represent the predictions,
-while the denominator still adds the total of the `"random_detections"`
-draw above the threshold, so the pooled precision of a cut below it is
-biased upwards and the threshold can come out too low. Choose a
-threshold that may fall below the `threshold` of the
-`"random_detections"` rounds from the `"score_bands"` clips alone
-(Designs for the threshold, in
-[`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md)).
-Clips of `"score_bands"` are chosen by their score and are not for
-occupancy models
+is then a ratio estimate at every cut, and it is less variable than the
+precision of the `"score_bands"` clips alone. This assumes that the
+`"score_bands"` round covers the scores down to the threshold (its first
+`score_breaks` limit at or below it). Clips of `"score_bands"` are
+chosen by their score and are not for occupancy models
 ([`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
 warns about them). See
 [`vignette("validation-effort")`](https://provetelab.org/sheepdog/articles/validation-effort.md).
+
+## References
+
+Hartley, H. O. (1962). Multiple frame surveys. *Proceedings of the
+Social Statistics Section, American Statistical Association*, 203–206.
+
+Lohr, S. L. (2009). Multiple-frame surveys. In *Handbook of Statistics*
+(pp. 71–88). Elsevier.
+[doi:10.1016/S0169-7161(08)00004-7](https://doi.org/10.1016/S0169-7161%2808%2900004-7)
 
 ## See also
 
