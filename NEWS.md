@@ -1,5 +1,17 @@
 # sheepdog (development version)
 
+- Which design feeds the empirical threshold (#187): `?select_clips` has a
+  new section, Designs for the threshold. It recommends `"score_bands"`
+  for the threshold and `"random_detections"` for false-positive
+  occupancy models only, and gives the order of the two rounds when a
+  project needs both. The "Choosing a route" article now says that route A
+  works with any weighted design, best `"score_bands"`, applies
+  `threshold_conservative` in its code, and shows the two-round workflow;
+  `?review_support` says how its labels behave with each design. The
+  help of `combine_rounds()` now warns that the pooled weighted precision
+  of a `"score_bands"` round and `"random_detections"` rounds is biased
+  upwards at cuts below the `threshold` of the `"random_detections"`
+  rounds; it is unbiased at or above it.
 - `suggest_thresholds()` and `threshold_bootstrap()` now name, in their
   warning, every cell whose reviewed clips lack `inclusion_prob` in part
   or in full, and say what `weighted` does with them (#190). Before, a

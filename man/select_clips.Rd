@@ -320,7 +320,7 @@ The draw decides what the reviewed clips can be used for:\tabular{lllll}{
    Use \tab \code{"top"} \tab \code{"random_detections"} \tab \code{"random_recordings"} \tab \code{"score_bands"} \cr
    retraining the classifier \tab yes \tab yes \tab yes \tab yes \cr
    calibration curve (\code{\link[=calibrate]{calibrate()}}, \code{\link[=fit_calibration]{fit_calibration()}}) \tab high scores only \tab yes \tab no score \tab yes, best near the threshold \cr
-   threshold by weighted precision (\code{\link[=suggest_thresholds]{suggest_thresholds()}}) \tab no (no \code{inclusion_prob}) \tab yes \tab no score \tab yes \cr
+   threshold by weighted precision (\code{\link[=suggest_thresholds]{suggest_thresholds()}}) \tab no (no \code{inclusion_prob}) \tab yes, few clips near the threshold \tab no score \tab \strong{yes, recommended} \cr
    false-positive occupancy models (crywolf) \tab dropped \tab yes \tab yes (annotated occasions) \tab \strong{no} \cr
 }
 
@@ -330,10 +330,47 @@ estimate the false-positive rate of the observation-confirmation design,
 which needs clips chosen independently of the score:
 \code{\link[=export_occupancy_data]{export_occupancy_data()}} writes them to \code{validation.csv} with a warning,
 and \code{crywolf::fp_read_sheepdog()} drops them with a warning, or stops
-when they are the only reviewed clips. For both uses in one project,
-draw a \code{"random_detections"} round for the occupancy model and a
-\code{"score_bands"} round for the threshold; a clip drawn by both is
-reviewed once (\code{previous}, \code{inherit}).
+when they are the only reviewed clips.
+}
+
+\section{Designs for the threshold}{
+
+Both \code{"score_bands"} and \code{"random_detections"} record \code{inclusion_prob},
+so the weighted precision of \code{\link[=suggest_thresholds]{suggest_thresholds()}} and
+\code{\link[=threshold_bootstrap]{threshold_bootstrap()}} is design-consistent with either. They differ in
+efficiency. Most predictions have low scores, so a
+\code{"random_detections"} round spends most of its reviews well below the
+threshold and few near it, where the cut is decided; \code{"score_bands"}
+spends the same number of reviews in each band. \code{"score_bands"} is
+therefore the recommended design for the threshold, and
+\code{"random_detections"} is needed only for a false-positive occupancy
+model. \code{\link[=review_support]{review_support()}} and \code{\link[=threshold_history]{threshold_history()}} accept the reviews
+of either design.
+
+A project that needs both runs two rounds, in this order:
+\enumerate{
+\item A \code{"score_bands"} round, with \code{strata} at the level of the cells of
+the threshold (\code{"site_species"}, say). Its reviewed table alone gives
+the threshold: \code{threshold_bootstrap()}, then its
+\code{threshold_conservative} in \code{\link[=threshold_history]{threshold_history()}}.
+\item A \code{"random_detections"} round drawn after the threshold is chosen,
+with \code{threshold} set to the value the occupancy analysis will use,
+since the observation-confirmation design verifies the detections
+kept by that threshold. With \code{previous} set to the reviewed
+\code{"score_bands"} table, the draw stays independent of the first round
+and \code{previously_reviewed} marks the clips reviewed there. Leave
+\code{inherit = FALSE}: this table goes to the occupancy model, and
+inheriting only the negative verdicts would select clips by their
+verdict (see Reusing the other design). The overlap is usually
+small.
+}
+
+Keep the two tables apart for the threshold: \code{\link[=combine_rounds]{combine_rounds()}} can
+stack them, but their pooled weighted precision is biased upwards at
+cuts below the \code{threshold} of the \code{"random_detections"} round, where
+only the \code{"score_bands"} clips represent the predictions (see Rounds of
+other designs in \code{\link[=combine_rounds]{combine_rounds()}}). The \code{"random_detections"} table
+goes to \code{\link[=export_occupancy_data]{export_occupancy_data()}}.
 }
 
 \section{Window review}{
@@ -381,7 +418,10 @@ probability, and \code{previous} only leaves out the clips already reviewed.
 the threshold after \code{"random_detections"} rounds, draw a \code{"score_bands"}
 round with those rounds as \code{previous} of the other design, and stack all
 of them with \code{\link[=combine_rounds]{combine_rounds()}}, which keeps the \code{inclusion_prob} of the
-\code{"score_bands"} clips.
+\code{"score_bands"} clips. The pooled table estimates the precision only at
+cuts at or above the \code{threshold} of the \code{"random_detections"} rounds;
+below it, choose the threshold from the \code{"score_bands"} clips alone (see
+Designs for the threshold).
 
 Choosing the cells of a round from their verdicts, and stopping when a
 cell reaches a target, makes the stopping depend on the results; see

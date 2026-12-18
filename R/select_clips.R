@@ -44,7 +44,7 @@
 #' |---|---|---|---|---|
 #' | retraining the classifier | yes | yes | yes | yes |
 #' | calibration curve ([calibrate()], [fit_calibration()]) | high scores only | yes | no score | yes, best near the threshold |
-#' | threshold by weighted precision ([suggest_thresholds()]) | no (no `inclusion_prob`) | yes | no score | yes |
+#' | threshold by weighted precision ([suggest_thresholds()]) | no (no `inclusion_prob`) | yes, few clips near the threshold | no score | **yes, recommended** |
 #' | false-positive occupancy models (crywolf) | dropped | yes | yes (annotated occasions) | **no** |
 #'
 #' The clips of `"score_bands"` are chosen by their score, so they cannot
@@ -52,10 +52,43 @@
 #' which needs clips chosen independently of the score:
 #' [export_occupancy_data()] writes them to `validation.csv` with a warning,
 #' and `crywolf::fp_read_sheepdog()` drops them with a warning, or stops
-#' when they are the only reviewed clips. For both uses in one project,
-#' draw a `"random_detections"` round for the occupancy model and a
-#' `"score_bands"` round for the threshold; a clip drawn by both is
-#' reviewed once (`previous`, `inherit`).
+#' when they are the only reviewed clips.
+#'
+#' @section Designs for the threshold:
+#' Both `"score_bands"` and `"random_detections"` record `inclusion_prob`,
+#' so the weighted precision of [suggest_thresholds()] and
+#' [threshold_bootstrap()] is design-consistent with either. They differ in
+#' efficiency. Most predictions have low scores, so a
+#' `"random_detections"` round spends most of its reviews well below the
+#' threshold and few near it, where the cut is decided; `"score_bands"`
+#' spends the same number of reviews in each band. `"score_bands"` is
+#' therefore the recommended design for the threshold, and
+#' `"random_detections"` is needed only for a false-positive occupancy
+#' model. [review_support()] and [threshold_history()] accept the reviews
+#' of either design.
+#'
+#' A project that needs both runs two rounds, in this order:
+#' 1. A `"score_bands"` round, with `strata` at the level of the cells of
+#'    the threshold (`"site_species"`, say). Its reviewed table alone gives
+#'    the threshold: `threshold_bootstrap()`, then its
+#'    `threshold_conservative` in [threshold_history()].
+#' 2. A `"random_detections"` round drawn after the threshold is chosen,
+#'    with `threshold` set to the value the occupancy analysis will use,
+#'    since the observation-confirmation design verifies the detections
+#'    kept by that threshold. With `previous` set to the reviewed
+#'    `"score_bands"` table, the draw stays independent of the first round
+#'    and `previously_reviewed` marks the clips reviewed there. Leave
+#'    `inherit = FALSE`: this table goes to the occupancy model, and
+#'    inheriting only the negative verdicts would select clips by their
+#'    verdict (see Reusing the other design). The overlap is usually
+#'    small.
+#'
+#' Keep the two tables apart for the threshold: [combine_rounds()] can
+#' stack them, but their pooled weighted precision is biased upwards at
+#' cuts below the `threshold` of the `"random_detections"` round, where
+#' only the `"score_bands"` clips represent the predictions (see Rounds of
+#' other designs in [combine_rounds()]). The `"random_detections"` table
+#' goes to [export_occupancy_data()].
 #'
 #' @section Window review:
 #' With `sampling_mode = "random_recordings"` and `window_review = TRUE`,
@@ -100,7 +133,10 @@
 #' the threshold after `"random_detections"` rounds, draw a `"score_bands"`
 #' round with those rounds as `previous` of the other design, and stack all
 #' of them with [combine_rounds()], which keeps the `inclusion_prob` of the
-#' `"score_bands"` clips.
+#' `"score_bands"` clips. The pooled table estimates the precision only at
+#' cuts at or above the `threshold` of the `"random_detections"` rounds;
+#' below it, choose the threshold from the `"score_bands"` clips alone (see
+#' Designs for the threshold).
 #'
 #' Choosing the cells of a round from their verdicts, and stopping when a
 #' cell reaches a target, makes the stopping depend on the results; see
