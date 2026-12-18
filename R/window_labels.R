@@ -495,15 +495,25 @@ annotations_to_windows <- function(annotations, detections, species = NULL,
     filter(confidence >= min_confidence, species_code %in% sp_codes) |>
     mutate(.key = round(file_offset, 3))
   wins <- mutate(wins, .key = round(window_start, 3))
-  off_grid <- anti_join(det_w, wins, by = c("recording", ".key"))
+  # predictions inside the span of the windows that start at none of them
+  span <- wins |>
+    group_by(recording) |>
+    summarise(.from = min(window_start), .to = max(window_end),
+              .groups = "drop")
+  off_grid <- det_w |>
+    inner_join(span, by = "recording") |>
+    filter(file_offset >= .from - 1e-9, file_offset < .to - 1e-9) |>
+    anti_join(wins, by = c("recording", ".key"))
   if (nrow(off_grid) > 0) {
     warning(nrow(off_grid), " prediction(s) start at no window of ",
             "`window`/`step` and are not used: check that they are the ",
             "settings of the classifier.", call. = FALSE)
   }
+  # highest score per window (works on zero rows, unlike max())
   scores <- det_w |>
-    group_by(recording, species_code, .key) |>
-    summarise(confidence = max(confidence), .groups = "drop")
+    arrange(desc(confidence)) |>
+    distinct(recording, species_code, .key, .keep_all = TRUE) |>
+    select(recording, species_code, .key, confidence)
   wins <- wins |>
     left_join(scores, by = c("recording", "species_code", ".key")) |>
     select(-.key)
