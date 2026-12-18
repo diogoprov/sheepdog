@@ -118,7 +118,7 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   simulação, juntar as duas rodadas em `combine_rounds()` enviesava a
   precisão ponderada para cima nos cortes abaixo do threshold da
   `random_detections` (corte 0,3: verdade 0,647, juntas 0,688, só
-  `score_bands` 0,648). O #195 corrige o estimador com pesos de dois
+  `score_bands` 0,648). O #195 (mergeado) corrige o estimador com pesos de dois
   quadros (Hartley 1962): acima do threshold, os pesos de cada desenho
   são multiplicados pela fração de clipes dele na célula. Com isso o viés
   some (0,648) e o desvio-padrão cai de 0,029 para 0,022. As
