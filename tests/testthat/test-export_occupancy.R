@@ -460,3 +460,15 @@ test_that("candidates only reach the clips of the draw", {
   cand$site <- factor(cand$site)
   expect_no_error(export_sim(validation = aleat, candidates = cand))
 })
+
+test_that("the export uses the design probability of a combine_rounds() table", {
+  pred <- sim_pred()
+  val <- sim_validation(pred)
+  pooled <- val
+  pooled$inclusion_prob_design <- pooled$inclusion_prob
+  pooled$inclusion_prob <- pooled$inclusion_prob * 2
+  v <- export_sim(validation = pooled)$tables$validation
+  expect_equal(sort(v$inclusion_prob),
+               sort(export_sim(validation = val)$tables$validation$inclusion_prob))
+  expect_false("inclusion_prob_design" %in% names(v))
+})

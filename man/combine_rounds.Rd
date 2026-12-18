@@ -24,6 +24,9 @@ the input, with \code{stratum},
 \code{n_rounds}, the number of rounds with clips of the site x species.
 Clips of other sampling modes keep their \code{inclusion_prob},
 \code{n_candidates} and \code{n_drawn}, with \code{stratum} and \code{n_rounds} \code{NA}.
+With clips of \code{"score_bands"} and \code{"random_detections"} above the
+threshold, also \code{inclusion_prob_design}, and \code{inclusion_prob} holds the
+pooled value (see Rounds of other designs).
 }
 \description{
 Stacks the tables of the rounds of a \code{"random_detections"} design and
@@ -49,20 +52,30 @@ threshold (\code{previous} of the other design in \code{\link[=select_clips]{sel
 \code{"random_detections"} clips form the cumulative sample: the clips of the
 other designs are independent draws and keep their own \code{inclusion_prob},
 \code{n_candidates} and \code{n_drawn}, and an occasion drawn by both designs is
-not taken as a repeated round. Weighted by \code{1 / inclusion_prob}, the
-pooled table adds the Horvitz-Thompson totals of the draws, so the
-weighted precision of \code{\link[=suggest_thresholds]{suggest_thresholds()}}, \code{\link[=precision_by_bin]{precision_by_bin()}} and
-\code{\link[=compare_calibration_curves]{compare_calibration_curves()}} is still a ratio estimate where every
-design covers the predictions: at scores at or above the \code{threshold} of
-the \code{"random_detections"} rounds. Below it, only the \code{"score_bands"}
-clips represent the predictions, while the denominator still adds the
-total of the \code{"random_detections"} draw above the threshold, so the
-pooled precision of a cut below it is biased upwards and the threshold
-can come out too low. Choose a threshold that may fall below the
-\code{threshold} of the \code{"random_detections"} rounds from the
-\code{"score_bands"} clips alone (Designs for the threshold, in
-\code{\link[=select_clips]{select_clips()}}). Clips of
-\code{"score_bands"} are chosen by their score and are not for occupancy
+not taken as a repeated round.
+
+A \code{"score_bands"} round and the \code{"random_detections"} rounds are
+independent samples of the same predictions at or above the \code{threshold}
+of the \code{"random_detections"} rounds, while below it only the
+\code{"score_bands"} clips represent the predictions. Adding the weights of
+both designs as they are would count the predictions above the
+threshold twice, and the pooled precision of a cut below the threshold
+would be biased upwards. So, in each site x species cell with clips of
+both designs above the threshold, their weights \code{1 / inclusion_prob}
+are multiplied by \code{theta} (\code{"score_bands"}) and \code{1 - theta}
+(\code{"random_detections"}), with \code{theta} the share of \code{"score_bands"}
+clips among them: the dual-frame estimator of Hartley (1962), with the
+overlap weighted by sample size (reviewed by Lohr 2009). \code{inclusion_prob} then holds the inverse of the
+pooled weight (it can exceed 1), and the probability of the design of
+each clip is kept in \code{inclusion_prob_design}, which
+\code{\link[=export_occupancy_data]{export_occupancy_data()}} uses. The weighted precision of
+\code{\link[=suggest_thresholds]{suggest_thresholds()}}, \code{\link[=precision_by_bin]{precision_by_bin()}} and
+\code{\link[=compare_calibration_curves]{compare_calibration_curves()}} is then a ratio estimate at every cut,
+and it is less variable than the precision of the \code{"score_bands"} clips
+alone. This assumes that the \code{"score_bands"} round covers the scores
+down to the threshold (its first \code{score_breaks} limit at or below it).
+Clips of \code{"score_bands"} are chosen by their score and are not for
+occupancy
 models (\code{\link[=export_occupancy_data]{export_occupancy_data()}} warns about them). See
 \code{vignette("validation-effort")}.
 }
@@ -82,6 +95,13 @@ both <- combine_rounds(list(r1, r2), cand)
 # every clip now has the probability of the combined sample
 unique(both[, c("site", "species_folder", "n_candidates", "n_drawn",
                 "inclusion_prob")])
+}
+\references{
+Hartley, H. O. (1962). Multiple frame surveys. \emph{Proceedings of the
+Social Statistics Section, American Statistical Association}, 203–206.
+
+Lohr, S. L. (2009). Multiple-frame surveys. In \emph{Handbook of
+Statistics} (pp. 71–88). Elsevier. \doi{10.1016/S0169-7161(08)00004-7}
 }
 \seealso{
 \code{\link[=select_clips]{select_clips()}}, \code{\link[=read_validation_tables]{read_validation_tables()}}.

@@ -800,6 +800,14 @@ export_validation <- function(validation, occasions, candidates = NULL) {
             "they are many.", call. = FALSE)
     validation <- validation[!inherited, ]
   }
+  # combine_rounds() pools the weights of score_bands and random_detections
+  # clips for the precision; the model needs the probability of the design
+  if ("inclusion_prob_design" %in% names(validation)) {
+    validation$inclusion_prob <- coalesce(
+      as.numeric(validation$inclusion_prob_design),
+      as.numeric(validation$inclusion_prob))
+    validation$inclusion_prob_design <- NULL
+  }
   for (col in c("confidence", "clip_start", "clip_end", "inclusion_prob",
                 "n_detections_occasion", "round", "n_candidates", "n_drawn")) {
     if (!col %in% names(validation)) validation[[col]] <- NA_real_

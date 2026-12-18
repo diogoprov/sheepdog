@@ -365,12 +365,12 @@ verdict (see Reusing the other design). The overlap is usually
 small.
 }
 
-Keep the two tables apart for the threshold: \code{\link[=combine_rounds]{combine_rounds()}} can
-stack them, but their pooled weighted precision is biased upwards at
-cuts below the \code{threshold} of the \code{"random_detections"} round, where
-only the \code{"score_bands"} clips represent the predictions (see Rounds of
-other designs in \code{\link[=combine_rounds]{combine_rounds()}}). The \code{"random_detections"} table
-goes to \code{\link[=export_occupancy_data]{export_occupancy_data()}}.
+The two tables can then be read together with \code{\link[=combine_rounds]{combine_rounds()}}, which
+gives the clips of both designs above the \code{threshold} of the
+\code{"random_detections"} round dual-frame weights (see Rounds of other
+designs there), so that their pooled precision is a ratio estimate at
+every cut and less variable than the \code{"score_bands"} clips alone. The
+\code{"random_detections"} table goes to \code{\link[=export_occupancy_data]{export_occupancy_data()}}.
 }
 
 \section{Window review}{

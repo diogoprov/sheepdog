@@ -1,5 +1,13 @@
 # sheepdog (development version)
 
+- `combine_rounds()` gives dual-frame weights to `"score_bands"` and
+  `"random_detections"` clips above the `threshold` of the random rounds.
+  Their weights were added as they were, so the pooled weighted precision
+  was biased upwards at cuts below that threshold (found in #187). In each
+  site x species cell, the weights of the two designs above the threshold
+  are now scaled by the share of each design among those clips; the design
+  probabilities are kept in `inclusion_prob_design`, which
+  `export_occupancy_data()` uses.
 - `inclusion_audit()` checks how a validation set was included, before it
   is used (#191). It compares the units that were checked with those that
   could have been: predictions by species and score band
