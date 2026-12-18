@@ -9,7 +9,9 @@
 #' The threshold is the lowest score at which the precision of the reviewed
 #' clips at or above it reaches `target_precision`, weighted by
 #' `1 / inclusion_prob` when the clips have it (the weighted count of a
-#' probability sample). The upper quantile of the replicates
+#' probability sample; see the `weighted` argument and Cells without
+#' weights in [suggest_thresholds()], which apply here unchanged, warning
+#' included). The upper quantile of the replicates
 #' (`threshold_conservative`) is the conservative threshold: with it, the
 #' target is met in about `conf` of the replicates.
 #'
@@ -53,7 +55,9 @@
 #'   `by` columns, `threshold` (from all the clips), `threshold_median`,
 #'   `threshold_conservative` (quantile `conf` of the replicates),
 #'   `share_reached` (share of replicates in which some score reaches the
-#'   target) and `n_clusters`.
+#'   target) and `n_clusters`. When some clips have `inclusion_prob`, also
+#'   `precision_used` (`"weighted"` or `"unweighted"`, the precision that
+#'   chose the point threshold; `NA` without one).
 #' @seealso [suggest_thresholds()], [threshold_by_group()],
 #'   [threshold_record()].
 #' @examples
@@ -86,9 +90,14 @@ threshold_bootstrap <- function(validation, target_precision = 0.90,
   }
   check_prob(conf, "conf", open = TRUE)
   check_number(seed, "seed", integer = TRUE)
+  if (!is.null(weighted) && !(isTRUE(weighted) || isFALSE(weighted))) {
+    stop("`weighted` must be NULL, TRUE or FALSE.", call. = FALSE)
+  }
   reviewed <- reviewed_with_confidence(validation)
   has_weights <- has_inclusion_prob(reviewed)
   check_reviewed(reviewed)
+  if (isTRUE(weighted) && !has_weights) stop_without_inclusion_prob()
+  if (has_weights) warn_unweighted_cells(reviewed, by, weighted)
   if (is.null(sustained)) {
     warn_sustained_default()
     sustained <- TRUE
@@ -108,14 +117,17 @@ threshold_bootstrap <- function(validation, target_precision = 0.90,
         }, numeric(1))
         ok <- !is.na(reps)
         solo <- length(unit_rows) < 2
+        point <- threshold_for(d, target_precision, min_n, has_weights,
+                               weighted, sustained)
         tibble(
-          threshold = thr_of(d),
+          threshold = point$threshold,
           threshold_median = if (!solo && any(ok)) stats::median(reps[ok]) else
             NA_real_,
           threshold_conservative = if (!solo && any(ok)) unname(stats::quantile(
             reps[ok], conf, names = FALSE)) else NA_real_,
           share_reached = if (solo) NA_real_ else mean(ok),
-          n_clusters = length(unit_rows))
+          n_clusters = length(unit_rows),
+          precision_used = if (has_weights) point$precision_used else NULL)
       }) |>
       ungroup()
   })

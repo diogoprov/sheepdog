@@ -36,10 +36,12 @@ parts of the gradient lack reviewed clips.}
 \item{weighted}{\code{NULL}, \code{TRUE} or \code{FALSE}. Which precision chooses the
 cut. \code{NULL} (default): the
 weighted one in the cells whose clips all have \code{inclusion_prob}, the
-unweighted one elsewhere. \code{TRUE}: always the weighted one; cells with
+unweighted one elsewhere, with a warning that names those cells.
+\code{TRUE}: always the weighted one; cells with
 clips without \code{inclusion_prob} get no threshold, with a warning, and
 it is an error if no clip has it. \code{FALSE}: always the unweighted one,
-and \code{n_support} for \code{min_n}.}
+and \code{n_support} for \code{min_n}. Prefer \code{TRUE} when rounds of different
+designs are combined; see Cells without weights.}
 
 \item{sustained}{\code{NULL} or logical scalar. If \code{TRUE}, the target must
 also hold at every higher cut with at least \code{min_n} clips (see
@@ -71,7 +73,9 @@ A tibble (class \code{tbl_df}) with \code{site}, \code{species_folder}, the
 \code{by} columns, \code{threshold} (from all the clips), \code{threshold_median},
 \code{threshold_conservative} (quantile \code{conf} of the replicates),
 \code{share_reached} (share of replicates in which some score reaches the
-target) and \code{n_clusters}.
+target) and \code{n_clusters}. When some clips have \code{inclusion_prob}, also
+\code{precision_used} (\code{"weighted"} or \code{"unweighted"}, the precision that
+chose the point threshold; \code{NA} without one).
 }
 \description{
 Resamples whole recordings (or nights) of the reviewed clips of each
@@ -84,7 +88,9 @@ too narrow.
 The threshold is the lowest score at which the precision of the reviewed
 clips at or above it reaches \code{target_precision}, weighted by
 \code{1 / inclusion_prob} when the clips have it (the weighted count of a
-probability sample). The upper quantile of the replicates
+probability sample; see the \code{weighted} argument and Cells without
+weights in \code{\link[=suggest_thresholds]{suggest_thresholds()}}, which apply here unchanged, warning
+included). The upper quantile of the replicates
 (\code{threshold_conservative}) is the conservative threshold: with it, the
 target is met in about \code{conf} of the replicates.
 

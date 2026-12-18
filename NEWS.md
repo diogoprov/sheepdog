@@ -12,6 +12,17 @@
   of a `"score_bands"` round and `"random_detections"` rounds is biased
   upwards at cuts below the `threshold` of the `"random_detections"`
   rounds; it is unbiased at or above it.
+- `suggest_thresholds()` and `threshold_bootstrap()` now name, in their
+  warning, every cell whose reviewed clips lack `inclusion_prob` in part
+  or in full, and say what `weighted` does with them (#190). Before, a
+  cell whose clips all lacked it (only `"top"` clips, say) fell back to
+  the unweighted precision without a warning, and `threshold_bootstrap()`
+  did not warn at all. `threshold_bootstrap()` also checks `weighted`,
+  stops when `weighted = TRUE` and no clip has `inclusion_prob`, and
+  returns `precision_used`. The help of `suggest_thresholds()` has a new
+  section, Cells without weights, and recommends dropping `"top"` clips
+  and setting `weighted = TRUE` when rounds of different designs are
+  combined.
 
 - Window-level ground truth from annotated recordings (#185):
   `read_annotation_tables()` reads tables of calls with their start and
