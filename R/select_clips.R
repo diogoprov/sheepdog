@@ -23,7 +23,10 @@
 #'   each site, for annotation by ear. This is the multiple-method design of
 #'   Miller et al. (2011, \doi{10.1890/10-1396.1}). The clip is the whole
 #'   recording (or minute), copied once per species to annotate, and
-#'   `confidence` is `NA`.
+#'   `confidence` is `NA`. With `window_review = TRUE`, each drawn
+#'   recording (or minute) is cut instead into the windows of the
+#'   classifier, one clip per window and species, so that every window gets
+#'   a verdict (see Window review).
 #' * `"score_bands"` draws, at random, `n_top` predictions per stratum and
 #'   score band (`score_breaks`, by default 0.1 to 0.4, 0.4 to 0.7 and 0.7 to 1),
 #'   with `inclusion_prob = n_drawn / n_candidates` in each stratum x band.
@@ -53,6 +56,25 @@
 #' draw a `"random_detections"` round for the occupancy model and a
 #' `"score_bands"` round for the threshold; a clip drawn by both is
 #' reviewed once (`previous`, `inherit`).
+#'
+#' @section Window review:
+#' With `sampling_mode = "random_recordings"` and `window_review = TRUE`,
+#' every window of each drawn occasion (with or without a prediction) is a
+#' clip of its own: the windows start at the start of the occasion and
+#' every `window_step` seconds after it, last `window` seconds and are cut
+#' at the end of the occasion. Use the window length and overlap the
+#' classifier was run with (for BirdNET, `window = 3` and
+#' `window_step = 3 - overlap`). Each window clip gets a positive,
+#' negative or uncertain verdict as any other clip; no time stamps are
+#' needed. The clips have `review_unit = "window"` and the
+#' `inclusion_prob` of their occasion. [review_to_windows()] turns the
+#' reviewed windows into the table of [window_performance()] and
+#' [window_calibration()]; [recall_ceiling()] and [export_occupancy_data()]
+#' read them per occasion (positive when any window is positive, negative
+#' when every window is negative). The effort grows with the number of
+#' windows: a 10-min recording holds 200 windows of 3 s, so draw few
+#' recordings (`n_recordings_per_site`) or minutes (`occasion_unit =
+#' "minute"`).
 #'
 #' @section Review rounds:
 #' `previous` draws one more round of a design without repeating what was
@@ -214,7 +236,15 @@
 #'   recordings (s), for
 #'   `occasion_unit = "minute"` in `"random_recordings"` and for the end of
 #'   whole-recording clips. `NULL` reads each file with the 'av' package
-#'   when needed (minute occasions) and leaves `clip_end` as `NA` otherwise.
+#'   when needed (minute occasions, window review) and leaves `clip_end` as
+#'   `NA` otherwise.
+#' @param window_review Logical scalar. `"random_recordings"`: cut each
+#'   drawn occasion into the windows of the classifier, one clip per window
+#'   and species (see Window review).
+#' @param window,window_step Numeric scalars > 0, the length of a window
+#'   of the classifier and the time between the starts of consecutive
+#'   windows (s), with `window_review = TRUE`. `window_step` must not
+#'   exceed `window`.
 #' @param min_confidence `NULL` or numeric scalar in \[0, 1\], minimum
 #'   confidence of a candidate prediction in
 #'   `"top"`. `NULL` applies no filter. The random modes use `threshold`.
@@ -300,7 +330,10 @@
 #'   (occasions drawn in the stratum, all rounds so far; both `NA` outside
 #'   `"random_detections"` and under a cap) and `inclusion_prob_round` (the
 #'   draw of that round alone), `previously_reviewed`, `inherited_verdict`
-#'   and `source_design` (see Reusing the other design). See
+#'   and `source_design` (see Reusing the other design), and
+#'   `review_unit` (`"occasion"` for the whole recordings or minutes of
+#'   `"random_recordings"`, `"window"` for its window clips, `"detection"`
+#'   for the clips of the other designs). See
 #'   `vignette("crywolf-integration")` for their definitions.
 #' @examples
 #' ex <- system.file("extdata", "example", package = "sheepdog")
@@ -338,6 +371,9 @@ select_clips <- function(detections,
                          recordings = NULL,
                          audio_pattern = "\\.(wav|flac|mp3)$",
                          recording_duration = NULL,
+                         window_review = FALSE,
+                         window = 3,
+                         window_step = window,
                          min_confidence = 0.1,
                          sites = NULL,
                          date_start = NULL,
@@ -377,6 +413,18 @@ select_clips <- function(detections,
                integer = TRUE, null_ok = TRUE)
   check_number(seed, "seed", integer = TRUE)
   check_flag(inherit, "inherit")
+  check_flag(window_review, "window_review")
+  if (window_review) {
+    if (samp_mode != "random_recordings") {
+      stop("`window_review` is only available for ",
+           "sampling_mode = \"random_recordings\".", call. = FALSE)
+    }
+    check_number(window, "window", lower = 0, open = TRUE)
+    check_number(window_step, "window_step", lower = 0, upper = window)
+    if (window_step <= 0) {
+      stop("`window_step` must be greater than 0.", call. = FALSE)
+    }
+  }
   time_window  <- list(hour_start = hour_start, hour_end = hour_end,
                        alternate_days = alternate_days,
                        date_start = date_start, date_end = date_end)
@@ -722,8 +770,12 @@ select_clips <- function(detections,
         duration       = clip_end - clip_start,
         species_folder = folder_name(species_code),
         clip_file      = paste0("rec_", site, "_", species_folder, "_",
-                                occasion_id, ".wav")
+                                occasion_id, ".wav"),
+        review_unit    = "occasion"
       )
+    if (window_review) {
+      sel <- window_clips(sel, window, window_step, recording_duration)
+    }
   }
 
   # Total target balanced by species (and, optionally, by hour), or a
@@ -830,6 +882,7 @@ select_clips <- function(detections,
   }
 
   sel <- mutate(sel, sampling_mode = samp_mode, round = round_no)
+  if (!"review_unit" %in% names(sel)) sel$review_unit <- "detection"
   for (col in c("n_candidates", "n_drawn")) {
     if (!col %in% names(sel)) sel[[col]] <- NA_integer_
   }
@@ -869,7 +922,8 @@ manifest_columns <- c(
   "clip_end", "duration", "source_audio", "begin_path", "status",
   "sampling_mode", "occasion_id", "n_detections_occasion", "inclusion_prob",
   "round", "n_candidates", "n_drawn", "inclusion_prob_round",
-  "previously_reviewed", "inherited_verdict", "source_design"
+  "previously_reviewed", "inherited_verdict", "source_design",
+  "review_unit"
 )
 
 #' List all recordings of each site
@@ -1224,4 +1278,51 @@ check_strata_columns <- function(df, strata) {
          paste(absent, collapse = ", "), call. = FALSE)
   }
   invisible(df)
+}
+
+#' Cut the drawn occasions into classifier windows
+#'
+#' One clip per window and species, with the `inclusion_prob` of the
+#' occasion. The end of an occasion without one (whole recordings read
+#' without `recording_duration`) is read from the audio file.
+#'
+#' @param sel A data frame of drawn occasions x species, with
+#'   `source_audio`, `clip_start`, `clip_end`, `site`, `species_folder`
+#'   and `occasion_id`.
+#' @param window,step Numeric scalars, length of a window and time between
+#'   window starts (s).
+#' @param recording_duration `NULL` or numeric scalar, length of the
+#'   recordings (s).
+#' @return `sel` with one row per window, `review_unit = "window"`.
+#' @noRd
+window_clips <- function(sel, window, step, recording_duration) {
+  no_end <- is.na(sel$clip_end)
+  if (any(no_end)) {
+    files <- unique(sel$source_audio[no_end])
+    dur <- audio_duration(files, recording_duration)
+    sel$clip_end[no_end] <- dur[match(sel$source_audio[no_end], files)]
+  }
+  if (anyNA(sel$clip_end)) {
+    warning(n_distinct(sel$source_audio[is.na(sel$clip_end)]),
+            " recording(s) without a readable length are left out of the ",
+            "window review. Set `recording_duration`?", call. = FALSE)
+    sel <- filter(sel, !is.na(clip_end))
+  }
+  out <- sel |>
+    mutate(.occ_end = clip_end,
+           clip_start = map2(clip_start, clip_end, \(a, b) {
+             s <- seq(a, b, by = step)
+             s[s < b - 1e-9]
+           })) |>
+    unnest(clip_start) |>
+    mutate(clip_end = pmin(clip_start + window, .occ_end),
+           duration = clip_end - clip_start,
+           clip_file = paste0("win_", site, "_", species_folder, "_",
+                              occasion_id, "_",
+                              sprintf("%.2f", clip_start), "s.wav"),
+           review_unit = "window") |>
+    select(-.occ_end)
+  message(nrow(out), " window clips to review (", n_distinct(sel$occasion_id),
+          " occasion(s) x ", n_distinct(sel$species_code), " species).")
+  out
 }

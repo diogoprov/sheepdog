@@ -11,6 +11,15 @@
   inclusion_prob`, with intervals from a bootstrap of whole recordings;
   `window_calibration()` compares the calibration model with the share of
   positive windows, out of the sample it was fitted on.
+- `select_clips(sampling_mode = "random_recordings", window_review =
+  TRUE)` cuts each drawn recording (or minute) into the windows of the
+  classifier (`window`, `window_step`), one clip per window and species,
+  so that every window gets a verdict without time stamps (#185). The
+  manifest gains the column `review_unit` (`"occasion"`, `"window"` or
+  `"detection"`). `review_to_windows()` turns the reviewed windows into the
+  table of `window_performance()` and `window_calibration()`, and
+  `recall_ceiling()` and `export_occupancy_data()` read them per occasion
+  (positive when any window is positive).
 - The documentation of `select_clips()` and the article on sampling
   designs now state how `target_total` and `max_per_species` choose the
   units within an hour: in a random order controlled by `seed`, not by

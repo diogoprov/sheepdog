@@ -293,6 +293,37 @@ Restrict `species` to the species that will actually be annotated.
 Recordings of `"random_recordings"` are not confirmations of detections and
 are handled differently downstream (see `vignette("crywolf-integration")`).
 
+### Reviewing every window
+
+A verdict per recording says whether the species called somewhere in it.
+With `window_review = TRUE`, each drawn recording (or minute) is cut instead
+into the windows of the classifier, one clip per window and species, so
+that every window, with or without a prediction, gets a verdict, and no
+time stamps are needed. `window` and `window_step` are the window length
+and the time between window starts the classifier was run with (3 and 3
+for BirdNET without overlap):
+
+```{r}
+rw <- select_clips(pred, sampling_mode = "random_recordings",
+                   recordings = file.path(ex, "recordings.csv"),
+                   n_recordings_per_site = 1, recording_duration = 300,
+                   species = "boa-ran", window_review = TRUE)
+rw |>
+  select(site, clip_file, clip_start, clip_end, review_unit,
+         inclusion_prob) |>
+  head(3)
+```
+
+The `r n_distinct(rw$occasion_id)` recordings drawn give `r nrow(rw)` window
+clips: a 5-min recording holds 100 windows of 3 s, so the effort grows fast
+and few recordings (or minutes) should be drawn. Every window keeps the
+`inclusion_prob` of its recording. Once reviewed, `review_to_windows()`
+turns the windows into the table of `window_performance()` and
+`window_calibration()` (see `vignette("validation-effort")`), and
+`recall_ceiling()` and `export_occupancy_data()` read them per occasion:
+positive when any window is positive, negative when every window is
+negative.
+
 ## `"score_bands"`: thresholds and calibration across the score range
 
 A threshold or a calibration curve needs reviewed clips at every score,

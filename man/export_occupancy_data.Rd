@@ -56,7 +56,10 @@ inherited verdict (see \code{\link[=select_clips]{select_clips()}}): paths to
 \code{validation_by_clip.csv}
 files (output of \code{\link[=post_validation]{post_validation()}}) or a data frame with their
 columns, e.g. from \code{\link[=read_validation_tables]{read_validation_tables()}} or
-\code{\link[=consensus_verdicts]{consensus_verdicts()}}. \code{NULL} writes no validation tables.}
+\code{\link[=consensus_verdicts]{consensus_verdicts()}}. \code{NULL} writes no validation tables. Window
+clips of \code{"random_recordings"} (\code{review_unit = "window"}) give one
+verdict per occasion: positive when any window is positive, negative
+when every window is negative.}
 
 \item{fit}{\code{NULL} or a \code{brmsfit} from \code{\link[=fit_calibration]{fit_calibration()}} with
 \code{engine = "brms"}, for \code{calibration_draws.parquet}.}

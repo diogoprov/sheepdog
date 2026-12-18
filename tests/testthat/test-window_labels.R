@@ -183,3 +183,68 @@ test_that("window_calibration() compares predicted and observed shares", {
   expect_equal(sum(cal$n_windows),
                sum(win$species_code %in% cal$species_code))
 })
+
+test_that("select_clips(window_review = TRUE) cuts the drawn occasions into windows", {
+  ex <- system.file("extdata", "example", package = "sheepdog")
+  det <- suppressMessages(read_selection_tables(file.path(ex, "birdnet")))
+  recs <- readr::read_csv(file.path(ex, "recordings.csv"),
+                          show_col_types = FALSE)
+  args <- list(det, sampling_mode = "random_recordings", recordings = recs,
+               n_recordings_per_site = 1, recording_duration = 30,
+               species = "boa-ran")
+  occ <- suppressMessages(suppressWarnings(do.call(select_clips, args)))
+  win <- suppressMessages(suppressWarnings(do.call(
+    select_clips, c(args, window_review = TRUE))))
+  expect_true(all(occ$review_unit == "occasion"))
+  expect_true(all(win$review_unit == "window"))
+  expect_equal(nrow(win), nrow(occ) * 10)
+  expect_equal(sort(unique(win$clip_start)), seq(0, 27, 3))
+  expect_true(all(win$duration == 3))
+  expect_false(anyDuplicated(win$clip_file) > 0)
+  # same occasions and probabilities as the occasion draw
+  expect_setequal(win$occasion_id, occ$occasion_id)
+  expect_equal(unique(win$inclusion_prob), unique(occ$inclusion_prob))
+  # overlapping windows: starts every 1.5 s, the last cut at 30 s
+  win2 <- suppressMessages(suppressWarnings(do.call(
+    select_clips, c(args, window_review = TRUE, window_step = 1.5))))
+  expect_equal(nrow(win2), nrow(occ) * 20)
+  expect_equal(max(win2$clip_end), 30)
+  # other designs: no window review, review_unit "detection"
+  top <- suppressMessages(select_clips(det, n_top = 1))
+  expect_true(all(top$review_unit == "detection"))
+  expect_error(select_clips(det, window_review = TRUE), "only available")
+})
+
+test_that("review_to_windows() and the occasion collapse read window verdicts", {
+  val <- data.frame(
+    site = "S1", species_code = sp, sampling_mode = "random_recordings",
+    source_audio = rep(c("/r/S1_20240101_200000.wav",
+                         "/r/S1_20240102_200000.wav"), each = 3),
+    occasion_id = rep(c("S1_20240101_200000", "S1_20240102_200000"),
+                      each = 3),
+    clip_start = rep(c(0, 3, 6), 2), clip_end = rep(c(3, 6, 9), 2),
+    verdict = c("negative", "positive", "negative",
+                "negative", "negative", "negative"),
+    review_unit = "window", inclusion_prob = 0.5)
+  win <- suppressMessages(review_to_windows(val, det_one))
+  expect_equal(nrow(win), 6)
+  expect_equal(win$label, val$verdict)
+  expect_equal(win$confidence[win$recording == "S1_20240101_200000"],
+               c(NA, 0.8, NA))
+  perf <- window_performance(win, thresholds = 0.5, n_boot = 0)
+  expect_equal(perf$recall, 1)
+  # one verdict per occasion: positive if any window, negative if all
+  occ <- collapse_windows(val)
+  expect_equal(nrow(occ), 2)
+  expect_equal(occ$verdict, c("positive", "negative"))
+  # an occasion with a window not reviewed is left out of the windows
+  val$verdict[6] <- NA
+  win2 <- suppressMessages(review_to_windows(val, det_one))
+  expect_equal(unique(win2$recording), "S1_20240101_200000")
+  expect_equal(collapse_windows(val)$verdict, c("positive", "uncertain"))
+  # recall_ceiling() counts the occasions, not the windows
+  val$verdict[6] <- "negative"
+  rc <- recall_ceiling(val, det_one, n_boot = 0)
+  expect_equal(rc$n_occasions, 2)
+  expect_equal(rc$n_present, 1)
+})

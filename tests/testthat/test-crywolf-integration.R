@@ -14,7 +14,8 @@ test_that("example files follow the documented columns", {
   colunas <- setdiff(sheepdog:::manifest_columns,
                      c("round", "n_candidates", "n_drawn",
                        "inclusion_prob_round", "previously_reviewed",
-                       "inherited_verdict", "source_design"))
+                       "inherited_verdict", "source_design",
+                       "review_unit"))
   expect_identical(names(man), colunas)
   expect_identical(names(val), c(colunas, "verdict", "reviewed_path"))
   expect_true(all(val$verdict %in% c("positive", "negative", "not_reviewed",

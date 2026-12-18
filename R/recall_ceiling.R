@@ -41,7 +41,10 @@
 #'   `occasion_id`, `sampling_mode`, `verdict` (`"positive"` when the
 #'   species was heard in the occasion, `"negative"` when not; other
 #'   verdicts are left out), `inclusion_prob` and the `cluster` column.
-#'   Clips of other designs are ignored.
+#'   Clips of other designs are ignored. Window clips
+#'   (`review_unit = "window"`, see [select_clips()]) count as one occasion:
+#'   positive when any window is positive, negative when every window is
+#'   negative.
 #' @param detections A data frame (or tibble) of predictions, as returned by
 #'   [read_selection_tables()], with columns `site`, `species_code`,
 #'   `confidence`, `begin_path` and `file_offset`.
@@ -121,7 +124,8 @@ recall_ceiling <- function(validation, detections, thresholds = NULL,
                 c("site", "species_code", "confidence", "begin_path",
                   "file_offset"),
                 "detections", hint = "Read it with read_selection_tables().")
-  occasions <- validation |>
+  # window clips (window_review) give one verdict per occasion
+  occasions <- collapse_windows(validation) |>
     filter(sampling_mode %in% "random_recordings",
            verdict %in% c("positive", "negative")) |>
     mutate(site = as.character(site),

@@ -103,7 +103,10 @@
 #'   `validation_by_clip.csv`
 #'   files (output of [post_validation()]) or a data frame with their
 #'   columns, e.g. from [read_validation_tables()] or
-#'   [consensus_verdicts()]. `NULL` writes no validation tables.
+#'   [consensus_verdicts()]. `NULL` writes no validation tables. Window
+#'   clips of `"random_recordings"` (`review_unit = "window"`) give one
+#'   verdict per occasion: positive when any window is positive, negative
+#'   when every window is negative.
 #' @param fit `NULL` or a `brmsfit` from [fit_calibration()] with
 #'   `engine = "brms"`, for `calibration_draws.parquet`.
 #' @param sites `NULL` or a data frame of site covariates, one row per
@@ -805,6 +808,8 @@ export_validation <- function(validation, occasions, candidates = NULL) {
     if (!col %in% names(validation)) validation[[col]] <- NA_character_
   }
   validation <- join_candidates(validation, candidates)
+  # window clips (window_review) give one verdict per occasion
+  validation <- collapse_windows(validation)
   v <- validation |>
     mutate(site = as.character(site),
            species = folder_name(species_code),
