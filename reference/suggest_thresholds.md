@@ -49,10 +49,12 @@ suggest_thresholds(
 
   `NULL`, `TRUE` or `FALSE`. Which precision chooses the cut. `NULL`
   (default): the weighted one in the cells whose clips all have
-  `inclusion_prob`, the unweighted one elsewhere. `TRUE`: always the
-  weighted one; cells with clips without `inclusion_prob` get no
-  threshold, with a warning, and it is an error if no clip has it.
-  `FALSE`: always the unweighted one, and `n_support` for `min_n`.
+  `inclusion_prob`, the unweighted one elsewhere, with a warning that
+  names those cells. `TRUE`: always the weighted one; cells with clips
+  without `inclusion_prob` get no threshold, with a warning, and it is
+  an error if no clip has it. `FALSE`: always the unweighted one, and
+  `n_support` for `min_n`. Prefer `TRUE` when rounds of different
+  designs are combined; see Cells without weights.
 
 - sustained:
 
@@ -111,10 +113,29 @@ threshold. The weights cost variance: when precision does not vary
 between strata, the unweighted estimate is also unbiased and less
 variable (`weighted = FALSE`).
 
-A cell that mixes clips with and without `inclusion_prob` (`"top"` and
-`"random_detections"`, say) cannot be weighted: it gets the unweighted
-precision, with a warning, since `"top"` clips are not a probability
-sample and should not set thresholds.
+**Cells without weights.** A cell in which some or all reviewed clips
+lack `inclusion_prob` (clips of `"top"`, combined by
+[`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md)
+with a `"score_bands"` or `"random_detections"` round, say; clips
+inherited from such a round; clips added by hand) cannot be weighted.
+When the other clips of the table have `inclusion_prob`, a warning names
+those cells and says what each choice of `weighted` does with them:
+
+- `weighted = NULL` (the default): their threshold uses the unweighted
+  precision, and `precision_used` is `"unweighted"`. One call can then
+  return weighted and unweighted thresholds side by side.
+
+- `weighted = TRUE`: they get no threshold (`NA`); the other cells are
+  weighted. It is an error if no reviewed clip has `inclusion_prob`.
+
+- `weighted = FALSE`: every cell uses the unweighted precision, with no
+  warning.
+
+Clips of `"top"` are not a probability sample, and an `inclusion_prob`
+given to them by hand would not make them one. When rounds of different
+designs are combined, drop those clips before choosing thresholds
+(`subset(val, sampling_mode != "top")`) and set `weighted = TRUE`, so
+that every threshold rests on the weighted precision or is missing.
 
 ## See also
 

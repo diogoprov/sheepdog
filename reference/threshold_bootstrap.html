@@ -139,10 +139,12 @@ parts of the gradient lack reviewed clips.</p></dd>
 <dd><p><code>NULL</code>, <code>TRUE</code> or <code>FALSE</code>. Which precision chooses the
 cut. <code>NULL</code> (default): the
 weighted one in the cells whose clips all have <code>inclusion_prob</code>, the
-unweighted one elsewhere. <code>TRUE</code>: always the weighted one; cells with
+unweighted one elsewhere, with a warning that names those cells.
+<code>TRUE</code>: always the weighted one; cells with
 clips without <code>inclusion_prob</code> get no threshold, with a warning, and
 it is an error if no clip has it. <code>FALSE</code>: always the unweighted one,
-and <code>n_support</code> for <code>min_n</code>.</p></dd>
+and <code>n_support</code> for <code>min_n</code>. Prefer <code>TRUE</code> when rounds of different
+designs are combined; see Cells without weights.</p></dd>
 
 
 <dt id="arg-sustained">sustained<a class="anchor" aria-label="anchor" href="#arg-sustained"></a></dt>
@@ -186,14 +188,18 @@ number generator is left as it was.</p></dd>
 <code>by</code> columns, <code>threshold</code> (from all the clips), <code>threshold_median</code>,
 <code>threshold_conservative</code> (quantile <code>conf</code> of the replicates),
 <code>share_reached</code> (share of replicates in which some score reaches the
-target) and <code>n_clusters</code>.</p>
+target) and <code>n_clusters</code>. When some clips have <code>inclusion_prob</code>, also
+<code>precision_used</code> (<code>"weighted"</code> or <code>"unweighted"</code>, the precision that
+chose the point threshold; <code>NA</code> without one).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The threshold is the lowest score at which the precision of the reviewed
 clips at or above it reaches <code>target_precision</code>, weighted by
 <code>1 / inclusion_prob</code> when the clips have it (the weighted count of a
-probability sample). The upper quantile of the replicates
+probability sample; see the <code>weighted</code> argument and Cells without
+weights in <code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>, which apply here unchanged, warning
+included). The upper quantile of the replicates
 (<code>threshold_conservative</code>) is the conservative threshold: with it, the
 target is met in about <code>conf</code> of the replicates.</p>
 <p><strong>Which threshold to apply.</strong> Use <code>threshold_conservative</code>, not the point

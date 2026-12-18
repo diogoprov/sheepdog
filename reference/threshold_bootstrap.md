@@ -53,10 +53,12 @@ threshold_bootstrap(
 
   `NULL`, `TRUE` or `FALSE`. Which precision chooses the cut. `NULL`
   (default): the weighted one in the cells whose clips all have
-  `inclusion_prob`, the unweighted one elsewhere. `TRUE`: always the
-  weighted one; cells with clips without `inclusion_prob` get no
-  threshold, with a warning, and it is an error if no clip has it.
-  `FALSE`: always the unweighted one, and `n_support` for `min_n`.
+  `inclusion_prob`, the unweighted one elsewhere, with a warning that
+  names those cells. `TRUE`: always the weighted one; cells with clips
+  without `inclusion_prob` get no threshold, with a warning, and it is
+  an error if no clip has it. `FALSE`: always the unweighted one, and
+  `n_support` for `min_n`. Prefer `TRUE` when rounds of different
+  designs are combined; see Cells without weights.
 
 - sustained:
 
@@ -101,16 +103,21 @@ A tibble (class `tbl_df`) with `site`, `species_folder`, the `by`
 columns, `threshold` (from all the clips), `threshold_median`,
 `threshold_conservative` (quantile `conf` of the replicates),
 `share_reached` (share of replicates in which some score reaches the
-target) and `n_clusters`.
+target) and `n_clusters`. When some clips have `inclusion_prob`, also
+`precision_used` (`"weighted"` or `"unweighted"`, the precision that
+chose the point threshold; `NA` without one).
 
 ## Details
 
 The threshold is the lowest score at which the precision of the reviewed
 clips at or above it reaches `target_precision`, weighted by
 `1 / inclusion_prob` when the clips have it (the weighted count of a
-probability sample). The upper quantile of the replicates
-(`threshold_conservative`) is the conservative threshold: with it, the
-target is met in about `conf` of the replicates.
+probability sample; see the `weighted` argument and Cells without
+weights in
+[`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md),
+which apply here unchanged, warning included). The upper quantile of the
+replicates (`threshold_conservative`) is the conservative threshold:
+with it, the target is met in about `conf` of the replicates.
 
 **Which threshold to apply.** Use `threshold_conservative`, not the
 point `threshold`, for the detections that are kept (for instance in

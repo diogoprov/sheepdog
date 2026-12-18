@@ -135,10 +135,12 @@ parts of the gradient lack reviewed clips.</p></dd>
 <dd><p><code>NULL</code>, <code>TRUE</code> or <code>FALSE</code>. Which precision chooses the
 cut. <code>NULL</code> (default): the
 weighted one in the cells whose clips all have <code>inclusion_prob</code>, the
-unweighted one elsewhere. <code>TRUE</code>: always the weighted one; cells with
+unweighted one elsewhere, with a warning that names those cells.
+<code>TRUE</code>: always the weighted one; cells with
 clips without <code>inclusion_prob</code> get no threshold, with a warning, and
 it is an error if no clip has it. <code>FALSE</code>: always the unweighted one,
-and <code>n_support</code> for <code>min_n</code>.</p></dd>
+and <code>n_support</code> for <code>min_n</code>. Prefer <code>TRUE</code> when rounds of different
+designs are combined; see Cells without weights.</p></dd>
 
 
 <dt id="arg-sustained">sustained<a class="anchor" aria-label="anchor" href="#arg-sustained"></a></dt>
@@ -190,10 +192,25 @@ weighted clips is not accepted. With equal inclusion probabilities, both
 choices give the same threshold. The weights cost variance: when
 precision does not vary between strata, the unweighted estimate is also
 unbiased and less variable (<code>weighted = FALSE</code>).</p>
-<p>A cell that mixes clips with and without <code>inclusion_prob</code> (<code>"top"</code> and
-<code>"random_detections"</code>, say) cannot be weighted: it gets the unweighted
-precision, with a warning, since <code>"top"</code> clips are not a probability
-sample and should not set thresholds.</p>
+<p><strong>Cells without weights.</strong> A cell in which some or all reviewed clips
+lack <code>inclusion_prob</code> (clips of <code>"top"</code>, combined by <code><a href="combine_rounds.html">combine_rounds()</a></code>
+with a <code>"score_bands"</code> or <code>"random_detections"</code> round, say; clips
+inherited from such a round; clips added by hand) cannot be weighted.
+When the other clips of the table have <code>inclusion_prob</code>, a warning
+names those cells and says what each choice of <code>weighted</code> does with
+them:</p><ul><li><p><code>weighted = NULL</code> (the default): their threshold uses the unweighted
+precision, and <code>precision_used</code> is <code>"unweighted"</code>. One call can then
+return weighted and unweighted thresholds side by side.</p></li>
+<li><p><code>weighted = TRUE</code>: they get no threshold (<code>NA</code>); the other cells are
+weighted. It is an error if no reviewed clip has <code>inclusion_prob</code>.</p></li>
+<li><p><code>weighted = FALSE</code>: every cell uses the unweighted precision, with no
+warning.</p></li>
+</ul><p>Clips of <code>"top"</code> are not a probability sample, and an
+<code>inclusion_prob</code> given to them by hand would not make them one. When
+rounds of different designs are combined, drop those clips before
+choosing thresholds (<code>subset(val, sampling_mode != "top")</code>) and set
+<code>weighted = TRUE</code>, so that every threshold rests on the weighted
+precision or is missing.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

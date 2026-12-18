@@ -2,6 +2,24 @@
 
 ## sheepdog (development version)
 
+- [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)
+  and
+  [`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)
+  now name, in their warning, every cell whose reviewed clips lack
+  `inclusion_prob` in part or in full, and say what `weighted` does with
+  them ([\#190](https://github.com/diogoprov/sheepdog/issues/190)).
+  Before, a cell whose clips all lacked it (only `"top"` clips, say)
+  fell back to the unweighted precision without a warning, and
+  [`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)
+  did not warn at all.
+  [`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)
+  also checks `weighted`, stops when `weighted = TRUE` and no clip has
+  `inclusion_prob`, and returns `precision_used`. The help of
+  [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)
+  has a new section, Cells without weights, and recommends dropping
+  `"top"` clips and setting `weighted = TRUE` when rounds of different
+  designs are combined.
+
 - Window-level ground truth from annotated recordings
   ([\#185](https://github.com/diogoprov/sheepdog/issues/185)):
   [`read_annotation_tables()`](https://provetelab.org/sheepdog/reference/read_annotation_tables.md)
