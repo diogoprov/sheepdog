@@ -118,6 +118,10 @@ rounds of different designs are combined, drop those clips before
 choosing thresholds (\code{subset(val, sampling_mode != "top")}) and set
 \code{weighted = TRUE}, so that every threshold rests on the weighted
 precision or is missing.
+
+\strong{Flagged clips.} Rows with \code{inclusion_flag} \code{TRUE} (the attribute
+\code{"units"} of \code{\link[=inclusion_audit]{inclusion_audit()}}: clips of groups checked more often
+than the design declares) are left out, with a message.
 }
 \examples{
 ex <- system.file("extdata", "example", package = "sheepdog")

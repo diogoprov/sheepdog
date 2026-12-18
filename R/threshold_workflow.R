@@ -93,7 +93,7 @@ threshold_bootstrap <- function(validation, target_precision = 0.90,
   if (!is.null(weighted) && !(isTRUE(weighted) || isFALSE(weighted))) {
     stop("`weighted` must be NULL, TRUE or FALSE.", call. = FALSE)
   }
-  reviewed <- reviewed_with_confidence(validation)
+  reviewed <- drop_flagged_inclusion(reviewed_with_confidence(validation))
   has_weights <- has_inclusion_prob(reviewed)
   check_reviewed(reviewed)
   if (isTRUE(weighted) && !has_weights) stop_without_inclusion_prob()
@@ -189,7 +189,7 @@ threshold_by_group <- function(validation, thresholds, by,
   check_prob(target_precision, "target_precision", open = TRUE)
   check_number(min_n, "min_n", lower = 1, integer = TRUE)
   check_string(threshold_column, "threshold_column")
-  reviewed <- reviewed_with_confidence(validation)
+  reviewed <- drop_flagged_inclusion(reviewed_with_confidence(validation))
   has_weights <- has_inclusion_prob(reviewed) && !anyNA(reviewed$inclusion_prob)
   if (is.numeric(thresholds) && length(thresholds) == 1) {
     reviewed$.thr <- thresholds
@@ -235,6 +235,10 @@ threshold_by_group <- function(validation, thresholds, by,
 #'   [threshold_bootstrap()].
 #' @param groups `NULL` or a data frame (or tibble) returned by
 #'   [threshold_by_group()].
+#' @param inclusion `NULL` or a data frame (or tibble) returned by
+#'   [inclusion_audit()]: the record gains, for each species, the number of
+#'   audited groups and of groups flagged `"above"` or `"below"`, and the
+#'   Markdown file a section with the flagged groups.
 #' @param extraction_info `NULL`, a character scalar with the path to
 #'   `extraction_info.csv`, or the data frame read from it: its `key`,
 #'   `value` rows are written at the top of the Markdown file.
@@ -245,8 +249,9 @@ threshold_by_group <- function(validation, thresholds, by,
 #'
 #' @return A tibble (class `tbl_df`), one row per cell, with the columns of
 #'   `thresholds`,
-#'   `target_precision`, the bootstrap columns and, from `groups`,
-#'   `n_groups`, `n_groups_below` and `worst_group_precision`; invisibly
+#'   `target_precision`, the bootstrap columns, from `groups`,
+#'   `n_groups`, `n_groups_below` and `worst_group_precision`, and from
+#'   `inclusion`, `n_inclusion_groups` and `n_inclusion_flagged`; invisibly
 #'   when `file` is given.
 #' @seealso [suggest_thresholds()], [threshold_bootstrap()],
 #'   [threshold_by_group()].
@@ -269,7 +274,7 @@ threshold_by_group <- function(validation, thresholds, by,
 #' @export
 threshold_record <- function(thresholds, bootstrap = NULL, groups = NULL,
                              extraction_info = NULL, target_precision = 0.90,
-                             file = NULL) {
+                             file = NULL, inclusion = NULL) {
   if (!is.null(file)) file <- check_file_ext(file, "md")
   check_columns(thresholds, c("site", "species_folder", "threshold"),
                 "thresholds")
@@ -298,6 +303,19 @@ threshold_record <- function(thresholds, bootstrap = NULL, groups = NULL,
                 .groups = "drop")
     record <- left_join(record, g, by = key_cols)
   }
+  if (!is.null(inclusion)) {
+    check_columns(inclusion, c("species_code", "flag"), "inclusion",
+                  hint = "Give the output of inclusion_audit() with species.")
+    # by site and species when the audit was grouped by site
+    inc_keys <- if ("site" %in% names(inclusion)) key_cols else "species_folder"
+    inc <- inclusion |>
+      mutate(species_folder = folder_name(species_code)) |>
+      summarise(n_inclusion_groups = n(),
+                n_inclusion_flagged = sum(flag %in% c("above", "below")),
+                .by = all_of(inc_keys))
+    if ("site" %in% inc_keys) inc$site <- as.character(inc$site)
+    record <- left_join(record, inc, by = inc_keys)
+  }
   if (is.null(file)) return(record)
 
   info <- if (is.character(extraction_info)) {
@@ -322,6 +340,24 @@ threshold_record <- function(thresholds, bootstrap = NULL, groups = NULL,
              paste0("|", paste(rep("---", ncol(tab)), collapse = "|"), "|"),
              apply(tab, 1, \(r) paste0("| ", paste(r, collapse = " | "),
                                        " |")))
+  if (!is.null(inclusion)) {
+    flagged <- inclusion[inclusion$flag %in% c("above", "below"), ,
+                         drop = FALSE]
+    lines <- c(lines, "", "## Inclusion of the validation set", "",
+               paste0("Audited by unit: ",
+                      if (is.null(attr(inclusion, "unit"))) "unknown" else attr(inclusion, "unit"), "; ",
+                      nrow(flagged), " of ", nrow(inclusion),
+                      " group(s) flagged (inclusion_audit())."))
+    if (nrow(flagged) > 0) {
+      ft <- as.data.frame(lapply(flagged, fmt))
+      lines <- c(lines, "",
+                 paste0("| ", paste(names(ft), collapse = " | "), " |"),
+                 paste0("|", paste(rep("---", ncol(ft)), collapse = "|"),
+                        "|"),
+                 apply(ft, 1, \(r) paste0("| ", paste(r, collapse = " | "),
+                                          " |")))
+    }
+  }
   writeLines(lines, file)
   message("Threshold record written to ", file)
   invisible(record)

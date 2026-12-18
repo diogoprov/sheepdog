@@ -1,5 +1,20 @@
 # sheepdog (development version)
 
+- `inclusion_audit()` checks how a validation set was included, before it
+  is used (#191). It compares the units that were checked with those that
+  could have been: predictions by species and score band
+  (`unit = "prediction"`), or recordings or minutes by hour, site or date
+  (`unit = "recording"`, `"minute"`). Each group gets its inclusion rate
+  with a Wilson interval, the share of positive verdicts, and a flag when
+  the interval excludes the expected rate (constant by default, or one
+  declared per group). It reads a `validation_by_clip.csv` or a plain table
+  of checked units (`source_audio`, optional times, species and verdicts).
+  The checked rows of over-included groups are marked in
+  `inclusion_flag`, which `suggest_thresholds()`, `threshold_bootstrap()`
+  and `threshold_by_group()` leave out with a message.
+  `plot_inclusion_audit()` draws the rates, and
+  `threshold_record(inclusion = )` reports the flagged groups.
+
 - `suggest_thresholds()` and `threshold_bootstrap()` now name, in their
   warning, every cell whose reviewed clips lack `inclusion_prob` in part
   or in full, and say what `weighted` does with them (#190). Before, a
