@@ -283,13 +283,7 @@ read_selection_table <- function(path, as_text = FALSE) {
                  col_types = if (as_text) cols(.default = col_character()),
                  na = c("", "NA"), progress = FALSE)
 
-  col_names <- names(tb) |>
-    str_to_lower() |>
-    str_remove_all("\\((s|hz)\\)") |>
-    str_trim() |>
-    str_replace_all("[^a-z0-9]+", "_") |>
-    str_remove("_$")
-  names(tb) <- col_names
+  names(tb) <- standardise_names(names(tb))
 
   required <- c("begin_time", "end_time", "species_code",
                 "confidence", "begin_path", "file_offset")
@@ -300,4 +294,21 @@ read_selection_table <- function(path, as_text = FALSE) {
          "\nColumns found: ", paste(names(tb), collapse = ", "))
   }
   tb
+}
+
+#' Standardise the column names of a Raven table
+#'
+#' Lower case, without units or punctuation, with spaces replaced by `_`:
+#' `Begin Time (s)` becomes `begin_time`.
+#'
+#' @param x Character vector of column names.
+#' @return Character vector of standardised names.
+#' @noRd
+standardise_names <- function(x) {
+  x |>
+    str_to_lower() |>
+    str_remove_all("\\((s|hz)\\)") |>
+    str_trim() |>
+    str_replace_all("[^a-z0-9]+", "_") |>
+    str_remove("_$")
 }

@@ -1,5 +1,16 @@
 # sheepdog (development version)
 
+- Window-level ground truth from annotated recordings (#185):
+  `read_annotation_tables()` reads tables of calls with their start and
+  end (Raven selection tables or csv files, with a completeness flag per
+  recording), and `annotations_to_windows()` labels every classifier
+  window of the complete recordings as positive, negative or uncertain by
+  an explicit overlap rule, with the score of the species in the window
+  and its inclusion probability. `window_performance()` gives precision,
+  recall and F-score per window and threshold, weighted by `1 /
+  inclusion_prob`, with intervals from a bootstrap of whole recordings;
+  `window_calibration()` compares the calibration model with the share of
+  positive windows, out of the sample it was fitted on.
 - The documentation of `select_clips()` and the article on sampling
   designs now state how `target_total` and `max_per_species` choose the
   units within an hour: in a random order controlled by `seed`, not by
