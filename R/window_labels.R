@@ -540,9 +540,11 @@ window_scores <- function(wins, det, sp_codes, min_confidence) {
             "`window`/`step` and are not used: check that they are the ",
             "settings of the classifier.", call. = FALSE)
   }
+  # highest score per window (works on zero rows, unlike max())
   scores <- det_w |>
-    group_by(recording, species_code, .key) |>
-    summarise(confidence = max(confidence), .groups = "drop")
+    arrange(desc(confidence)) |>
+    distinct(recording, species_code, .key, .keep_all = TRUE) |>
+    select(recording, species_code, .key, confidence)
   wins |>
     left_join(scores, by = c("recording", "species_code", ".key")) |>
     select(-.key)

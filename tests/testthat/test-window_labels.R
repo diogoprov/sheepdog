@@ -248,3 +248,116 @@ test_that("review_to_windows() and the occasion collapse read window verdicts", 
   expect_equal(rc$n_occasions, 2)
   expect_equal(rc$n_present, 1)
 })
+
+test_that("read_annotation_tables() checks its input and reads Begin Path", {
+  dir <- withr::local_tempdir()
+  expect_error(read_annotation_tables(1), "character vector")
+  expect_error(read_annotation_tables(file.path(dir, "nope")), "Not found")
+  expect_error(read_annotation_tables(dir), "No annotation table")
+  expect_error(read_annotation_tables(dir, complete = 1), "TRUE or a character")
+  # a table over several recordings, with Begin Path and File Offset
+  utils::write.table(data.frame(
+    `Begin Time (s)` = c(100, 400), `End Time (s)` = c(101, 402),
+    `Begin Path` = c("C:\\a\\r1.wav", "C:\\a\\r2.wav"),
+    `File Offset (s)` = c(10, 40), Species = "boa-ran",
+    check.names = FALSE),
+    file.path(dir, "multi.txt"), sep = "\t", row.names = FALSE,
+    quote = FALSE)
+  expect_warning(ann <- suppressMessages(read_annotation_tables(
+    dir, complete = c("r1", "r9"))), "without an annotation table")
+  expect_equal(ann$recording, c("r1", "r2"))
+  expect_equal(ann$begin_time, c(10, 40))
+  expect_equal(ann$end_time, c(11, 42))
+  expect_equal(ann$begin_path, c("C:/a/r1.wav", "C:/a/r2.wav"))
+  expect_equal(ann$complete, c(TRUE, FALSE))
+  # csv: a bad complete column, and complete that differs in a recording
+  f <- file.path(dir, "ann.csv")
+  readr::write_csv(data.frame(recording = "r1", begin_time = 1,
+                              end_time = 2, species = "x",
+                              complete = "maybe"), f)
+  expect_error(read_annotation_tables(f, format = "csv"), "TRUE or FALSE")
+  readr::write_csv(data.frame(recording = "r1", begin_time = c(1, 3),
+                              end_time = c(2, 4), species = "x",
+                              complete = c(TRUE, FALSE)), f)
+  expect_error(suppressMessages(read_annotation_tables(f, format = "csv")),
+               "differs between rows")
+})
+
+test_that("annotations_to_windows() takes species, lengths, sites and weights", {
+  ann <- ann_one(4.2, 4.9)
+  expect_error(annotations_to_windows(ann, det_one, recording_duration = 18,
+                                      min_overlap = 0), "greater than 0")
+  expect_error(annotations_to_windows(ann, det_one, recording_duration = 18,
+                                      window = 3, step = 0), "greater than 0")
+  bad <- ann
+  bad$complete <- NA
+  expect_error(annotations_to_windows(bad, det_one, recording_duration = 18),
+               "TRUE or FALSE")
+  # species given by scientific name; a label not found is kept as written
+  expect_warning(win <- suppressMessages(annotations_to_windows(
+    ann, det_one, species = c("Boana raniceps", "zzz-zzz"),
+    recording_duration = 18)), "not found among the predictions")
+  expect_setequal(unique(win$species_code), c(sp, "zzz-zzz"))
+  expect_true(all(win$label[win$species_code == "zzz-zzz"] == "negative"))
+  expect_error(annotations_to_windows(ann, det_one, species = 1,
+                                      recording_duration = 18),
+               "character vector")
+  # lengths from a table; a recording without length is left out
+  ann2 <- rbind(ann, ann_one(1, 2, rec = "S1_20240102_200000"))
+  ann2$site <- "S1"
+  lens <- data.frame(recording = "S1_20240101_200000.wav", duration = 12)
+  expect_warning(win2 <- suppressMessages(annotations_to_windows(
+    ann2, det_one, recording_duration = lens)), "without a known length")
+  expect_equal(nrow(win2), 4)
+  # lengths read from the audio (mocked), site from the annotations
+  local_mocked_bindings(audio_duration = function(paths, fixed_dur = NULL)
+    rep(6, length(paths)))
+  ann3 <- ann_one(1, 2, rec = "S2_20240101_200000")
+  ann3$site <- "S2"
+  ann3$begin_path <- "/r/S2_20240101_200000.wav"
+  expect_warning(win3 <- suppressMessages(annotations_to_windows(
+    ann3, det_one)), "No prediction")
+  expect_equal(win3$site, c("S2", "S2"))
+  # weights: a scalar, a table by recording, and windows left without one
+  win4 <- suppressMessages(annotations_to_windows(
+    ann, det_one, recording_duration = 18, inclusion_prob = 0.2))
+  expect_equal(unique(win4$inclusion_prob), 0.2)
+  expect_error(annotations_to_windows(ann, det_one, recording_duration = 18,
+                                      inclusion_prob = 0), "greater than 0")
+  ip <- data.frame(recording = "S1_20240101_200000", inclusion_prob = 0.4)
+  win5 <- suppressMessages(annotations_to_windows(
+    ann, det_one, recording_duration = 18, inclusion_prob = ip))
+  expect_equal(unique(win5$inclusion_prob), 0.4)
+  ip_min <- data.frame(recording = "S1_20240101_200000", clip_start = 0,
+                       clip_end = 9, inclusion_prob = 0.4)
+  expect_warning(suppressMessages(annotations_to_windows(
+    ann, det_one, recording_duration = 18, inclusion_prob = ip_min)),
+    "without an `inclusion_prob`")
+})
+
+test_that("window_performance() and window_calibration() check the windows", {
+  win <- data.frame(species_code = sp, recording = c("a", "b"),
+                    label = c("positive", "negative"),
+                    confidence = c(0.9, 0.2))
+  expect_message(window_performance(win, thresholds = 0.5, n_boot = 0),
+                 "weight of 1")
+  win$inclusion_prob <- c(1, NA)
+  expect_warning(window_performance(win, thresholds = 0.5, n_boot = 0),
+                 "left out")
+  win$inclusion_prob <- 1
+  win$label[2] <- "maybe"
+  expect_error(window_performance(win, n_boot = 0), "must be")
+  win$label <- "uncertain"
+  expect_error(suppressMessages(window_performance(win, n_boot = 0)),
+               "No labelled window")
+  win$label <- c("positive", "negative")
+  win$species_code[1] <- NA
+  expect_error(window_performance(win, n_boot = 0), "missing values")
+  win$species_code <- sp
+  expect_error(window_calibration(win, NULL, breaks = 0.5), "increasing")
+  win$site <- "S1"
+  win$begin_path <- "/r/a.wav"
+  win$file_offset <- c(0, 3)
+  win$confidence <- NA
+  expect_error(window_calibration(win, NULL), "No window with a score")
+})
