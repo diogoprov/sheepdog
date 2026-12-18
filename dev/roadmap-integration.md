@@ -60,6 +60,54 @@ proporcional por sítio. É o equivalente ao `sampling_mode =
 "random_recordings"` do sheepdog e identifica as distribuições de scores dos
 verdadeiros e dos falsos positivos sem depender do classificador.
 
+## Estado (18/12/2026)
+
+- 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
+  versão enviada em 20/11. A `main` segue em 3.4.1.9000, com #178 a #188
+  para a 3.5.0.
+- 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
+  os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
+  só a faixa de cima (scores >= 0,5) enviesa o ψ̄ do v1 de dois estágios
+  quando o canto não se repete dentro dos surtos (cenário `ind`, viés de
+  -0,15 e cobertura 0); a verificação por faixas não tem viés. A rodada
+  aleatória do FrogNet, que só revisou ocasiões com score >= 0,5, testa o
+  encanamento, a convergência, a PPC e o critério 1 restrito, mas não o
+  viés de ψ. Para testar ψ como ocupação é preciso uma rodada nova com
+  verificação abaixo de 0,5 e π conhecido (por exemplo `score_bands` de
+  0,1 a 0,5). A regra do critério 3 foi fixada no PLANO antes dos dados, e
+  a especificação de `fp_occu_score()` para o crywolf está em
+  `dev/fase2/SPEC-fp_occu_score.md`. O critério 3 espera os vereditos do
+  Massao.
+- 18/12/2026: **ordem do corte dentro da hora (#183, #184).** A pedido da
+  Larissa, a documentação de `select_clips()` e de
+  `vignette("sampling-designs")` diz como `target_total` e
+  `max_per_species` escolhem as unidades de cada hora: em ordem aleatória
+  controlada por `seed`, não pela confiança, em `"top"` e em
+  `"random_detections"`. O comportamento não mudou; quando a última
+  passada tem menos vagas que horas, as horas que as recebem seguem a
+  ordem das linhas (mudar isso mudaria os conjuntos já gerados com a mesma
+  seed).
+- 18/12/2026: **verdade por janela (#185, PRs #186 e #188, abertos).**
+  Proposta da Larissa, com as opções A e B e uso só para checagem.
+  - B (#186): `read_annotation_tables()` lê tabelas de chamadas (Raven ou
+    csv) e `annotations_to_windows()` rotula cada janela do classificador
+    das gravações anotadas por inteiro, com uma regra de sobreposição
+    explícita.
+  - C (#186): `window_performance()` dá precisão, recall e F por janela e
+    limiar, ponderados por 1/π, com bootstrap por gravação, e
+    `window_calibration()` checa a calibração fora da amostra.
+  - A (#188): `select_clips(window_review = TRUE)` corta as gravações de
+    `"random_recordings"` em janelas para revisão, o manifesto ganha
+    `review_unit` e `review_to_windows()` leva as janelas revisadas à
+    mesma tabela; `recall_ceiling()` e `export_occupancy_data()` as leem
+    por ocasião.
+  - As janelas não entram no ajuste de `fit_calibration()`. Opções de
+    limiar por recall-alvo ou F-beta em `suggest_thresholds()` ficam para
+    depois.
+- 18/12/2026: **nova issue da Larissa (#187)**, sobre qual desenho deve
+  alimentar o limiar empírico (`score_bands` ou `random_detections`).
+  Aberta.
+
 ## Estado (11/12/2026)
 
 - 11/12/2026: **site do sheepdog reorganizado (#180).** Os artigos passam de
