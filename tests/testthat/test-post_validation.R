@@ -211,14 +211,49 @@ test_that("cells mixing clips with and without inclusion_prob warn", {
   expect_true(is.na(t$threshold))
   expect_no_warning(suggest_thresholds(val, target_precision = 0.7, min_n = 5,
                                        weighted = FALSE))
-  # uma celula so com clipes de "top" nao e mista: fica sem peso, sem aviso
+  # a cell with only "top" clips also falls back, and is named (#190)
   top <- two_strata()
   top$site <- "B"
   top$inclusion_prob <- NA_real_
   ambas <- dplyr::bind_rows(two_strata(), top)
-  expect_no_warning(r <- suggest_thresholds(ambas, target_precision = 0.7,
-                                            min_n = 5))
+  expect_warning(r <- suggest_thresholds(ambas, target_precision = 0.7,
+                                         min_n = 5),
+                 "1 with none, 0 with some.*B / sp")
   expect_identical(r$precision_used, c("weighted", "unweighted"))
+  expect_warning(r <- suggest_thresholds(ambas, target_precision = 0.7,
+                                         min_n = 5, weighted = TRUE),
+                 "no threshold")
+  expect_true(is.na(r$threshold[2]))
+  expect_false(is.na(r$threshold[1]))
+})
+
+test_that("threshold_bootstrap() names the cells it cannot weight (#190)", {
+  top <- two_strata()
+  top$site <- "B"
+  top$inclusion_prob <- NA_real_
+  ambas <- dplyr::bind_rows(two_strata(), top)
+  ambas$source_audio <- paste0("r", seq_len(nrow(ambas)) %% 7)
+  expect_warning(b <- threshold_bootstrap(ambas, target_precision = 0.7,
+                                          min_n = 5, sustained = FALSE,
+                                          n_boot = 20),
+                 "B / sp")
+  expect_identical(b$precision_used, c("weighted", "unweighted"))
+  expect_warning(b <- threshold_bootstrap(ambas, target_precision = 0.7,
+                                          min_n = 5, sustained = FALSE,
+                                          n_boot = 20, weighted = TRUE),
+                 "no threshold")
+  expect_true(is.na(b$threshold[2]))
+  expect_no_warning(b <- threshold_bootstrap(ambas, target_precision = 0.7,
+                                             min_n = 5, sustained = FALSE,
+                                             n_boot = 20, weighted = FALSE))
+  expect_identical(b$precision_used, c("unweighted", "unweighted"))
+  top$source_audio <- paste0("r", seq_len(nrow(top)) %% 7)
+  expect_error(threshold_bootstrap(top, sustained = FALSE, n_boot = 5,
+                                   weighted = TRUE), "needs `inclusion_prob`")
+  expect_error(threshold_bootstrap(top, sustained = FALSE, n_boot = 5,
+                                   weighted = "yes"), "NULL, TRUE or FALSE")
+  expect_false("precision_used" %in% names(threshold_bootstrap(
+    top, target_precision = 0.7, min_n = 5, sustained = FALSE, n_boot = 5)))
 })
 
 test_that("suggest_thresholds() checks `weighted`", {

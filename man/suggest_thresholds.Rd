@@ -32,10 +32,12 @@ parts of the gradient lack reviewed clips.}
 \item{weighted}{\code{NULL}, \code{TRUE} or \code{FALSE}. Which precision chooses the
 cut. \code{NULL} (default): the
 weighted one in the cells whose clips all have \code{inclusion_prob}, the
-unweighted one elsewhere. \code{TRUE}: always the weighted one; cells with
+unweighted one elsewhere, with a warning that names those cells.
+\code{TRUE}: always the weighted one; cells with
 clips without \code{inclusion_prob} get no threshold, with a warning, and
 it is an error if no clip has it. \code{FALSE}: always the unweighted one,
-and \code{n_support} for \code{min_n}.}
+and \code{n_support} for \code{min_n}. Prefer \code{TRUE} when rounds of different
+designs are combined; see Cells without weights.}
 
 \item{sustained}{Logical scalar. If \code{TRUE}, the target must also hold at
 every higher cut with at least \code{min_n} clips. See Sustained target.}
@@ -93,10 +95,29 @@ choices give the same threshold. The weights cost variance: when
 precision does not vary between strata, the unweighted estimate is also
 unbiased and less variable (\code{weighted = FALSE}).
 
-A cell that mixes clips with and without \code{inclusion_prob} (\code{"top"} and
-\code{"random_detections"}, say) cannot be weighted: it gets the unweighted
-precision, with a warning, since \code{"top"} clips are not a probability
-sample and should not set thresholds.
+\strong{Cells without weights.} A cell in which some or all reviewed clips
+lack \code{inclusion_prob} (clips of \code{"top"}, combined by \code{\link[=combine_rounds]{combine_rounds()}}
+with a \code{"score_bands"} or \code{"random_detections"} round, say; clips
+inherited from such a round; clips added by hand) cannot be weighted.
+When the other clips of the table have \code{inclusion_prob}, a warning
+names those cells and says what each choice of \code{weighted} does with
+them:
+\itemize{
+\item \code{weighted = NULL} (the default): their threshold uses the unweighted
+precision, and \code{precision_used} is \code{"unweighted"}. One call can then
+return weighted and unweighted thresholds side by side.
+\item \code{weighted = TRUE}: they get no threshold (\code{NA}); the other cells are
+weighted. It is an error if no reviewed clip has \code{inclusion_prob}.
+\item \code{weighted = FALSE}: every cell uses the unweighted precision, with no
+warning.
+}
+
+Clips of \code{"top"} are not a probability sample, and an
+\code{inclusion_prob} given to them by hand would not make them one. When
+rounds of different designs are combined, drop those clips before
+choosing thresholds (\code{subset(val, sampling_mode != "top")}) and set
+\code{weighted = TRUE}, so that every threshold rests on the weighted
+precision or is missing.
 }
 \examples{
 ex <- system.file("extdata", "example", package = "sheepdog")
