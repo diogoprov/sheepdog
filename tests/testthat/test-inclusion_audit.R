@@ -160,3 +160,46 @@ test_that("plot_inclusion_audit() and threshold_record() take the audit", {
   expect_true(any(grepl("## Inclusion of the validation set", txt)))
   expect_true(any(grepl("Audited by unit: prediction", txt)))
 })
+
+test_that("checked is read from csv, and flagged groups reach the record", {
+  det <- audit_det()
+  hi <- det[det$confidence > 0.5, ]
+  csv <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(data.frame(species_code = "boa-ran",
+                              source_audio = hi$begin_path,
+                              clip_start = hi$file_offset,
+                              clip_end = hi$file_offset + 3,
+                              verdict = "positive"), csv)
+  a <- suppressMessages(inclusion_audit(csv, det,
+                                        score_breaks = c(0.1, 0.5, 1)))
+  expect_equal(a$n_checked, c(0, 10))
+  expect_equal(a$flag, c("below", "above"))
+  # no site column in the audit: the record joins by species only
+  thr <- tibble::tibble(site = c("S1", "S2"), species_folder = "boa_ran",
+                        threshold = 0.5)
+  rec <- threshold_record(thr, inclusion = a)
+  expect_equal(rec$n_inclusion_flagged, c(2, 2))
+  md <- withr::local_tempfile(fileext = ".md")
+  suppressMessages(threshold_record(thr, inclusion = a, file = md))
+  txt <- readLines(md)
+  expect_true(any(grepl("2 of 2 group\\(s\\) flagged", txt)))
+  expect_true(any(grepl("\\| above \\|", txt)))
+  expect_error(threshold_record(thr, inclusion = data.frame(x = 1)),
+               "inclusion_audit")
+})
+
+test_that("recordings are read from csv, and one group still plots", {
+  skip_if_not_installed("ggplot2")
+  csv <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(data.frame(site = "S1",
+                              source_audio = c("/a/S1_20240101_200000.wav",
+                                               "/a/S1_20240101_210000.wav")),
+                   csv)
+  chk <- data.frame(source_audio = "S1_20240101_200000.wav")
+  a <- suppressMessages(inclusion_audit(chk, recordings = csv,
+                                        unit = "recording",
+                                        by = character(0)))
+  expect_equal(a$n_available, 2)
+  expect_equal(a$n_checked, 1)
+  expect_s3_class(plot_inclusion_audit(a), "ggplot")
+})

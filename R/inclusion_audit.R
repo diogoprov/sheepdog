@@ -237,9 +237,14 @@ inclusion_audit <- function(checked, detections = NULL, recordings = NULL,
   above <- out |>
     filter(flag %in% "above") |>
     select(all_of(groups))
-  flagged_units <- units |>
-    semi_join(above, by = groups) |>
-    pull(.unit)
+  # with no grouping column there is one group: all units or none
+  flagged_units <- if (length(groups) == 0) {
+    if (nrow(above) > 0) units$.unit else integer()
+  } else {
+    units |>
+      semi_join(above, by = groups) |>
+      pull(.unit)
+  }
   flagged_rows <- unique(hits$.row[hits$.unit %in% flagged_units])
   marked <- checked
   marked$inclusion_flag <- seq_len(nrow(checked)) %in% flagged_rows
