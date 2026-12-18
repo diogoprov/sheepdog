@@ -129,6 +129,8 @@ precision.
   : Precision and recall per classifier window
 - [`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)
   : Check the calibration on labelled windows
+- [`review_to_windows()`](https://provetelab.org/sheepdog/reference/review_to_windows.md)
+  : Labelled windows from reviewed window clips
 - [`warning_signs()`](https://provetelab.org/sheepdog/reference/warning_signs.md)
   : Warning signs of a threshold, by species
 - [`threshold_record()`](https://provetelab.org/sheepdog/reference/threshold_record.md)

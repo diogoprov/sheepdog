@@ -24,6 +24,9 @@ select_clips(
   recordings = NULL,
   audio_pattern = "\\.(wav|flac|mp3)$",
   recording_duration = NULL,
+  window_review = FALSE,
+  window = 3,
+  window_step = window,
   min_confidence = 0.1,
   sites = NULL,
   date_start = NULL,
@@ -184,8 +187,20 @@ select_clips(
   `NULL` or numeric scalar, length of the recordings (s), for
   `occasion_unit = "minute"` in `"random_recordings"` and for the end of
   whole-recording clips. `NULL` reads each file with the 'av' package
-  when needed (minute occasions) and leaves `clip_end` as `NA`
-  otherwise.
+  when needed (minute occasions, window review) and leaves `clip_end` as
+  `NA` otherwise.
+
+- window_review:
+
+  Logical scalar. `"random_recordings"`: cut each drawn occasion into
+  the windows of the classifier, one clip per window and species (see
+  Window review).
+
+- window, window_step:
+
+  Numeric scalars \> 0, the length of a window of the classifier and the
+  time between the starts of consecutive windows (s), with
+  `window_review = TRUE`. `window_step` must not exceed `window`.
 
 - min_confidence:
 
@@ -312,7 +327,9 @@ over the rounds), `round`, `n_candidates` (`N` of the stratum),
 outside `"random_detections"` and under a cap) and
 `inclusion_prob_round` (the draw of that round alone),
 `previously_reviewed`, `inherited_verdict` and `source_design` (see
-Reusing the other design). See
+Reusing the other design), and `review_unit` (`"occasion"` for the whole
+recordings or minutes of `"random_recordings"`, `"window"` for its
+window clips, `"detection"` for the clips of the other designs). See
 [`vignette("crywolf-integration")`](https://provetelab.org/sheepdog/articles/crywolf-integration.md)
 for their definitions.
 
@@ -339,7 +356,10 @@ for their definitions.
   of Miller et al. (2011,
   [doi:10.1890/10-1396.1](https://doi.org/10.1890/10-1396.1) ). The clip
   is the whole recording (or minute), copied once per species to
-  annotate, and `confidence` is `NA`.
+  annotate, and `confidence` is `NA`. With `window_review = TRUE`, each
+  drawn recording (or minute) is cut instead into the windows of the
+  classifier, one clip per window and species, so that every window gets
+  a verdict (see Window review).
 
 - `"score_bands"` draws, at random, `n_top` predictions per stratum and
   score band (`score_breaks`, by default 0.1 to 0.4, 0.4 to 0.7 and 0.7
@@ -375,6 +395,32 @@ drops them with a warning, or stops when they are the only reviewed
 clips. For both uses in one project, draw a `"random_detections"` round
 for the occupancy model and a `"score_bands"` round for the threshold; a
 clip drawn by both is reviewed once (`previous`, `inherit`).
+
+## Window review
+
+With `sampling_mode = "random_recordings"` and `window_review = TRUE`,
+every window of each drawn occasion (with or without a prediction) is a
+clip of its own: the windows start at the start of the occasion and
+every `window_step` seconds after it, last `window` seconds and are cut
+at the end of the occasion. Use the window length and overlap the
+classifier was run with (for BirdNET, `window = 3` and
+`window_step = 3 - overlap`). Each window clip gets a positive, negative
+or uncertain verdict as any other clip; no time stamps are needed. The
+clips have `review_unit = "window"` and the `inclusion_prob` of their
+occasion.
+[`review_to_windows()`](https://provetelab.org/sheepdog/reference/review_to_windows.md)
+turns the reviewed windows into the table of
+[`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
+and
+[`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md);
+[`recall_ceiling()`](https://provetelab.org/sheepdog/reference/recall_ceiling.md)
+and
+[`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
+read them per occasion (positive when any window is positive, negative
+when every window is negative). The effort grows with the number of
+windows: a 10-min recording holds 200 windows of 3 s, so draw few
+recordings (`n_recordings_per_site`) or minutes
+(`occasion_unit = "minute"`).
 
 ## Review rounds
 

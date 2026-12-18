@@ -105,6 +105,9 @@ audio is read or written; cut the clips with <code><a href="cut_clips.html">cut_
 <span>  recordings <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  audio_pattern <span class="op">=</span> <span class="st">"\\.(wav|flac|mp3)$"</span>,</span>
 <span>  recording_duration <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  window_review <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  window <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  window_step <span class="op">=</span> <span class="va">window</span>,</span>
 <span>  min_confidence <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  sites <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  date_start <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -262,7 +265,21 @@ files listed when
 recordings (s), for
 <code>occasion_unit = "minute"</code> in <code>"random_recordings"</code> and for the end of
 whole-recording clips. <code>NULL</code> reads each file with the 'av' package
-when needed (minute occasions) and leaves <code>clip_end</code> as <code>NA</code> otherwise.</p></dd>
+when needed (minute occasions, window review) and leaves <code>clip_end</code> as
+<code>NA</code> otherwise.</p></dd>
+
+
+<dt id="arg-window-review">window_review<a class="anchor" aria-label="anchor" href="#arg-window-review"></a></dt>
+<dd><p>Logical scalar. <code>"random_recordings"</code>: cut each
+drawn occasion into the windows of the classifier, one clip per window
+and species (see Window review).</p></dd>
+
+
+<dt id="arg-window-window-step">window, window_step<a class="anchor" aria-label="anchor" href="#arg-window-window-step"></a></dt>
+<dd><p>Numeric scalars &gt; 0, the length of a window
+of the classifier and the time between the starts of consecutive
+windows (s), with <code>window_review = TRUE</code>. <code>window_step</code> must not
+exceed <code>window</code>.</p></dd>
 
 
 <dt id="arg-min-confidence">min_confidence<a class="anchor" aria-label="anchor" href="#arg-min-confidence"></a></dt>
@@ -395,7 +412,10 @@ over the rounds), <code>round</code>, <code>n_candidates</code> (<code>N</code> 
 (occasions drawn in the stratum, all rounds so far; both <code>NA</code> outside
 <code>"random_detections"</code> and under a cap) and <code>inclusion_prob_round</code> (the
 draw of that round alone), <code>previously_reviewed</code>, <code>inherited_verdict</code>
-and <code>source_design</code> (see Reusing the other design). See
+and <code>source_design</code> (see Reusing the other design), and
+<code>review_unit</code> (<code>"occasion"</code> for the whole recordings or minutes of
+<code>"random_recordings"</code>, <code>"window"</code> for its window clips, <code>"detection"</code>
+for the clips of the other designs). See
 <code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code> for their definitions.</p>
     </div>
     <div class="section level2">
@@ -421,7 +441,10 @@ each site, for annotation by ear. This is the multiple-method design of
 Miller et al. (2011, <a href="https://doi.org/10.1890/10-1396.1" class="external-link">doi:10.1890/10-1396.1</a>
 ). The clip is the whole
 recording (or minute), copied once per species to annotate, and
-<code>confidence</code> is <code>NA</code>.</p></li>
+<code>confidence</code> is <code>NA</code>. With <code>window_review = TRUE</code>, each drawn
+recording (or minute) is cut instead into the windows of the
+classifier, one clip per window and species, so that every window gets
+a verdict (see Window review).</p></li>
 <li><p><code>"score_bands"</code> draws, at random, <code>n_top</code> predictions per stratum and
 score band (<code>score_breaks</code>, by default 0.1 to 0.4, 0.4 to 0.7 and 0.7 to 1),
 with <code>inclusion_prob = n_drawn / n_candidates</code> in each stratum x band.
@@ -445,6 +468,27 @@ when they are the only reviewed clips. For both uses in one project,
 draw a <code>"random_detections"</code> round for the occupancy model and a
 <code>"score_bands"</code> round for the threshold; a clip drawn by both is
 reviewed once (<code>previous</code>, <code>inherit</code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="window-review">Window review<a class="anchor" aria-label="anchor" href="#window-review"></a></h2>
+
+
+<p>With <code>sampling_mode = "random_recordings"</code> and <code>window_review = TRUE</code>,
+every window of each drawn occasion (with or without a prediction) is a
+clip of its own: the windows start at the start of the occasion and
+every <code>window_step</code> seconds after it, last <code>window</code> seconds and are cut
+at the end of the occasion. Use the window length and overlap the
+classifier was run with (for BirdNET, <code>window = 3</code> and
+<code>window_step = 3 - overlap</code>). Each window clip gets a positive,
+negative or uncertain verdict as any other clip; no time stamps are
+needed. The clips have <code>review_unit = "window"</code> and the
+<code>inclusion_prob</code> of their occasion. <code><a href="review_to_windows.html">review_to_windows()</a></code> turns the
+reviewed windows into the table of <code><a href="window_performance.html">window_performance()</a></code> and
+<code><a href="window_calibration.html">window_calibration()</a></code>; <code><a href="recall_ceiling.html">recall_ceiling()</a></code> and <code><a href="export_occupancy_data.html">export_occupancy_data()</a></code>
+read them per occasion (positive when any window is positive, negative
+when every window is negative). The effort grows with the number of
+windows: a 10-min recording holds 200 windows of 3 s, so draw few
+recordings (<code>n_recordings_per_site</code>) or minutes (<code>occasion_unit = "minute"</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="review-rounds">Review rounds<a class="anchor" aria-label="anchor" href="#review-rounds"></a></h2>

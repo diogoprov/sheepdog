@@ -36,7 +36,11 @@ recall_ceiling(
   `species_code`, `occasion_id`, `sampling_mode`, `verdict`
   (`"positive"` when the species was heard in the occasion, `"negative"`
   when not; other verdicts are left out), `inclusion_prob` and the
-  `cluster` column. Clips of other designs are ignored.
+  `cluster` column. Clips of other designs are ignored. Window clips
+  (`review_unit = "window"`, see
+  [`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md))
+  count as one occasion: positive when any window is positive, negative
+  when every window is negative.
 
 - detections:
 

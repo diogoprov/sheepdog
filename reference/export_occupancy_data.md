@@ -80,7 +80,10 @@ export_occupancy_data(
   [`read_validation_tables()`](https://provetelab.org/sheepdog/reference/read_validation_tables.md)
   or
   [`consensus_verdicts()`](https://provetelab.org/sheepdog/reference/consensus_verdicts.md).
-  `NULL` writes no validation tables.
+  `NULL` writes no validation tables. Window clips of
+  `"random_recordings"` (`review_unit = "window"`) give one verdict per
+  occasion: positive when any window is positive, negative when every
+  window is negative.
 
 - fit:
 
@@ -340,7 +343,7 @@ out <- export_occupancy_data(
   validation = list.files(file.path(ex, "validation"), full.names = TRUE),
   classifier = "BirdNET", overwrite = TRUE
 )
-#> Export written to /tmp/RtmpRm6Qke/occupancy: occasions, detections, scores, validation, sites.
+#> Export written to /tmp/RtmpJxYlTG/occupancy: occasions, detections, scores, validation, sites.
 vapply(out$tables, nrow, integer(1))
 #>  occasions detections     scores validation      sites 
 #>        354       7553       2298       2467          4 

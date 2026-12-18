@@ -19,6 +19,24 @@
   compares the calibration model with the share of positive windows, out
   of the sample it was fitted on.
 
+- `select_clips(sampling_mode = "random_recordings", window_review = TRUE)`
+  cuts each drawn recording (or minute) into the windows of the
+  classifier (`window`, `window_step`), one clip per window and species,
+  so that every window gets a verdict without time stamps
+  ([\#185](https://github.com/diogoprov/sheepdog/issues/185)). The
+  manifest gains the column `review_unit` (`"occasion"`, `"window"` or
+  `"detection"`).
+  [`review_to_windows()`](https://provetelab.org/sheepdog/reference/review_to_windows.md)
+  turns the reviewed windows into the table of
+  [`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
+  and
+  [`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md),
+  and
+  [`recall_ceiling()`](https://provetelab.org/sheepdog/reference/recall_ceiling.md)
+  and
+  [`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
+  read them per occasion (positive when any window is positive).
+
 - The documentation of
   [`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md)
   and the article on sampling designs now state how `target_total` and

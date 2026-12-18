@@ -122,7 +122,10 @@ occasion (from the selection tables), they give:</p>
 <code>occasion_id</code>, <code>sampling_mode</code>, <code>verdict</code> (<code>"positive"</code> when the
 species was heard in the occasion, <code>"negative"</code> when not; other
 verdicts are left out), <code>inclusion_prob</code> and the <code>cluster</code> column.
-Clips of other designs are ignored.</p></dd>
+Clips of other designs are ignored. Window clips
+(<code>review_unit = "window"</code>, see <code><a href="select_clips.html">select_clips()</a></code>) count as one occasion:
+positive when any window is positive, negative when every window is
+negative.</p></dd>
 
 
 <dt id="arg-detections">detections<a class="anchor" aria-label="anchor" href="#arg-detections"></a></dt>

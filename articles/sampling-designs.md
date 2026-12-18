@@ -408,6 +408,57 @@ Recordings of `"random_recordings"` are not confirmations of detections
 and are handled differently downstream (see
 [`vignette("crywolf-integration")`](https://provetelab.org/sheepdog/articles/crywolf-integration.md)).
 
+### Reviewing every window
+
+A verdict per recording says whether the species called somewhere in it.
+With `window_review = TRUE`, each drawn recording (or minute) is cut
+instead into the windows of the classifier, one clip per window and
+species, so that every window, with or without a prediction, gets a
+verdict, and no time stamps are needed. `window` and `window_step` are
+the window length and the time between window starts the classifier was
+run with (3 and 3 for BirdNET without overlap):
+
+``` r
+
+rw <- select_clips(pred, sampling_mode = "random_recordings",
+                   recordings = file.path(ex, "recordings.csv"),
+                   n_recordings_per_site = 1, recording_duration = 300,
+                   species = "boa-ran", window_review = TRUE)
+#> Sampling mode: random_recordings (occasion = file).
+#> 354 recordings found at 4 site(s).
+#> Filter of 1 species: 7553 -> 874 predictions.
+#> 4 file(s) drawn among 354 recorded, to annotate 1 species.
+#> 400 window clips to review (4 occasion(s) x 1 species).
+rw |>
+  select(site, clip_file, clip_start, clip_end, review_unit,
+         inclusion_prob) |>
+  head(3)
+#> # A tibble: 3 × 6
+#>   site  clip_file                 clip_start clip_end review_unit inclusion_prob
+#>   <chr> <chr>                          <dbl>    <dbl> <chr>                <dbl>
+#> 1 ARA   win_ARA_boa_ran_ARA01_20…          0        3 window              0.0111
+#> 2 ARA   win_ARA_boa_ran_ARA01_20…          3        6 window              0.0111
+#> 3 ARA   win_ARA_boa_ran_ARA01_20…          6        9 window              0.0111
+```
+
+The 4 recordings drawn give 400 window clips: a 5-min recording holds
+100 windows of 3 s, so the effort grows fast and few recordings (or
+minutes) should be drawn. Every window keeps the `inclusion_prob` of its
+recording. Once reviewed,
+[`review_to_windows()`](https://provetelab.org/sheepdog/reference/review_to_windows.md)
+turns the windows into the table of
+[`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
+and
+[`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)
+(see
+[`vignette("validation-effort")`](https://provetelab.org/sheepdog/articles/validation-effort.md)),
+and
+[`recall_ceiling()`](https://provetelab.org/sheepdog/reference/recall_ceiling.md)
+and
+[`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
+read them per occasion: positive when any window is positive, negative
+when every window is negative.
+
 ## `"score_bands"`: thresholds and calibration across the score range
 
 A threshold or a calibration curve needs reviewed clips at every score,
@@ -580,7 +631,7 @@ ggplot(curves, aes(confidence, ecdf, colour = design)) +
 
 ![Empirical cumulative distribution of confidence for all detections,
 random_detections clips and top
-clips.](sampling-designs_files/figure-html/unnamed-chunk-19-1.png)
+clips.](sampling-designs_files/figure-html/unnamed-chunk-20-1.png)
 
 ## Limiting the effort
 

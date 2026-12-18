@@ -541,6 +541,13 @@ Random recordings hold few windows with the species and fewer at high
 scores, so the precision at high thresholds rests on few windows; it
 complements, and does not replace, the samples drawn by score.
 
+The labels can also come from the review itself: with
+`select_clips(..., window_review = TRUE)`, every window of the drawn
+recordings is a clip that gets a verdict, and
+[`review_to_windows()`](https://provetelab.org/sheepdog/reference/review_to_windows.md)
+turns the reviewed windows into the same table, ready for
+[`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md).
+
 The same windows check the calibration out of sample: they were drawn
 regardless of the score, unlike the clips the model was fitted on.
 [`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)
