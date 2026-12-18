@@ -290,7 +290,16 @@ draw_round <- function(snap, prev_rounds, n_top, seed, round_no, cells) {
 #' not taken as a repeated round. Weighted by `1 / inclusion_prob`, the
 #' pooled table adds the Horvitz-Thompson totals of the draws, so the
 #' weighted precision of [suggest_thresholds()], [precision_by_bin()] and
-#' [compare_calibration_curves()] is still a ratio estimate. Clips of
+#' [compare_calibration_curves()] is still a ratio estimate where every
+#' design covers the predictions: at scores at or above the `threshold` of
+#' the `"random_detections"` rounds. Below it, only the `"score_bands"`
+#' clips represent the predictions, while the denominator still adds the
+#' total of the `"random_detections"` draw above the threshold, so the
+#' pooled precision of a cut below it is biased upwards and the threshold
+#' can come out too low. Choose a threshold that may fall below the
+#' `threshold` of the `"random_detections"` rounds from the
+#' `"score_bands"` clips alone (Designs for the threshold, in
+#' [select_clips()]). Clips of
 #' `"score_bands"` are chosen by their score and are not for occupancy
 #' models ([export_occupancy_data()] warns about them). See
 #' `vignette("validation-effort")`.
