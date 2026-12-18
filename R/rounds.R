@@ -287,20 +287,30 @@ draw_round <- function(snap, prev_rounds, n_top, seed, round_no, cells) {
 #' `"random_detections"` clips form the cumulative sample: the clips of the
 #' other designs are independent draws and keep their own `inclusion_prob`,
 #' `n_candidates` and `n_drawn`, and an occasion drawn by both designs is
-#' not taken as a repeated round. Weighted by `1 / inclusion_prob`, the
-#' pooled table adds the Horvitz-Thompson totals of the draws, so the
-#' weighted precision of [suggest_thresholds()], [precision_by_bin()] and
-#' [compare_calibration_curves()] is still a ratio estimate where every
-#' design covers the predictions: at scores at or above the `threshold` of
-#' the `"random_detections"` rounds. Below it, only the `"score_bands"`
-#' clips represent the predictions, while the denominator still adds the
-#' total of the `"random_detections"` draw above the threshold, so the
-#' pooled precision of a cut below it is biased upwards and the threshold
-#' can come out too low. Choose a threshold that may fall below the
-#' `threshold` of the `"random_detections"` rounds from the
-#' `"score_bands"` clips alone (Designs for the threshold, in
-#' [select_clips()]). Clips of
-#' `"score_bands"` are chosen by their score and are not for occupancy
+#' not taken as a repeated round.
+#'
+#' A `"score_bands"` round and the `"random_detections"` rounds are
+#' independent samples of the same predictions at or above the `threshold`
+#' of the `"random_detections"` rounds, while below it only the
+#' `"score_bands"` clips represent the predictions. Adding the weights of
+#' both designs as they are would count the predictions above the
+#' threshold twice, and the pooled precision of a cut below the threshold
+#' would be biased upwards. So, in each site x species cell with clips of
+#' both designs above the threshold, their weights `1 / inclusion_prob`
+#' are multiplied by `theta` (`"score_bands"`) and `1 - theta`
+#' (`"random_detections"`), with `theta` the share of `"score_bands"`
+#' clips among them: a dual-frame estimator, with the overlap weighted by
+#' sample size (Lohr 2009, \doi{10.1016/S0169-7161(08)00004-7}). `inclusion_prob` then holds the inverse of the
+#' pooled weight (it can exceed 1), and the probability of the design of
+#' each clip is kept in `inclusion_prob_design`, which
+#' [export_occupancy_data()] uses. The weighted precision of
+#' [suggest_thresholds()], [precision_by_bin()] and
+#' [compare_calibration_curves()] is then a ratio estimate at every cut,
+#' and it is less variable than the precision of the `"score_bands"` clips
+#' alone. This assumes that the `"score_bands"` round covers the scores
+#' down to the threshold (its first `score_breaks` limit at or below it).
+#' Clips of `"score_bands"` are chosen by their score and are not for
+#' occupancy
 #' models ([export_occupancy_data()] warns about them). See
 #' `vignette("validation-effort")`.
 #'
@@ -310,6 +320,9 @@ draw_round <- function(snap, prev_rounds, n_top, seed, round_no, cells) {
 #'   `n_rounds`, the number of rounds with clips of the site x species.
 #'   Clips of other sampling modes keep their `inclusion_prob`,
 #'   `n_candidates` and `n_drawn`, with `stratum` and `n_rounds` `NA`.
+#'   With clips of `"score_bands"` and `"random_detections"` above the
+#'   threshold, also `inclusion_prob_design`, and `inclusion_prob` holds the
+#'   pooled value (see Rounds of other designs).
 #' @seealso [select_clips()], [read_validation_tables()].
 #' @examples
 #' ex <- system.file("extdata", "example", package = "sheepdog")
@@ -385,7 +398,58 @@ combine_rounds <- function(validation, candidates = NULL) {
   others$n_rounds <- rep(NA_integer_, nrow(others))
   # same row order as the input
   ord <- order(c(which(is_random), which(!is_random)))
-  bind_rows(rd, others)[ord, , drop = FALSE]
+  out <- bind_rows(rd, others)[ord, , drop = FALSE]
+  pool_designs(out, unique(snap$threshold))
+}
+
+#' Dual-frame weights for score_bands and random_detections clips
+#'
+#' A `"score_bands"` draw covers the predictions down to its first score
+#' limit; a `"random_detections"` draw only those at or above its
+#' `threshold`. At or above that threshold both are independent samples of
+#' the same predictions, and adding their Horvitz-Thompson totals would
+#' count those predictions twice. Within each site x species cell, the
+#' weights `1 / inclusion_prob` of the clips at or above the threshold are
+#' multiplied by `theta` (`"score_bands"`) and `1 - theta`
+#' (`"random_detections"`), with `theta` the share of `"score_bands"`
+#' clips among them (a dual-frame estimator, Lohr 2009). The design probabilities are kept in `inclusion_prob_design`.
+#'
+#' @param tab The stacked table of combine_rounds().
+#' @param threshold Numeric, the threshold of the `"random_detections"`
+#'   rounds (from the candidates).
+#' @return `tab`, with `inclusion_prob` adjusted and
+#'   `inclusion_prob_design` added when both designs have clips at or above
+#'   the threshold in some cell; unchanged otherwise.
+#' @noRd
+pool_designs <- function(tab, threshold) {
+  is_sb <- tab$sampling_mode %in% "score_bands"
+  is_rd <- tab$sampling_mode %in% "random_detections"
+  if (!any(is_sb) || !any(is_rd)) return(tab)
+  threshold <- suppressWarnings(as.numeric(threshold))
+  threshold <- threshold[!is.na(threshold)]
+  if (length(threshold) != 1L) {
+    warning("The threshold of the \"random_detections\" rounds is not in ",
+            "`candidates`: the \"score_bands\" and \"random_detections\" ",
+            "clips keep the weights of their own design, which over-state ",
+            "the precision at cuts below that threshold.", call. = FALSE)
+    return(tab)
+  }
+  conf <- as.numeric(tab$confidence)
+  overlap <- (is_sb | is_rd) & !is.na(conf) & conf >= threshold - 1e-9
+  cell <- paste(tab$site, tab$species_code, sep = "\r")
+  n_sb <- tapply(is_sb & overlap, cell, sum)[cell]
+  n_rd <- tapply(is_rd & overlap, cell, sum)[cell]
+  both <- overlap & n_sb > 0 & n_rd > 0
+  if (!any(both)) return(tab)
+  theta <- n_sb / (n_sb + n_rd)
+  factor <- ifelse(is_sb, theta, 1 - theta)
+  tab$inclusion_prob_design <- tab$inclusion_prob
+  tab$inclusion_prob[both] <- tab$inclusion_prob[both] / factor[both]
+  message(sum(both), " \"score_bands\" and \"random_detections\" clip(s) ",
+          "at or above the threshold (", threshold, ") of ",
+          length(unique(cell[both])), " cell(s) get dual-frame weights; ",
+          "the design probabilities are in `inclusion_prob_design`.")
+  tab
 }
 
 #' Warn about a table with several rounds not built by combine_rounds()

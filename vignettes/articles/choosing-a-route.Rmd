@@ -103,10 +103,11 @@ for each cell of the matrices.
   not mean that the species is absent.
 - The precision is weighted by `inclusion_prob`, which must be right,
   cumulatively over review rounds: read them with `combine_rounds()`.
-- Do not pool a `score_bands` round with a `random_detections` round for
-  the threshold: below the threshold of the `random_detections` round,
-  the pooled precision is too high. Take the threshold from the
-  `score_bands` table alone.
+- To pool a `score_bands` round with a `random_detections` round for the
+  threshold, read them with `combine_rounds()`: it gives the clips of both
+  designs above the threshold of the `random_detections` round dual-frame
+  weights. Stacked by hand, with the weights of each design as they are,
+  the pooled precision is too high below that threshold.
 - Reviewing a cell until it reaches the target makes its precision look
   higher than it is. `review_support()` marks those cells in
   `reached_last_round` (`vignette("validation-effort")`).

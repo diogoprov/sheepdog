@@ -83,12 +83,12 @@
 #'    verdict (see Reusing the other design). The overlap is usually
 #'    small.
 #'
-#' Keep the two tables apart for the threshold: [combine_rounds()] can
-#' stack them, but their pooled weighted precision is biased upwards at
-#' cuts below the `threshold` of the `"random_detections"` round, where
-#' only the `"score_bands"` clips represent the predictions (see Rounds of
-#' other designs in [combine_rounds()]). The `"random_detections"` table
-#' goes to [export_occupancy_data()].
+#' The two tables can then be read together with [combine_rounds()], which
+#' gives the clips of both designs above the `threshold` of the
+#' `"random_detections"` round dual-frame weights (see Rounds of other
+#' designs there), so that their pooled precision is a ratio estimate at
+#' every cut and less variable than the `"score_bands"` clips alone. The
+#' `"random_detections"` table goes to [export_occupancy_data()].
 #'
 #' @section Window review:
 #' With `sampling_mode = "random_recordings"` and `window_review = TRUE`,

@@ -400,7 +400,7 @@ test_that("read_validation_tables() skips missing files with candidates", {
   expect_equal(nrow(comb), nrow(r1))
 })
 
-test_that("a score_bands round is stacked with the random rounds as it is", {
+test_that("a score_bands round is stacked with the random rounds (dual frame)", {
   pred <- rounds_detections(20)
   r1 <- draw(pred)
   r2 <- draw(pred, previous = r1, candidates = attr(r1, "candidates"))
@@ -411,17 +411,53 @@ test_that("a score_bands round is stacked with the random rounds as it is", {
                                       score_breaks = c(0.5, 0.8, 1),
                                       previous = anteriores, seed = 3))
   expect_gt(length(intersect(ids(sb), ids(r2))), 0)
-  comb <- combine_rounds(list(r1, r2, sb), attr(r1, "candidates"))
+  expect_message(
+    comb <- combine_rounds(list(r1, r2, sb), attr(r1, "candidates")),
+    "dual-frame weights")
   expect_equal(nrow(comb), nrow(r1) + nrow(r2) + nrow(sb))
   expect_equal(comb$sampling_mode,
                c(r1$sampling_mode, r2$sampling_mode, sb$sampling_mode))
   rd <- comb[comb$sampling_mode == "random_detections", ]
-  expect_equal(unique(rd$inclusion_prob), 4 / 20)
+  expect_equal(unique(rd$inclusion_prob_design), 4 / 20)
   expect_equal(unique(rd$n_rounds), 2L)
   faixas <- comb[comb$sampling_mode == "score_bands", ]
-  expect_equal(faixas$inclusion_prob, sb$inclusion_prob)
+  expect_equal(faixas$inclusion_prob_design, sb$inclusion_prob)
+  # all clips are above the threshold (0.5): in each cell the weights of
+  # the two designs are scaled by theta and 1 - theta, theta = n_sb / n
+  for (cel in split(comb, paste(comb$site, comb$species_code))) {
+    is_sb <- cel$sampling_mode == "score_bands"
+    theta <- mean(is_sb)
+    expect_equal(sum(1 / cel$inclusion_prob[is_sb]),
+                 theta * sum(1 / cel$inclusion_prob_design[is_sb]))
+    expect_equal(sum(1 / cel$inclusion_prob[!is_sb]),
+                 (1 - theta) * sum(1 / cel$inclusion_prob_design[!is_sb]))
+  }
+  # the occupancy tables keep the probability of the design
+  expect_true(all(comb$inclusion_prob >= comb$inclusion_prob_design))
   expect_equal(faixas$n_candidates, sb$n_candidates)
   expect_equal(faixas$n_drawn, sb$n_drawn)
   expect_true(all(is.na(faixas$stratum)))
   expect_true(all(is.na(faixas$n_rounds)))
+})
+
+test_that("dual-frame weights leave clips below the threshold alone", {
+  pred <- rounds_detections(20)
+  pred$confidence[pred$file_offset == 0] <- 0.3
+  r1 <- draw(pred)
+  sb <- suppressMessages(select_clips(pred, "score_bands", n_top = 5,
+                                      strata = "site_species",
+                                      score_breaks = c(0.1, 0.5, 1),
+                                      seed = 3))
+  comb <- suppressMessages(
+    combine_rounds(list(r1, sb), attr(r1, "candidates")))
+  baixo <- comb$sampling_mode == "score_bands" & comb$confidence < 0.5
+  expect_true(any(baixo))
+  expect_equal(comb$inclusion_prob[baixo],
+               comb$inclusion_prob_design[baixo])
+  # without a threshold in candidates the weights stay, with a warning
+  cand <- attr(r1, "candidates")
+  cand$threshold <- NA
+  expect_warning(semlim <- combine_rounds(list(r1, sb), cand),
+                 "threshold")
+  expect_false("inclusion_prob_design" %in% names(semlim))
 })
