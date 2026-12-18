@@ -64,8 +64,8 @@ would be biased upwards. So, in each site x species cell with clips of
 both designs above the threshold, their weights \code{1 / inclusion_prob}
 are multiplied by \code{theta} (\code{"score_bands"}) and \code{1 - theta}
 (\code{"random_detections"}), with \code{theta} the share of \code{"score_bands"}
-clips among them: a dual-frame estimator, with the overlap weighted by
-sample size (Lohr 2009, \doi{10.1016/S0169-7161(08)00004-7}). \code{inclusion_prob} then holds the inverse of the
+clips among them: the dual-frame estimator of Hartley (1962), with the
+overlap weighted by sample size (reviewed by Lohr 2009). \code{inclusion_prob} then holds the inverse of the
 pooled weight (it can exceed 1), and the probability of the design of
 each clip is kept in \code{inclusion_prob_design}, which
 \code{\link[=export_occupancy_data]{export_occupancy_data()}} uses. The weighted precision of
@@ -95,6 +95,13 @@ both <- combine_rounds(list(r1, r2), cand)
 # every clip now has the probability of the combined sample
 unique(both[, c("site", "species_folder", "n_candidates", "n_drawn",
                 "inclusion_prob")])
+}
+\references{
+Hartley, H. O. (1962). Multiple frame surveys. \emph{Proceedings of the
+Social Statistics Section, American Statistical Association}, 203–206.
+
+Lohr, S. L. (2009). Multiple-frame surveys. In \emph{Handbook of
+Statistics} (pp. 71–88). Elsevier. \doi{10.1016/S0169-7161(08)00004-7}
 }
 \seealso{
 \code{\link[=select_clips]{select_clips()}}, \code{\link[=read_validation_tables]{read_validation_tables()}}.

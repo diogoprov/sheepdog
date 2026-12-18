@@ -299,8 +299,8 @@ draw_round <- function(snap, prev_rounds, n_top, seed, round_no, cells) {
 #' both designs above the threshold, their weights `1 / inclusion_prob`
 #' are multiplied by `theta` (`"score_bands"`) and `1 - theta`
 #' (`"random_detections"`), with `theta` the share of `"score_bands"`
-#' clips among them: a dual-frame estimator, with the overlap weighted by
-#' sample size (Lohr 2009, \doi{10.1016/S0169-7161(08)00004-7}). `inclusion_prob` then holds the inverse of the
+#' clips among them: the dual-frame estimator of Hartley (1962), with the
+#' overlap weighted by sample size (reviewed by Lohr 2009). `inclusion_prob` then holds the inverse of the
 #' pooled weight (it can exceed 1), and the probability of the design of
 #' each clip is kept in `inclusion_prob_design`, which
 #' [export_occupancy_data()] uses. The weighted precision of
@@ -313,6 +313,13 @@ draw_round <- function(snap, prev_rounds, n_top, seed, round_no, cells) {
 #' occupancy
 #' models ([export_occupancy_data()] warns about them). See
 #' `vignette("validation-effort")`.
+#'
+#' @references
+#' Hartley, H. O. (1962). Multiple frame surveys. *Proceedings of the
+#' Social Statistics Section, American Statistical Association*, 203–206.
+#'
+#' Lohr, S. L. (2009). Multiple-frame surveys. In *Handbook of
+#' Statistics* (pp. 71–88). Elsevier. \doi{10.1016/S0169-7161(08)00004-7}
 #'
 #' @return A tibble (class `tbl_df`): the stacked table, in the order of
 #'   the input, with `stratum`,
@@ -412,7 +419,7 @@ combine_rounds <- function(validation, candidates = NULL) {
 #' weights `1 / inclusion_prob` of the clips at or above the threshold are
 #' multiplied by `theta` (`"score_bands"`) and `1 - theta`
 #' (`"random_detections"`), with `theta` the share of `"score_bands"`
-#' clips among them (a dual-frame estimator, Lohr 2009). The design probabilities are kept in `inclusion_prob_design`.
+#' clips among them (the dual-frame estimator of Hartley 1962). The design probabilities are kept in `inclusion_prob_design`.
 #'
 #' @param tab The stacked table of combine_rounds().
 #' @param threshold Numeric, the threshold of the `"random_detections"`
