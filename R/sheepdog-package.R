@@ -98,6 +98,12 @@ NULL
 
 # Columns used through tidy evaluation (avoids R CMD check NOTEs)
 utils::globalVariables(c(
+  # window_labels.R
+  ".key", "enough", "f_beta", "f_beta_lower", "f_beta_upper", "fn",
+  "has_call", "need", "ov", "overlap", "precision", "precision_lower",
+  "precision_upper", "prevalence", "recall", "recall_lower", "recall_upper",
+  "site_ann", "source_table", "species_label", "tn", "view", "window_end",
+  "window_start",
   ".a", ".b", ".bin", ".cand_stratum", ".cell", ".confuser", ".day",
   ".design", ".drawn", ".dur", ".end", ".env", ".expected", ".file",
   ".fold_id", ".g", ".id", ".ids", ".input", ".k", ".len", ".n", ".N",

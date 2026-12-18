@@ -76,6 +76,10 @@ reference:
       - threshold_bootstrap
       - threshold_by_group
       - recall_ceiling
+      - read_annotation_tables
+      - annotations_to_windows
+      - window_performance
+      - window_calibration
       - warning_signs
       - threshold_record
       - review_support
