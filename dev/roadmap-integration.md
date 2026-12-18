@@ -63,7 +63,7 @@ verdadeiros e dos falsos positivos sem depender do classificador.
 ## Estado (18/12/2026)
 
 - 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
-  versão enviada em 20/11. A `main` segue em 3.4.1.9000, com #178 a #188
+  versão enviada em 20/11. A `main` segue em 3.4.1.9000, com #178 a #195
   para a 3.5.0.
 - 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
   os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
@@ -87,7 +87,7 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   passada tem menos vagas que horas, as horas que as recebem seguem a
   ordem das linhas (mudar isso mudaria os conjuntos já gerados com a mesma
   seed).
-- 18/12/2026: **verdade por janela (#185, PRs #186 e #188, abertos).**
+- 18/12/2026: **verdade por janela (#185, PRs #186 e #188, mergeados).**
   Proposta da Larissa, com as opções A e B e uso só para checagem.
   - B (#186): `read_annotation_tables()` lê tabelas de chamadas (Raven ou
     csv) e `annotations_to_windows()` rotula cada janela do classificador
@@ -104,9 +104,38 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   - As janelas não entram no ajuste de `fit_calibration()`. Opções de
     limiar por recall-alvo ou F-beta em `suggest_thresholds()` ficam para
     depois.
-- 18/12/2026: **nova issue da Larissa (#187)**, sobre qual desenho deve
-  alimentar o limiar empírico (`score_bands` ou `random_detections`).
-  Aberta.
+- 18/12/2026: **células sem peso nomeadas (#190, PR #192, mergeado).**
+  Pedido da Larissa. `suggest_thresholds()` e `threshold_bootstrap()`
+  avisam quais células site × espécie não têm `inclusion_prob` (nenhum
+  clipe ou só parte deles) e o que acontece com elas: precisão sem peso
+  com `weighted = NULL`, nenhum limiar com `weighted = TRUE`. O
+  `threshold_bootstrap()` passou a devolver `precision_used`.
+- 18/12/2026: **qual desenho alimenta o limiar (#187, PRs #193 e #195).**
+  Pergunta da Larissa. O #193 (mergeado) documenta `score_bands` como o
+  desenho do limiar e `random_detections` como o da ocupação, com a ordem
+  das duas rodadas e `inherit = FALSE` na rodada de ocupação, porque
+  herdar só os vereditos negativos seleciona clipes pelo veredito. Na
+  simulação, juntar as duas rodadas em `combine_rounds()` enviesava a
+  precisão ponderada para cima nos cortes abaixo do threshold da
+  `random_detections` (corte 0,3: verdade 0,647, juntas 0,688, só
+  `score_bands` 0,648). O #195 (mergeado) corrige o estimador com pesos de dois
+  quadros (Hartley 1962): acima do threshold, os pesos de cada desenho
+  são multiplicados pela fração de clipes dele na célula. Com isso o viés
+  some (0,648) e o desvio-padrão cai de 0,029 para 0,022. As
+  probabilidades do desenho ficam em `inclusion_prob_design`, que
+  `export_occupancy_data()` usa.
+- 18/12/2026: **auditoria da inclusão (#191, PR #194, mergeado).** Pedido
+  da sessão do artigo de limiares (passos 2 e 3 do Box 1).
+  `inclusion_audit()` compara as unidades checadas com as que poderiam
+  ter sido: predições por espécie e faixa de score, ou gravações e minutos
+  por hora, sítio ou data. Dá a taxa de inclusão com intervalo de Wilson
+  e marca os grupos acima ou abaixo da taxa esperada. Vem com
+  `plot_inclusion_audit()`, uma seção em `threshold_record(inclusion = )`
+  e a coluna `inclusion_flag`: as funções de limiar deixam de fora os
+  clipes marcados.
+- 18/12/2026: **compêndio do estudo de desenho no Zenodo.** A fase 1 de
+  `review-design-sim` foi publicada com o DOI 10.5281/zenodo.25398880, que
+  o artigo de limiares cita.
 
 ## Estado (11/12/2026)
 
@@ -1222,4 +1251,10 @@ em 02/11/2026.
   Modelling misclassification in multi-species acoustic data when
   estimating occupancy and relative activity. *Methods in Ecology and
   Evolution*. https://doi.org/10.1111/2041-210X.13315
+- Hartley, H. O. (1962). Multiple frame surveys. *Proceedings of the
+  Social Statistics Section, American Statistical Association*, 203–206.
+  (Referência dada pelo Diogo em 18/12/2026; não tem DOI.)
+- Lohr, S. L. (2009). Multiple-frame surveys. In *Handbook of
+  Statistics* (pp. 71–88). Elsevier.
+  https://doi.org/10.1016/S0169-7161(08)00004-7
 - Artigo do Curiango, JAV (aceito). [CITAR: referência completa]
