@@ -83,6 +83,8 @@ reference:
       - review_to_windows
       - warning_signs
       - threshold_record
+      - inclusion_audit
+      - plot_inclusion_audit
       - review_support
       - nightly_presence
       - retraining_clips

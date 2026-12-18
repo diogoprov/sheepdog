@@ -10,7 +10,8 @@ threshold_record(
   groups = NULL,
   extraction_info = NULL,
   target_precision = 0.9,
-  file = NULL
+  file = NULL,
+  inclusion = NULL
 )
 }
 \arguments{
@@ -33,12 +34,18 @@ in the table.}
 
 \item{file}{\code{NULL} or a character scalar, path of a Markdown file to
 write.}
+
+\item{inclusion}{\code{NULL} or a data frame (or tibble) returned by
+\code{\link[=inclusion_audit]{inclusion_audit()}}: the record gains, for each species, the number of
+audited groups and of groups flagged \code{"above"} or \code{"below"}, and the
+Markdown file a section with the flagged groups.}
 }
 \value{
 A tibble (class \code{tbl_df}), one row per cell, with the columns of
 \code{thresholds},
-\code{target_precision}, the bootstrap columns and, from \code{groups},
-\code{n_groups}, \code{n_groups_below} and \code{worst_group_precision}; invisibly
+\code{target_precision}, the bootstrap columns, from \code{groups},
+\code{n_groups}, \code{n_groups_below} and \code{worst_group_precision}, and from
+\code{inclusion}, \code{n_inclusion_groups} and \code{n_inclusion_flagged}; invisibly
 when \code{file} is given.
 }
 \description{

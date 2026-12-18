@@ -353,6 +353,10 @@ precision_by_bin <- function(validation, bins = seq(0.1, 1, by = 0.1),
 #' `weighted = TRUE`, so that every threshold rests on the weighted
 #' precision or is missing.
 #'
+#' **Flagged clips.** Rows with `inclusion_flag` `TRUE` (the attribute
+#' `"units"` of [inclusion_audit()]: clips of groups checked more often
+#' than the design declares) are left out, with a message.
+#'
 #' @inheritParams precision_by_bin
 #' @param target_precision Numeric scalar in (0, 1). Target precision.
 #' @param weighted `NULL`, `TRUE` or `FALSE`. Which precision chooses the
@@ -395,7 +399,7 @@ suggest_thresholds <- function(validation, target_precision = 0.90,
   if (!is.null(weighted) && !(isTRUE(weighted) || isFALSE(weighted))) {
     stop("`weighted` must be NULL, TRUE or FALSE.", call. = FALSE)
   }
-  reviewed <- reviewed_with_confidence(validation)
+  reviewed <- drop_flagged_inclusion(reviewed_with_confidence(validation))
   warn_uncombined(reviewed)
   has_weights <- has_inclusion_prob(reviewed)
   if (isTRUE(weighted) && nrow(reviewed) > 0 && !has_weights) {
