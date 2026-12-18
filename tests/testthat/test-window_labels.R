@@ -361,3 +361,46 @@ test_that("window_performance() and window_calibration() check the windows", {
   win$confidence <- NA
   expect_error(window_calibration(win, NULL), "No window with a score")
 })
+
+test_that("window review reads the lengths and checks its arguments", {
+  ex <- system.file("extdata", "example", package = "sheepdog")
+  det <- suppressMessages(read_selection_tables(file.path(ex, "birdnet")))
+  recs <- readr::read_csv(file.path(ex, "recordings.csv"),
+                          show_col_types = FALSE)
+  args <- list(det, sampling_mode = "random_recordings", recordings = recs,
+               n_recordings_per_site = 1, species = "boa-ran",
+               window_review = TRUE)
+  expect_error(do.call(select_clips, c(args, window = 0)), "`window`")
+  expect_error(do.call(select_clips, c(args, window_step = 0)),
+               "greater than 0")
+  expect_error(do.call(select_clips, c(args, window_step = 4)),
+               "`window_step`")
+  # whole recordings without recording_duration: the length is read from
+  # the audio (mocked here), and unreadable ones are left out
+  local_mocked_bindings(audio_duration = function(paths, fixed_dur = NULL)
+    c(6, rep(NA, length(paths) - 1)))
+  expect_warning(win <- suppressMessages(do.call(select_clips, args)),
+                 "without a readable length")
+  expect_equal(nrow(win), 2)
+  expect_equal(win$clip_start, c(0, 3))
+})
+
+test_that("review_to_windows() checks the window clips", {
+  base <- data.frame(
+    site = "S1", species_code = sp, sampling_mode = "random_recordings",
+    source_audio = "/r/S1_20240101_200000.wav",
+    occasion_id = "S1_20240101_200000", clip_start = c(0, 3),
+    clip_end = c(3, 6), verdict = c("negative", "positive"),
+    review_unit = "occasion")
+  expect_error(review_to_windows(base, det_one), "No window clip")
+  base$review_unit <- "window"
+  expect_message(win <- review_to_windows(base, det_one), "weight of 1")
+  expect_equal(win$inclusion_prob, c(1, 1))
+  base$verdict <- NA
+  expect_error(suppressMessages(review_to_windows(base, det_one)),
+               "No fully reviewed occasion")
+  # tables without window clips pass through the occasion collapse
+  expect_identical(collapse_windows(det_one), det_one)
+  base$review_unit <- "occasion"
+  expect_identical(collapse_windows(base), base)
+})
