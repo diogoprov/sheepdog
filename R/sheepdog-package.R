@@ -133,7 +133,7 @@ utils::globalVariables(c(
   "observation_id", "observed", "occasion_id", "ok", "p", "p_tp",
   "p_tp_at_threshold", "p_tp_lower", "p_value", "pos", "pr_reliable",
   "prec", "prec_empirical", "prec_high", "precision_above",
-  "precision_at_threshold", "precision_used",
+  "precision_at_threshold", "precision_used", "n_missing",
   "precision_weighted_at_threshold", "pred_lower", "pred_mean",
   "pred_upper", "prop_singular", "reason", "recording", "recording_date",
   "recording_hour", "reviewed_path", "reviewer", "sampling_mode",

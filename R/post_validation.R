@@ -159,6 +159,47 @@ has_inclusion_prob <- function(validation) {
     any(!is.na(validation$inclusion_prob))
 }
 
+#' Warn about the cells that cannot be weighted
+#'
+#' When some reviewed clips have `inclusion_prob`, lists the cells
+#' (site x species x `by`) where some or all clips lack it: with
+#' `weighted = NULL` they fall back to the unweighted precision, with
+#' `weighted = TRUE` they get no threshold. Silent with `weighted = FALSE`.
+#'
+#' @param reviewed Reviewed clips with a confidence.
+#' @param by Character vector of grouping columns, or `NULL`.
+#' @param weighted `NULL`, `TRUE` or `FALSE`.
+#' @return The cells without full weights (a tibble), invisibly.
+#' @noRd
+warn_unweighted_cells <- function(reviewed, by, weighted) {
+  if (isFALSE(weighted)) return(invisible(NULL))
+  cells <- reviewed |>
+    summarise(n_missing = sum(is.na(inclusion_prob)), n = n(),
+              .by = c(site, species_folder, all_of(by))) |>
+    filter(n_missing > 0)
+  if (nrow(cells) == 0) return(invisible(cells))
+  key <- do.call(paste, c(cells[c("site", "species_folder", by)],
+                          sep = " / "))
+  what <- ifelse(cells$n_missing == cells$n, "none", "some")
+  shown <- paste0(key, " (", cells$n_missing, " of ", cells$n, ")")
+  if (length(shown) > 10) {
+    shown <- c(shown[1:10], paste("and", length(shown) - 10, "more"))
+  }
+  warning(nrow(cells), " cell(s) have reviewed clips without ",
+          "`inclusion_prob` (", sum(what == "none"), " with none, ",
+          sum(what == "some"), " with some): ",
+          if (isTRUE(weighted)) {
+            "they get no threshold"
+          } else {
+            "their threshold uses the unweighted precision (see `precision_used`)"
+          },
+          ". Clips without `inclusion_prob` (\"top\", say) are not a ",
+          "probability sample; drop them, or set `weighted = TRUE`. ",
+          "Cells (clips without `inclusion_prob`): ",
+          paste(shown, collapse = "; "), ".", call. = FALSE)
+  invisible(cells)
+}
+
 #' Precision weighted by 1 / inclusion_prob
 #'
 #' Ratio estimator; `NA` when some clip of the group has no inclusion
@@ -290,20 +331,39 @@ precision_by_bin <- function(validation, bins = seq(0.1, 1, by = 0.1),
 #' precision does not vary between strata, the unweighted estimate is also
 #' unbiased and less variable (`weighted = FALSE`).
 #'
-#' A cell that mixes clips with and without `inclusion_prob` (`"top"` and
-#' `"random_detections"`, say) cannot be weighted: it gets the unweighted
-#' precision, with a warning, since `"top"` clips are not a probability
-#' sample and should not set thresholds.
+#' **Cells without weights.** A cell in which some or all reviewed clips
+#' lack `inclusion_prob` (clips of `"top"`, combined by [combine_rounds()]
+#' with a `"score_bands"` or `"random_detections"` round, say; clips
+#' inherited from such a round; clips added by hand) cannot be weighted.
+#' When the other clips of the table have `inclusion_prob`, a warning
+#' names those cells and says what each choice of `weighted` does with
+#' them:
+#' - `weighted = NULL` (the default): their threshold uses the unweighted
+#'   precision, and `precision_used` is `"unweighted"`. One call can then
+#'   return weighted and unweighted thresholds side by side.
+#' - `weighted = TRUE`: they get no threshold (`NA`); the other cells are
+#'   weighted. It is an error if no reviewed clip has `inclusion_prob`.
+#' - `weighted = FALSE`: every cell uses the unweighted precision, with no
+#'   warning.
+#'
+#' Clips of `"top"` are not a probability sample, and an
+#' `inclusion_prob` given to them by hand would not make them one. When
+#' rounds of different designs are combined, drop those clips before
+#' choosing thresholds (`subset(val, sampling_mode != "top")`) and set
+#' `weighted = TRUE`, so that every threshold rests on the weighted
+#' precision or is missing.
 #'
 #' @inheritParams precision_by_bin
 #' @param target_precision Numeric scalar in (0, 1). Target precision.
 #' @param weighted `NULL`, `TRUE` or `FALSE`. Which precision chooses the
 #'   cut. `NULL` (default): the
 #'   weighted one in the cells whose clips all have `inclusion_prob`, the
-#'   unweighted one elsewhere. `TRUE`: always the weighted one; cells with
+#'   unweighted one elsewhere, with a warning that names those cells.
+#'   `TRUE`: always the weighted one; cells with
 #'   clips without `inclusion_prob` get no threshold, with a warning, and
 #'   it is an error if no clip has it. `FALSE`: always the unweighted one,
-#'   and `n_support` for `min_n`.
+#'   and `n_support` for `min_n`. Prefer `TRUE` when rounds of different
+#'   designs are combined; see Cells without weights.
 #' @param sustained Logical scalar. If `TRUE`, the target must also hold at
 #'   every higher cut with at least `min_n` clips. See Sustained target.
 #'
@@ -351,20 +411,7 @@ suggest_thresholds <- function(validation, target_precision = 0.90,
                             precision_at_threshold = numeric())))
   }
   cells <- group_by(reviewed, site, species_folder, across(all_of(by)))
-  if (has_weights && !isFALSE(weighted)) {
-    n_mixed <- cells |>
-      summarise(mixed = anyNA(inclusion_prob) && !all(is.na(inclusion_prob)),
-                .groups = "drop") |>
-      pull(mixed) |>
-      sum()
-    if (n_mixed > 0) {
-      warning(n_mixed, " cell(s) mix clips with and without `inclusion_prob` ",
-              "(\"top\" clips?), which are not a probability sample and ",
-              "should not set thresholds; ",
-              if (isTRUE(weighted)) "they get no threshold."
-              else "they use the unweighted precision.", call. = FALSE)
-    }
-  }
+  if (has_weights) warn_unweighted_cells(reviewed, by, weighted)
   cells |>
     group_modify(~ threshold_for(.x, target_precision, min_n, has_weights,
                                  weighted, sustained)) |>
