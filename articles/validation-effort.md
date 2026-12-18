@@ -503,6 +503,57 @@ improve the classifier. A high ceiling with a low recall at the
 threshold means that the threshold, not the classifier, loses the
 occasions; weigh it against the precision it buys.
 
+### Recall per window, from annotated calls
+
+The recall ceiling works per occasion: one detected window makes the
+whole occasion detected, so it hides the calls missed inside detected
+occasions, and it never sees the windows the classifier scored below
+`min_confidence`. When the drawn recordings are annotated in full, with
+the start and end of every call (for instance in Raven), the annotation
+gives a label to every classifier window, with or without a prediction.
+[`read_annotation_tables()`](https://provetelab.org/sheepdog/reference/read_annotation_tables.md)
+reads the tables (Raven selection tables or csv files), and
+[`annotations_to_windows()`](https://provetelab.org/sheepdog/reference/annotations_to_windows.md)
+labels each window of the recordings marked as complete: `"positive"`
+when a call overlaps it by at least half of the call or of the window
+(`overlap_rule`, `min_overlap`), `"uncertain"` when a call only touches
+it, `"negative"` otherwise. Each window carries the highest score of the
+species in it and the `inclusion_prob` of its recording, taken from the
+manifest of the draw:
+
+``` r
+
+ann <- read_annotation_tables("annotations/", format = "raven")
+win <- annotations_to_windows(ann, pred, window = 3, step = 3,
+                              inclusion_prob = manifest_rr)
+perf <- window_performance(win, thresholds = seq(0.1, 0.95, 0.05),
+                           by = "species_code")
+```
+
+[`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
+gives, per threshold, the weighted counts of true and false positives
+and negatives, the precision, the recall and the F-score, with intervals
+from a bootstrap of whole recordings. The recall at the lowest threshold
+is the ceiling per window. The table also supports other rules than a
+target precision: the highest threshold that keeps a target recall, or
+the threshold of the largest F-score (`beta > 1` weighs recall more).
+Random recordings hold few windows with the species and fewer at high
+scores, so the precision at high thresholds rests on few windows; it
+complements, and does not replace, the samples drawn by score.
+
+The same windows check the calibration out of sample: they were drawn
+regardless of the score, unlike the clips the model was fitted on.
+[`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)
+scores the windows with a prediction with the calibration model and
+compares, in bins of score, the predicted probability with the observed
+share of positive windows. The windows only check the model; they are
+not used to fit it.
+
+``` r
+
+window_calibration(win, fit, breaks = seq(0.1, 1, 0.1))
+```
+
 ### Warning signs, by species
 
 [`warning_signs()`](https://provetelab.org/sheepdog/reference/warning_signs.md)

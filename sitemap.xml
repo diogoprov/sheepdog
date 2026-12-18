@@ -27,6 +27,7 @@
 <url><loc>https://provetelab.org/sheepdog/authors.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/index.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/news/index.html</loc></url>
+<url><loc>https://provetelab.org/sheepdog/reference/annotations_to_windows.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/app_verdicts.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/assign_reviewers.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/build_community_matrices.html</loc></url>
@@ -74,6 +75,7 @@
 <url><loc>https://provetelab.org/sheepdog/reference/post_validation.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/precision_by_bin.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/prior_predictive_calibration.html</loc></url>
+<url><loc>https://provetelab.org/sheepdog/reference/read_annotation_tables.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/read_classifier_output.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/read_pamdp.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/read_selection_tables.html</loc></url>
@@ -99,5 +101,7 @@
 <url><loc>https://provetelab.org/sheepdog/reference/threshold_record.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/training_nights.html</loc></url>
 <url><loc>https://provetelab.org/sheepdog/reference/warning_signs.html</loc></url>
+<url><loc>https://provetelab.org/sheepdog/reference/window_calibration.html</loc></url>
+<url><loc>https://provetelab.org/sheepdog/reference/window_performance.html</loc></url>
 </urlset>
 

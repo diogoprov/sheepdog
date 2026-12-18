@@ -2,6 +2,23 @@
 
 ## sheepdog (development version)
 
+- Window-level ground truth from annotated recordings
+  ([\#185](https://github.com/diogoprov/sheepdog/issues/185)):
+  [`read_annotation_tables()`](https://provetelab.org/sheepdog/reference/read_annotation_tables.md)
+  reads tables of calls with their start and end (Raven selection tables
+  or csv files, with a completeness flag per recording), and
+  [`annotations_to_windows()`](https://provetelab.org/sheepdog/reference/annotations_to_windows.md)
+  labels every classifier window of the complete recordings as positive,
+  negative or uncertain by an explicit overlap rule, with the score of
+  the species in the window and its inclusion probability.
+  [`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
+  gives precision, recall and F-score per window and threshold, weighted
+  by `1 / inclusion_prob`, with intervals from a bootstrap of whole
+  recordings;
+  [`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)
+  compares the calibration model with the share of positive windows, out
+  of the sample it was fitted on.
+
 - The documentation of
   [`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md)
   and the article on sampling designs now state how `target_total` and

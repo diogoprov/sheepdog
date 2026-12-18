@@ -465,6 +465,14 @@ precision.
   : Does one threshold hold in every group?
 - [`recall_ceiling()`](https://provetelab.org/sheepdog/reference/recall_ceiling.md)
   : Recall ceiling and recall at the threshold
+- [`read_annotation_tables()`](https://provetelab.org/sheepdog/reference/read_annotation_tables.md)
+  : Read annotation tables
+- [`annotations_to_windows()`](https://provetelab.org/sheepdog/reference/annotations_to_windows.md)
+  : Label the classifier windows from annotated calls
+- [`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
+  : Precision and recall per classifier window
+- [`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)
+  : Check the calibration on labelled windows
 - [`warning_signs()`](https://provetelab.org/sheepdog/reference/warning_signs.md)
   : Warning signs of a threshold, by species
 - [`threshold_record()`](https://provetelab.org/sheepdog/reference/threshold_record.md)
