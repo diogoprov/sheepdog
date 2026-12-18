@@ -597,7 +597,15 @@ designs:
   when `target_total` is set.
 - `balance_by_hour = TRUE` draws round-robin across the hours of the day
   within each species, so that the reviewed sample covers the diel
-  cycle.
+  cycle. Within an hour the units are taken in a random order, not by
+  confidence: the candidates of each hour are shuffled and taken one per
+  hour at a time until the share of the species is met. When the last
+  pass has fewer places than hours, the hours that fill them follow the
+  row order of the candidates. With `balance_by_hour = FALSE` the share
+  is a simple random sample. Either way the draw is controlled by
+  `seed`, so the same seed keeps the same set. In `"top"` the cap thus
+  keeps a random subset of the `n_top` best clips per site × species ×
+  night × hour, not the highest-scoring clips of the species.
 - In `"random_recordings"` the effort is set by `recording_fraction` or
   `n_recordings_per_site`; `target_total` and `max_per_species` are
   ignored with a warning.

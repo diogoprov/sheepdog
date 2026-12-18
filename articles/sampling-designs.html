@@ -102,7 +102,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Choosing a sampling design</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/sheepdog/blob/3.4.1/vignettes/sampling-designs.Rmd" class="external-link"><code>vignettes/sampling-designs.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/sheepdog/blob/main/vignettes/sampling-designs.Rmd" class="external-link"><code>vignettes/sampling-designs.Rmd</code></a></small>
       <div class="d-none name"><code>sampling-designs.Rmd</code></div>
     </div>
 
@@ -671,7 +671,16 @@ It is ignored when <code>target_total</code> is set.</li>
 <li>
 <code>balance_by_hour = TRUE</code> draws round-robin across the
 hours of the day within each species, so that the reviewed sample covers
-the diel cycle.</li>
+the diel cycle. Within an hour the units are taken in a random order,
+not by confidence: the candidates of each hour are shuffled and taken
+one per hour at a time until the share of the species is met. When the
+last pass has fewer places than hours, the hours that fill them follow
+the row order of the candidates. With
+<code>balance_by_hour = FALSE</code> the share is a simple random
+sample. Either way the draw is controlled by <code>seed</code>, so the
+same seed keeps the same set. In <code>"top"</code> the cap thus keeps a
+random subset of the <code>n_top</code> best clips per site × species ×
+night × hour, not the highest-scoring clips of the species.</li>
 <li>In <code>"random_recordings"</code> the effort is set by
 <code>recording_fraction</code> or <code>n_recordings_per_site</code>;
 <code>target_total</code> and <code>max_per_species</code> are ignored

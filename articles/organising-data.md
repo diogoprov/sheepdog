@@ -127,9 +127,9 @@ rec
 #> # A tibble: 3 × 2
 #>   site  source_audio                                             
 #>   <chr> <chr>                                                    
-#> 1 ARA   /tmp/RtmpZ2KtZm/audio/ARA/ARA01_20211001_190000.wav      
-#> 2 ARA   /tmp/RtmpZ2KtZm/audio/ARA/ARA01_20211001_200000.wav      
-#> 3 BAI   /tmp/RtmpZ2KtZm/audio/BAI/card1/BAI01_20211001_190000.wav
+#> 1 ARA   /tmp/RtmpVM3w8e/audio/ARA/ARA01_20211001_190000.wav      
+#> 2 ARA   /tmp/RtmpVM3w8e/audio/ARA/ARA01_20211001_200000.wav      
+#> 3 BAI   /tmp/RtmpVM3w8e/audio/BAI/card1/BAI01_20211001_190000.wav
 ```
 
 The paths must match `Begin Path`. When the list is built on a computer

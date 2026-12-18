@@ -2,6 +2,14 @@
 
 ## sheepdog (development version)
 
+- The documentation of
+  [`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md)
+  and the article on sampling designs now state how `target_total` and
+  `max_per_species` choose the units within an hour: in a random order
+  controlled by `seed`, not by confidence, in `"top"` and in
+  `"random_detections"`
+  ([\#183](https://github.com/diogoprov/sheepdog/issues/183)).
+
 - The articles of the website are grouped in six menus (Get started,
   Stage 1: selecting and reviewing clips, Stage 2: calibration, Stage 3:
   from detections to results, Case studies, Beyond the workflow), each
@@ -307,6 +315,8 @@
   verdict and a score.
 
 ## sheepdog 3.4.1
+
+CRAN release: 2026-12-14
 
 - CRAN incoming checks: the examples of
   [`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md)

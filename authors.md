@@ -14,7 +14,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/diogoprov/sheepdog/blob/3.4.1/inst/CITATION)
+[`inst/CITATION`](https://github.com/diogoprov/sheepdog/blob/main/inst/CITATION)
 
 Provete, D. B., Sugai, L. S. M. & Piatti, L. (2026). sheepdog: Sample,
 Validate and Calibrate BirdNET Detections. R package version 3.4.1.9000.

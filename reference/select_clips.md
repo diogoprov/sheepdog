@@ -238,6 +238,22 @@ select_clips(
   across the hours of the day (covers the diel cycle) when applying
   `target_total` or `max_per_species`.
 
+  Order of the cap within an hour: when a site x species has more
+  candidates than its share of the cap, the candidates of each hour are
+  put in a random order and taken one per hour at a time (first one per
+  hour, then a second, and so on) until the share is met; with
+  `balance_by_hour = FALSE` the share is a simple random sample of the
+  site x species. The draw ignores `confidence` and is controlled by
+  `seed` (the same seed keeps the same set). When the last pass has
+  fewer places than hours, the hours that fill them follow the row order
+  of the candidates rather than a separate random draw. In `"top"` the
+  cap therefore keeps a random subset of the `n_top` best clips per site
+  x species x night x hour, not the highest-scoring ones. In
+  `"random_detections"` it draws occasions in the same way after the
+  first-stage draw, and `inclusion_prob` is multiplied by the fraction
+  of drawn occasions kept in the site x species (x hour when
+  `balance_by_hour = TRUE`). `"score_bands"` does not accept a cap.
+
 - max_per_species:
 
   `NULL` or integer scalar \>= 1. Simpler alternative to `target_total`:

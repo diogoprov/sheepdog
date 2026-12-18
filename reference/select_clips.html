@@ -78,7 +78,7 @@ audio is read or written; cut the clips with cut_clips()."><meta property="og:im
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Select the clips to validate</h1>
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/sheepdog/blob/3.4.1/R/select_clips.R" class="external-link"><code>R/select_clips.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/sheepdog/blob/main/R/select_clips.R" class="external-link"><code>R/select_clips.R</code></a></small>
       <div class="d-none name"><code>select_clips.Rd</code></div>
     </div>
 
@@ -317,7 +317,22 @@ species must weight the clips by <code>1 / inclusion_prob</code>.</p></dd>
 <dd><p>Logical scalar. If <code>TRUE</code>, within each species,
 draw round-robin across the
 hours of the day (covers the diel cycle) when applying <code>target_total</code>
-or <code>max_per_species</code>.</p></dd>
+or <code>max_per_species</code>.</p>
+<p>Order of the cap within an hour: when a site x species has more
+candidates than its share of the cap, the candidates of each hour are
+put in a random order and taken one per hour at a time (first one per
+hour, then a second, and so on) until the share is met; with
+<code>balance_by_hour = FALSE</code> the share is a simple random sample of the
+site x species. The draw ignores <code>confidence</code> and is controlled by
+<code>seed</code> (the same seed keeps the same set). When the last pass has
+fewer places than hours, the hours that fill them follow the row order
+of the candidates rather than a separate random draw. In <code>"top"</code> the
+cap therefore keeps a random subset of the <code>n_top</code> best clips per site
+x species x night x hour, not the highest-scoring ones. In
+<code>"random_detections"</code> it draws occasions in the same way after the
+first-stage draw, and <code>inclusion_prob</code> is multiplied by the fraction
+of drawn occasions kept in the site x species (x hour when
+<code>balance_by_hour = TRUE</code>). <code>"score_bands"</code> does not accept a cap.</p></dd>
 
 
 <dt id="arg-max-per-species">max_per_species<a class="anchor" aria-label="anchor" href="#arg-max-per-species"></a></dt>
