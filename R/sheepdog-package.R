@@ -103,7 +103,7 @@ utils::globalVariables(c(
   "has_call", "need", "ov", "overlap", "precision", "precision_lower",
   "precision_upper", "prevalence", "recall", "recall_lower", "recall_upper",
   "site_ann", "source_table", "species_label", "tn", "view", "window_end",
-  "window_start", ".from", ".to",
+  "window_start", ".pos", ".neg", ".occ_end", "review_unit", ".from", ".to",
   ".a", ".b", ".bin", ".cand_stratum", ".cell", ".confuser", ".day",
   ".design", ".drawn", ".dur", ".end", ".env", ".expected", ".file",
   ".fold_id", ".g", ".id", ".ids", ".input", ".k", ".len", ".n", ".N",

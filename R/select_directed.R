@@ -227,7 +227,7 @@ select_directed <- function(detections, units, n_units, threshold,
            sampling_mode = "directed_pps", round = round_no,
            inclusion_prob_round = inclusion_prob,
            previously_reviewed = FALSE, inherited_verdict = NA_character_,
-           source_design = NA_character_)
+           source_design = NA_character_, review_unit = "detection")
   message(nrow(clips), " clips from ", length(draw_res$sel), " unit(s) ",
           "drawn of ", length(eligible), " (round ", round_no, ").")
   if (all(pis == 1)) {

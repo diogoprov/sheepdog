@@ -18,6 +18,9 @@ select_clips(
   recordings = NULL,
   audio_pattern = "\\\\.(wav|flac|mp3)$",
   recording_duration = NULL,
+  window_review = FALSE,
+  window = 3,
+  window_step = window,
   min_confidence = 0.1,
   sites = NULL,
   date_start = NULL,
@@ -151,7 +154,17 @@ files listed when
 recordings (s), for
 \code{occasion_unit = "minute"} in \code{"random_recordings"} and for the end of
 whole-recording clips. \code{NULL} reads each file with the 'av' package
-when needed (minute occasions) and leaves \code{clip_end} as \code{NA} otherwise.}
+when needed (minute occasions, window review) and leaves \code{clip_end} as
+\code{NA} otherwise.}
+
+\item{window_review}{Logical scalar. \code{"random_recordings"}: cut each
+drawn occasion into the windows of the classifier, one clip per window
+and species (see Window review).}
+
+\item{window, window_step}{Numeric scalars > 0, the length of a window
+of the classifier and the time between the starts of consecutive
+windows (s), with \code{window_review = TRUE}. \code{window_step} must not
+exceed \code{window}.}
 
 \item{min_confidence}{\code{NULL} or numeric scalar in [0, 1], minimum
 confidence of a candidate prediction in
@@ -253,7 +266,10 @@ over the rounds), \code{round}, \code{n_candidates} (\code{N} of the stratum), \
 (occasions drawn in the stratum, all rounds so far; both \code{NA} outside
 \code{"random_detections"} and under a cap) and \code{inclusion_prob_round} (the
 draw of that round alone), \code{previously_reviewed}, \code{inherited_verdict}
-and \code{source_design} (see Reusing the other design). See
+and \code{source_design} (see Reusing the other design), and
+\code{review_unit} (\code{"occasion"} for the whole recordings or minutes of
+\code{"random_recordings"}, \code{"window"} for its window clips, \code{"detection"}
+for the clips of the other designs). See
 \code{vignette("crywolf-integration")} for their definitions.
 }
 \description{
@@ -282,7 +298,10 @@ recorded, with or without predictions, in proportion to the effort of
 each site, for annotation by ear. This is the multiple-method design of
 Miller et al. (2011, \doi{10.1890/10-1396.1}). The clip is the whole
 recording (or minute), copied once per species to annotate, and
-\code{confidence} is \code{NA}.
+\code{confidence} is \code{NA}. With \code{window_review = TRUE}, each drawn
+recording (or minute) is cut instead into the windows of the
+classifier, one clip per window and species, so that every window gets
+a verdict (see Window review).
 \item \code{"score_bands"} draws, at random, \code{n_top} predictions per stratum and
 score band (\code{score_breaks}, by default 0.1 to 0.4, 0.4 to 0.7 and 0.7 to 1),
 with \code{inclusion_prob = n_drawn / n_candidates} in each stratum x band.
@@ -315,6 +334,26 @@ when they are the only reviewed clips. For both uses in one project,
 draw a \code{"random_detections"} round for the occupancy model and a
 \code{"score_bands"} round for the threshold; a clip drawn by both is
 reviewed once (\code{previous}, \code{inherit}).
+}
+
+\section{Window review}{
+
+With \code{sampling_mode = "random_recordings"} and \code{window_review = TRUE},
+every window of each drawn occasion (with or without a prediction) is a
+clip of its own: the windows start at the start of the occasion and
+every \code{window_step} seconds after it, last \code{window} seconds and are cut
+at the end of the occasion. Use the window length and overlap the
+classifier was run with (for BirdNET, \code{window = 3} and
+\code{window_step = 3 - overlap}). Each window clip gets a positive,
+negative or uncertain verdict as any other clip; no time stamps are
+needed. The clips have \code{review_unit = "window"} and the
+\code{inclusion_prob} of their occasion. \code{\link[=review_to_windows]{review_to_windows()}} turns the
+reviewed windows into the table of \code{\link[=window_performance]{window_performance()}} and
+\code{\link[=window_calibration]{window_calibration()}}; \code{\link[=recall_ceiling]{recall_ceiling()}} and \code{\link[=export_occupancy_data]{export_occupancy_data()}}
+read them per occasion (positive when any window is positive, negative
+when every window is negative). The effort grows with the number of
+windows: a 10-min recording holds 200 windows of 3 s, so draw few
+recordings (\code{n_recordings_per_site}) or minutes (\code{occasion_unit = "minute"}).
 }
 
 \section{Review rounds}{

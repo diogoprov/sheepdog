@@ -27,7 +27,10 @@ recall_ceiling(
 \code{occasion_id}, \code{sampling_mode}, \code{verdict} (\code{"positive"} when the
 species was heard in the occasion, \code{"negative"} when not; other
 verdicts are left out), \code{inclusion_prob} and the \code{cluster} column.
-Clips of other designs are ignored.}
+Clips of other designs are ignored. Window clips
+(\code{review_unit = "window"}, see \code{\link[=select_clips]{select_clips()}}) count as one occasion:
+positive when any window is positive, negative when every window is
+negative.}
 
 \item{detections}{A data frame (or tibble) of predictions, as returned by
 \code{\link[=read_selection_tables]{read_selection_tables()}}, with columns \code{site}, \code{species_code},

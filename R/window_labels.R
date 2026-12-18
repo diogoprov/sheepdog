@@ -491,6 +491,37 @@ annotations_to_windows <- function(annotations, detections, species = NULL,
            overlap = coalesce(overlap, 0))
 
   # 6. scores of the classifier
+  wins <- window_scores(wins, det, sp_codes, min_confidence)
+
+  # 7. inclusion probabilities
+  wins$inclusion_prob <- window_inclusion(wins, inclusion_prob)
+
+  n_lab <- count(wins, label)
+  message(nrow(wins), " windows labelled in ", nrow(recs),
+          " recording(s) and ", length(sp_codes), " species (",
+          paste(n_lab$n, n_lab$label, collapse = ", "), "; rule ",
+          overlap_rule, " >= ", min_overlap, ").")
+  wins |>
+    transmute(site, recording, begin_path, species_code, window_start,
+              window_end, file_offset = window_start, label, overlap,
+              confidence, inclusion_prob) |>
+    arrange(site, recording, species_code, window_start)
+}
+
+#' Score of each window
+#'
+#' The highest confidence of the species among the predictions of the
+#' recording whose offset is the start of the window.
+#'
+#' @param wins A data frame of windows with `recording`, `species_code` and
+#'   `window_start`.
+#' @param det A data frame of predictions with `recording`, `species_code`,
+#'   `confidence` and `file_offset`.
+#' @param sp_codes Character vector, the species labelled.
+#' @param min_confidence Numeric scalar, lowest score kept.
+#' @return `wins` with `confidence` (`NA` without a prediction).
+#' @noRd
+window_scores <- function(wins, det, sp_codes, min_confidence) {
   det_w <- det |>
     filter(confidence >= min_confidence, species_code %in% sp_codes) |>
     mutate(.key = round(file_offset, 3))
@@ -514,23 +545,9 @@ annotations_to_windows <- function(annotations, detections, species = NULL,
     arrange(desc(confidence)) |>
     distinct(recording, species_code, .key, .keep_all = TRUE) |>
     select(recording, species_code, .key, confidence)
-  wins <- wins |>
+  wins |>
     left_join(scores, by = c("recording", "species_code", ".key")) |>
     select(-.key)
-
-  # 7. inclusion probabilities
-  wins$inclusion_prob <- window_inclusion(wins, inclusion_prob)
-
-  n_lab <- count(wins, label)
-  message(nrow(wins), " windows labelled in ", nrow(recs),
-          " recording(s) and ", length(sp_codes), " species (",
-          paste(n_lab$n, n_lab$label, collapse = ", "), "; rule ",
-          overlap_rule, " >= ", min_overlap, ").")
-  wins |>
-    transmute(site, recording, begin_path, species_code, window_start,
-              window_end, file_offset = window_start, label, overlap,
-              confidence, inclusion_prob) |>
-    arrange(site, recording, species_code, window_start)
 }
 
 #' Match annotation labels to the species codes of the predictions
@@ -957,4 +974,129 @@ window_calibration <- function(windows, fit, breaks = seq(0.1, 1, 0.1),
   }))
   bind_rows(rows) |>
     arrange(across(all_of(c(by, "score_bin"))))
+}
+
+#' Labelled windows from reviewed window clips
+#'
+#' Turns the window clips of a `"random_recordings"` draw with
+#' `window_review = TRUE` ([select_clips()]), once reviewed, into the table
+#' of labelled windows of [annotations_to_windows()], so that
+#' [window_performance()] and [window_calibration()] apply to them. The
+#' verdict of each window clip is its label, and its score is the highest
+#' `confidence` of the species among the predictions of the recording that
+#' start at the window.
+#'
+#' Only occasions whose windows were all reviewed give labels: an occasion
+#' with a window not yet reviewed (a verdict other than positive, negative
+#' or uncertain) is left out whole, with a message, since its missing
+#' windows would not be missing at random.
+#'
+#' @param validation A data frame of reviewed clips (e.g. from
+#'   [read_validation_tables()]) with the window clips: `site`,
+#'   `species_code`, `source_audio`, `clip_start`, `clip_end`,
+#'   `occasion_id`, `verdict`, `review_unit` and `inclusion_prob`. Other
+#'   clips are ignored.
+#' @inheritParams annotations_to_windows
+#'
+#' @return A tibble (class `tbl_df`) with the columns of
+#'   [annotations_to_windows()]; `overlap` is `NA`, since the reviewer gave
+#'   no time stamps.
+#' @seealso [select_clips()] (`window_review`), [window_performance()],
+#'   [window_calibration()].
+#' @export
+#' @examples
+#' sp <- "Boana raniceps_boa-ran"
+#' val <- data.frame(
+#'   site = "S1", species_code = sp,
+#'   source_audio = "/r/S1_20240101_200000.wav",
+#'   occasion_id = "S1_20240101_200000",
+#'   clip_start = c(0, 3, 6), clip_end = c(3, 6, 9),
+#'   verdict = c("negative", "positive", "negative"),
+#'   review_unit = "window", inclusion_prob = 0.1)
+#' det <- data.frame(
+#'   site = "S1", species_code = sp,
+#'   begin_path = "/r/S1_20240101_200000.wav",
+#'   file_offset = 3, confidence = 0.8)
+#' review_to_windows(val, det)
+review_to_windows <- function(validation, detections, min_confidence = 0.1,
+                              remap_from = NULL, remap_to = NULL) {
+  val <- as_input_table(validation,
+                        c("site", "species_code", "source_audio",
+                          "clip_start", "clip_end", "occasion_id",
+                          "verdict", "review_unit"),
+                        "validation",
+                        numeric = c("clip_start", "clip_end",
+                                    "inclusion_prob"))
+  det <- check_detections(detections,
+                          c("site", "species_code", "confidence",
+                            "begin_path", "file_offset"))
+  check_prob(min_confidence, "min_confidence")
+  val <- filter(val, review_unit %in% "window")
+  if (nrow(val) == 0) {
+    stop("No window clip in `validation`: draw them with ",
+         "select_clips(sampling_mode = \"random_recordings\", ",
+         "window_review = TRUE).", call. = FALSE)
+  }
+  labels <- c("positive", "negative", "uncertain")
+  open_occ <- val |>
+    filter(!verdict %in% labels) |>
+    distinct(site, species_code, occasion_id)
+  if (nrow(open_occ) > 0) {
+    message(nrow(open_occ), " occasion x species with windows not yet ",
+            "reviewed are left out.")
+    val <- anti_join(val, open_occ,
+                     by = c("site", "species_code", "occasion_id"))
+  }
+  if (nrow(val) == 0) stop("No fully reviewed occasion.", call. = FALSE)
+  if (!"inclusion_prob" %in% names(val)) {
+    message("No `inclusion_prob`: every window gets the weight of 1.")
+    val$inclusion_prob <- 1
+  }
+  wins <- val |>
+    transmute(site = as.character(site),
+              recording = recording_stem(source_audio),
+              begin_path = remap_path(source_audio),
+              species_code, window_start = clip_start,
+              window_end = clip_end, label = verdict, overlap = NA_real_,
+              inclusion_prob)
+  det <- det |>
+    mutate(begin_path = remap_path(begin_path, remap_from, remap_to),
+           recording = recording_stem(begin_path)) |>
+    filter(recording %in% wins$recording)
+  wins <- window_scores(wins, det, unique(wins$species_code), min_confidence)
+  wins |>
+    transmute(site, recording, begin_path, species_code, window_start,
+              window_end, file_offset = window_start, label, overlap,
+              confidence, inclusion_prob) |>
+    arrange(site, recording, species_code, window_start)
+}
+
+#' One verdict per occasion from reviewed windows
+#'
+#' Window clips of `"random_recordings"` (`review_unit = "window"`) are
+#' collapsed to one row per site x species x occasion: positive when any
+#' window is positive, negative when every window is negative, uncertain
+#' otherwise (a window uncertain or not yet reviewed, and none positive).
+#' Other clips are returned unchanged.
+#'
+#' @param val A data frame of reviewed clips.
+#' @return `val` with one row per reviewed occasion of the window clips.
+#' @noRd
+collapse_windows <- function(val) {
+  if (!"review_unit" %in% names(val)) return(val)
+  is_win <- val$review_unit %in% "window"
+  if (!any(is_win)) return(val)
+  win <- val[is_win, ]
+  occ <- win |>
+    mutate(.pos = verdict %in% "positive",
+           .neg = verdict %in% "negative") |>
+    group_by(site, species_code, occasion_id) |>
+    mutate(verdict = case_when(any(.pos) ~ "positive",
+                               all(.neg) ~ "negative",
+                               .default = "uncertain")) |>
+    slice_head(n = 1) |>
+    ungroup() |>
+    mutate(review_unit = "occasion") |>
+    select(-.pos, -.neg)
+  bind_rows(val[!is_win, ], occ)
 }
