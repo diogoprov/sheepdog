@@ -101,6 +101,18 @@ defaults: set them from the precision the study needs. Splitting cells by
 \code{by} lowers the number of clips per cell, so more cells fall short of
 \code{min_n}; compare with the reading without \code{by}. These labels interpret
 counts; they are not a statistical test.
+
+The labels work the same with the reviews of \code{"score_bands"} and of
+\code{"random_detections"} (see Designs for the threshold in
+\code{\link[=select_clips]{select_clips()}}). \code{"reached"} follows \code{\link[=suggest_thresholds]{suggest_thresholds()}}, weighted
+by \code{1 / inclusion_prob} as set by \code{weighted}; \code{"exhausted"} and
+\code{"review more"} count the predictions of \code{detections}, whatever the
+design. \code{prec_high} is the plain share of positive clips at or above
+\code{conf_high}. In \code{"score_bands"} with the default bands, the clips at or
+above 0.7 form one band of each stratum and share one \code{inclusion_prob},
+so the plain share is also the weighted one; with a \code{conf_high} inside a
+band, or with \code{"random_detections"} strata that split the cell (by
+night or hour), it is only a rough guide.
 }
 \examples{
 ex <- system.file("extdata", "example", package = "sheepdog")

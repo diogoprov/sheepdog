@@ -52,7 +52,16 @@ other designs are independent draws and keep their own \code{inclusion_prob},
 not taken as a repeated round. Weighted by \code{1 / inclusion_prob}, the
 pooled table adds the Horvitz-Thompson totals of the draws, so the
 weighted precision of \code{\link[=suggest_thresholds]{suggest_thresholds()}}, \code{\link[=precision_by_bin]{precision_by_bin()}} and
-\code{\link[=compare_calibration_curves]{compare_calibration_curves()}} is still a ratio estimate. Clips of
+\code{\link[=compare_calibration_curves]{compare_calibration_curves()}} is still a ratio estimate where every
+design covers the predictions: at scores at or above the \code{threshold} of
+the \code{"random_detections"} rounds. Below it, only the \code{"score_bands"}
+clips represent the predictions, while the denominator still adds the
+total of the \code{"random_detections"} draw above the threshold, so the
+pooled precision of a cut below it is biased upwards and the threshold
+can come out too low. Choose a threshold that may fall below the
+\code{threshold} of the \code{"random_detections"} rounds from the
+\code{"score_bands"} clips alone (Designs for the threshold, in
+\code{\link[=select_clips]{select_clips()}}). Clips of
 \code{"score_bands"} are chosen by their score and are not for occupancy
 models (\code{\link[=export_occupancy_data]{export_occupancy_data()}} warns about them). See
 \code{vignette("validation-effort")}.
