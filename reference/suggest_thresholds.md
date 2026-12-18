@@ -137,6 +137,12 @@ designs are combined, drop those clips before choosing thresholds
 (`subset(val, sampling_mode != "top")`) and set `weighted = TRUE`, so
 that every threshold rests on the weighted precision or is missing.
 
+**Flagged clips.** Rows with `inclusion_flag` `TRUE` (the attribute
+`"units"` of
+[`inclusion_audit()`](https://provetelab.org/sheepdog/reference/inclusion_audit.md):
+clips of groups checked more often than the design declares) are left
+out, with a message.
+
 ## See also
 
 [`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)

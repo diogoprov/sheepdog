@@ -211,6 +211,9 @@ rounds of different designs are combined, drop those clips before
 choosing thresholds (<code>subset(val, sampling_mode != "top")</code>) and set
 <code>weighted = TRUE</code>, so that every threshold rests on the weighted
 precision or is missing.</p>
+<p><strong>Flagged clips.</strong> Rows with <code>inclusion_flag</code> <code>TRUE</code> (the attribute
+<code>"units"</code> of <code><a href="inclusion_audit.html">inclusion_audit()</a></code>: clips of groups checked more often
+than the design declares) are left out, with a message.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

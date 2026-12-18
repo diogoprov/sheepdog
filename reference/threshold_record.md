@@ -20,7 +20,8 @@ threshold_record(
   groups = NULL,
   extraction_info = NULL,
   target_precision = 0.9,
-  file = NULL
+  file = NULL,
+  inclusion = NULL
 )
 ```
 
@@ -56,12 +57,21 @@ threshold_record(
 
   `NULL` or a character scalar, path of a Markdown file to write.
 
+- inclusion:
+
+  `NULL` or a data frame (or tibble) returned by
+  [`inclusion_audit()`](https://provetelab.org/sheepdog/reference/inclusion_audit.md):
+  the record gains, for each species, the number of audited groups and
+  of groups flagged `"above"` or `"below"`, and the Markdown file a
+  section with the flagged groups.
+
 ## Value
 
 A tibble (class `tbl_df`), one row per cell, with the columns of
-`thresholds`, `target_precision`, the bootstrap columns and, from
-`groups`, `n_groups`, `n_groups_below` and `worst_group_precision`;
-invisibly when `file` is given.
+`thresholds`, `target_precision`, the bootstrap columns, from `groups`,
+`n_groups`, `n_groups_below` and `worst_group_precision`, and from
+`inclusion`, `n_inclusion_groups` and `n_inclusion_flagged`; invisibly
+when `file` is given.
 
 ## See also
 
@@ -100,7 +110,7 @@ threshold_record(thr, bootstrap = boot, groups = groups)
 # Also write the record as a Markdown table
 md <- file.path(tempdir(), "threshold_record.md")
 threshold_record(thr, bootstrap = boot, groups = groups, file = md)
-#> Threshold record written to /tmp/Rtmpk8bX06/threshold_record.md
+#> Threshold record written to /tmp/Rtmpek1j9d/threshold_record.md
 head(readLines(md))
 #> [1] "# Threshold record"                           
 #> [2] ""                                             

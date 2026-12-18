@@ -105,7 +105,7 @@ select(cv, model, auc_mean, auc_sd)
 #> 2 m3_plus_site            0.928 0.00640
 #> 3 m2_species_slope        0.916 0.00556
 #> 4 m1_species_intercept    0.902 0.00544
-#> 5 m0_global               0.862 0.0121
+#> 5 m0_global               0.862 0.0120
 ```
 
 The effort curve below is drawn for the global model (`m0_global`, a
@@ -420,6 +420,59 @@ clips are all false positives (lep_fus at ARA, lep_fus at BAI) gives no
 information on true detections at all; it may be a site where the
 species is absent. These are interpretations of the model structure, not
 flags computed by the package.
+
+### Was the validation set drawn as declared?
+
+A validation set inherited from another purpose (clips or minutes
+checked by ear, sometimes described as independent of the classifier)
+gives unbiased precision only if each unit’s chance of being checked is
+known and does not depend on whether the species was present. Units
+added afterwards to reach a number of presences per site break this, and
+weighting by `1 / inclusion_prob` does not repair it.
+[`inclusion_audit()`](https://provetelab.org/sheepdog/reference/inclusion_audit.md)
+compares the units that were checked with those that could have been.
+With `unit = "prediction"`, it gives the share of the predictions of
+each species and score band that fall in a checked unit; for a design
+blind to the scores, it should be about constant across bands. With
+`unit = "recording"` or `"minute"` and the full list of recordings, it
+gives the share checked by hour, site or date (`by`), which should
+follow the declared strata.
+
+The reviewed clips of the example were drawn with the `"top"` design, so
+they make a clear case of a set that is not blind to the scores:
+
+``` r
+
+audit <- inclusion_audit(val_raw, detections)
+#> 2467 of 7553 prediction(s) checked in 24 group(s); 7 group(s) above and 9 below the expected rate.
+audit |>
+  filter(species_code == first(species_code)) |>
+  mutate(across(c(inclusion_rate, share_positive, expected_rate),
+                \(x) round(x, 2))) |>
+  select(score_band, n_checked, inclusion_rate, share_positive,
+         expected_rate, flag)
+#> # A tibble: 3 × 6
+#>   score_band n_checked inclusion_rate share_positive expected_rate flag 
+#>   <fct>          <int>          <dbl>          <dbl>         <dbl> <chr>
+#> 1 [0.1,0.4)         57           0.3            0.02          0.37 ok   
+#> 2 [0.4,0.7)         84           0.27           0.64          0.37 below
+#> 3 [0.7,1]          179           0.48           0.99          0.37 above
+```
+
+The top band is checked far more often than the others, and its interval
+lies above the pooled rate of the species (`flag`).
+`plot_inclusion_audit(audit)` draws the same table. The attribute
+`"units"` of the result is the checked table with `inclusion_flag`,
+`TRUE` for the clips of the over-included groups;
+[`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md),
+[`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)
+and
+[`threshold_by_group()`](https://provetelab.org/sheepdog/reference/threshold_by_group.md)
+leave those clips out, with a message, and
+`threshold_record(inclusion = audit)` reports the flagged groups.
+Dropping them is one answer; separating the set into its declared and
+directed parts, or modelling the selection, are others, and the choice
+belongs to the study.
 
 ### How certain is a threshold, and does it hold everywhere?
 

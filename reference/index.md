@@ -135,6 +135,10 @@ precision.
   : Warning signs of a threshold, by species
 - [`threshold_record()`](https://provetelab.org/sheepdog/reference/threshold_record.md)
   : Threshold record
+- [`inclusion_audit()`](https://provetelab.org/sheepdog/reference/inclusion_audit.md)
+  : Audit how a validation set was included
+- [`plot_inclusion_audit()`](https://provetelab.org/sheepdog/reference/plot_inclusion_audit.md)
+  : Plot the inclusion rate of each group
 - [`review_support()`](https://provetelab.org/sheepdog/reference/review_support.md)
   : Review support of each cell: is more validation worth it?
 - [`nightly_presence()`](https://provetelab.org/sheepdog/reference/nightly_presence.md)

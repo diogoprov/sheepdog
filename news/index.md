@@ -2,6 +2,28 @@
 
 ## sheepdog (development version)
 
+- [`inclusion_audit()`](https://provetelab.org/sheepdog/reference/inclusion_audit.md)
+  checks how a validation set was included, before it is used
+  ([\#191](https://github.com/diogoprov/sheepdog/issues/191)). It
+  compares the units that were checked with those that could have been:
+  predictions by species and score band (`unit = "prediction"`), or
+  recordings or minutes by hour, site or date (`unit = "recording"`,
+  `"minute"`). Each group gets its inclusion rate with a Wilson
+  interval, the share of positive verdicts, and a flag when the interval
+  excludes the expected rate (constant by default, or one declared per
+  group). It reads a `validation_by_clip.csv` or a plain table of
+  checked units (`source_audio`, optional times, species and verdicts).
+  The checked rows of over-included groups are marked in
+  `inclusion_flag`, which
+  [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md),
+  [`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)
+  and
+  [`threshold_by_group()`](https://provetelab.org/sheepdog/reference/threshold_by_group.md)
+  leave out with a message.
+  [`plot_inclusion_audit()`](https://provetelab.org/sheepdog/reference/plot_inclusion_audit.md)
+  draws the rates, and `threshold_record(inclusion = )` reports the
+  flagged groups.
+
 - Which design feeds the empirical threshold
   ([\#187](https://github.com/diogoprov/sheepdog/issues/187)):
   [`?select_clips`](https://provetelab.org/sheepdog/reference/select_clips.md)
