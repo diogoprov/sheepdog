@@ -142,7 +142,8 @@ nightly history.</div>
 <td>matrices quickly, without a model</td>
 <td>
 <strong>A</strong> · empirical threshold</td>
-<td>a <code>random_detections</code> review</td>
+<td>a weighted review, best <code>score_bands</code>
+</td>
 </tr>
 <tr class="even">
 <td>the standard input to Stage 3</td>
@@ -236,12 +237,17 @@ curves</td>
 <code><a href="../reference/review_support.html">review_support()</a></code> runs <code><a href="../reference/suggest_thresholds.html">suggest_thresholds()</a></code> on
 the reviewed clips of each site x species cell and returns the lowest
 score at which the clips above it reach the target precision (0.90),
-weighted by the sampling design, with its diagnosis (diagram below).
-There is no model: the threshold is read off the clips, and
-<code><a href="../reference/threshold_history.html">threshold_history()</a></code> turns the thresholds into a nightly
-history. The guarantee is for the <strong>set</strong> of detections
-kept, not for each one. The threshold to apply is the conservative one
-of <code><a href="../reference/threshold_bootstrap.html">threshold_bootstrap()</a></code>
+weighted by the sampling design, with its diagnosis (diagram below). Any
+design with <code>inclusion_prob</code> serves: a
+<code>score_bands</code> review is the most efficient, since it spends
+the same number of reviews in each score band, while a
+<code>random_detections</code> review spends most of them on low scores,
+far from the threshold (Designs for the threshold, in
+<code><a href="../reference/select_clips.html">?select_clips</a></code>). There is no model: the threshold is read
+off the clips, and <code><a href="../reference/threshold_history.html">threshold_history()</a></code> turns the thresholds
+into a nightly history. The guarantee is for the <strong>set</strong> of
+detections kept, not for each one. The threshold to apply is the
+conservative one of <code><a href="../reference/threshold_bootstrap.html">threshold_bootstrap()</a></code>
 (<code>threshold_conservative</code>): the point threshold is nearly
 unbiased, but in many samples it falls below the cut that gives the
 target, by sampling variation alone.</p>
@@ -306,6 +312,11 @@ absent.</li>
 <li>The precision is weighted by <code>inclusion_prob</code>, which must
 be right, cumulatively over review rounds: read them with
 <code><a href="../reference/combine_rounds.html">combine_rounds()</a></code>.</li>
+<li>Do not pool a <code>score_bands</code> round with a
+<code>random_detections</code> round for the threshold: below the
+threshold of the <code>random_detections</code> round, the pooled
+precision is too high. Take the threshold from the
+<code>score_bands</code> table alone.</li>
 <li>Reviewing a cell until it reaches the target makes its precision
 look higher than it is. <code><a href="../reference/review_support.html">review_support()</a></code> marks those cells
 in <code>reached_last_round</code>
@@ -429,8 +440,9 @@ truth drawn at random (<code><a href="../articles/sampling-designs.html">vignett
 <li>
 <code>random_detections</code> at <strong>the same
 threshold</strong> as the occupancy analysis (the
-observation-confirmation design), which anchors the false-positive rate;
-and/or</li>
+observation-confirmation design), which anchors the false-positive rate.
+When that threshold comes from route A, draw this round after the
+threshold is chosen (two rounds, below); and/or</li>
 <li>
 <code>random_recordings</code> (the multiple-methods design), which
 anchors the state of sites and shows what the classifier misses.</li>
@@ -456,16 +468,47 @@ history:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">val_clips</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_validation_tables.html">read_validation_tables</a></span><span class="op">(</span><span class="va">val_files</span><span class="op">)</span></span>
 <span><span class="va">thr_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/review_support.html">review_support</a></span><span class="op">(</span><span class="va">val_clips</span>, <span class="va">pred</span>, target_precision <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span>
-<span><span class="va">history_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/threshold_history.html">threshold_history</a></span><span class="op">(</span><span class="va">pred</span>, <span class="va">thr_A</span><span class="op">)</span></span></code></pre></div>
-<p><strong>B · way 1.</strong></p>
+<span><span class="va">boot_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/threshold_bootstrap.html">threshold_bootstrap</a></span><span class="op">(</span><span class="va">val_clips</span>, target_precision <span class="op">=</span> <span class="fl">0.90</span>,</span>
+<span>                              sustained <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">history_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/threshold_history.html">threshold_history</a></span><span class="op">(</span></span>
+<span>  <span class="va">pred</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">boot_A</span>, threshold <span class="op">=</span> <span class="va">threshold_conservative</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><strong>A, then occupancy: two rounds.</strong> The threshold comes
+from a <code>score_bands</code> round; the occupancy model needs a
+<code>random_detections</code> round at the threshold it will use, so
+that round is drawn second. Each table feeds its own functions:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># round 1: score_bands, for the threshold</span></span>
+<span><span class="va">sb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_clips.html">select_clips</a></span><span class="op">(</span><span class="va">pred</span>, <span class="st">"score_bands"</span>, strata <span class="op">=</span> <span class="st">"site_species"</span>, n_top <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="co"># ... cut, review, post_validation() -&gt; sb_val (validation_by_clip.csv)</span></span>
+<span><span class="va">sb_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_validation_tables.html">read_validation_tables</a></span><span class="op">(</span><span class="st">"round1/validation_by_clip.csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/review_support.html">review_support</a></span><span class="op">(</span><span class="va">sb_val</span>, <span class="va">pred</span>, target_precision <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span>   <span class="co"># where to review more</span></span>
+<span><span class="va">boot</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/threshold_bootstrap.html">threshold_bootstrap</a></span><span class="op">(</span><span class="va">sb_val</span>, target_precision <span class="op">=</span> <span class="fl">0.90</span>,</span>
+<span>                            sustained <span class="op">=</span> <span class="cn">FALSE</span>, weighted <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">history_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/threshold_history.html">threshold_history</a></span><span class="op">(</span></span>
+<span>  <span class="va">pred</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">boot</span>, threshold <span class="op">=</span> <span class="va">threshold_conservative</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># round 2: random_detections at the threshold of the occupancy analysis</span></span>
+<span><span class="va">thr_occ</span> <span class="op">&lt;-</span> <span class="fl">0.8</span>   <span class="co"># the single threshold the occupancy analysis will use</span></span>
+<span><span class="va">rd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_clips.html">select_clips</a></span><span class="op">(</span><span class="va">pred</span>, <span class="st">"random_detections"</span>, threshold <span class="op">=</span> <span class="va">thr_occ</span>,</span>
+<span>                   previous <span class="op">=</span> <span class="st">"round1/validation_by_clip.csv"</span><span class="op">)</span></span>
+<span><span class="co"># ... cut, review, post_validation() -&gt; rd_val</span></span>
+<span><span class="fu"><a href="../reference/export_occupancy_data.html">export_occupancy_data</a></span><span class="op">(</span><span class="st">"occupancy"</span>, detections <span class="op">=</span> <span class="va">pred</span>, validation <span class="op">=</span> <span class="va">rd_val</span><span class="op">)</span></span></code></pre></div>
+<p>The <code>random_detections</code> round stays an independent draw.
+Its clips that overlap a clip of the first round are marked in
+<code>previously_reviewed</code> and are reviewed again:
+<code>inherit = TRUE</code> would skip only those found negative, a
+choice by verdict that can bias the occupancy model. Do not stack the
+two tables with <code><a href="../reference/combine_rounds.html">combine_rounds()</a></code> to choose the threshold
+(Points of caution, A).</p>
+<p><strong>B · way 1.</strong></p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibrate.html">calibrate</a></span><span class="op">(</span>validation_files <span class="op">=</span> <span class="va">val_files</span>, prediction_tables <span class="op">=</span> <span class="va">tables</span>,</span>
 <span>                 output_dir <span class="op">=</span> <span class="st">"calibration"</span>, p_min <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span>
 <span><span class="va">history_1</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">history</span>                     <span class="co"># also nightly_detection_history.csv</span></span></code></pre></div>
 <p><strong>B · ways 2 and 3</strong> (brms; see
 <code><a href="../articles/bayesian-calibration.html">vignette("bayesian-calibration")</a></code> for the prior and the
 checks):</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibrate.html">calibrate</a></span><span class="op">(</span>validation_files <span class="op">=</span> <span class="va">val_files</span>, prediction_tables <span class="op">=</span> <span class="va">tables</span>,</span>
 <span>                   output_dir <span class="op">=</span> <span class="st">"calibration_brms"</span>, engine <span class="op">=</span> <span class="st">"brms"</span>,</span>
 <span>                   prior <span class="op">=</span> <span class="va">my_prior</span>, p_min <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span>   <span class="co"># calibration_prior(), checked first</span></span>
@@ -476,7 +519,7 @@ checks):</p>
 (<code><a href="../articles/community-matrices.html">vignette("community-matrices")</a></code>).
 <code><a href="../reference/cell_status.html">cell_status()</a></code> needs a calibration, so in route A the choice
 of core species is manual (<code>core_A</code> below):</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cell_status.html">cell_status</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fit</span>, <span class="fu"><a href="../reference/read_validations.html">read_validations</a></span><span class="op">(</span><span class="va">val_files</span><span class="op">)</span>, p_min <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span>
 <span><span class="va">core</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suggest_core_species.html">suggest_core_species</a></span><span class="op">(</span><span class="va">status</span><span class="op">)</span>            <span class="co"># species codes; the final choice is yours</span></span>
 <span><span class="va">mats</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/community_matrices.html">community_matrices</a></span><span class="op">(</span><span class="va">history_1</span>, core_species <span class="op">=</span> <span class="va">core</span><span class="op">)</span></span>
@@ -484,7 +527,7 @@ of core species is manual (<code>core_A</code> below):</p>
 <span><span class="va">mats_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/community_matrices.html">community_matrices</a></span><span class="op">(</span><span class="va">history_A</span>, core_species <span class="op">=</span> <span class="va">core_A</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Or, for occupancy</strong>
 (<code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code>):</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># threshold route</span></span>
 <span><span class="fu"><a href="../reference/export_occupancy_data.html">export_occupancy_data</a></span><span class="op">(</span><span class="st">"occupancy"</span>, detections <span class="op">=</span> <span class="va">pred</span>, validation <span class="op">=</span> <span class="va">val_clips</span><span class="op">)</span></span>
 <span><span class="co"># draws route</span></span>

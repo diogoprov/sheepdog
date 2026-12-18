@@ -228,7 +228,7 @@ warning_signs(val, thr, groups = "site",
               threshold_column = "threshold_conservative",
               file = tempfile(fileext = ".md"))
 #> No reviewed clip has `inclusion_prob`: signs 2 and 6 use every clip, unweighted, and are only indicative.
-#> Warning signs written to /tmp/RtmpDaENan/file1948308c41f4.md
+#> Warning signs written to /tmp/Rtmpk8bX06/file1b8862b5946b.md
 #> # A tibble: 8 × 19
 #>   species_folder threshold sign1_ceiling sign1 sign2_tp_kept sign2
 #>   <chr>              <dbl>         <dbl> <lgl>         <dbl> <lgl>

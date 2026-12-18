@@ -459,15 +459,48 @@ are pooled (Wood &amp; Kahl 2024, <a href="https://doi.org/10.1007/s10336-024-02
     <h2 id="which-design-for-which-use">Which design for which use<a class="anchor" aria-label="anchor" href="#which-design-for-which-use"></a></h2>
 
 
-<p>The draw decides what the reviewed clips can be used for:</p><table class="table table"><tr><td>Use</td><td><code>"top"</code></td><td><code>"random_detections"</code></td><td><code>"random_recordings"</code></td><td><code>"score_bands"</code></td></tr><tr><td>retraining the classifier</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>calibration curve (<code><a href="calibrate.html">calibrate()</a></code>, <code><a href="fit_calibration.html">fit_calibration()</a></code>)</td><td>high scores only</td><td>yes</td><td>no score</td><td>yes, best near the threshold</td></tr><tr><td>threshold by weighted precision (<code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>)</td><td>no (no <code>inclusion_prob</code>)</td><td>yes</td><td>no score</td><td>yes</td></tr><tr><td>false-positive occupancy models (crywolf)</td><td>dropped</td><td>yes</td><td>yes (annotated occasions)</td><td><strong>no</strong></td></tr></table><p>The clips of <code>"score_bands"</code> are chosen by their score, so they cannot
+<p>The draw decides what the reviewed clips can be used for:</p><table class="table table"><tr><td>Use</td><td><code>"top"</code></td><td><code>"random_detections"</code></td><td><code>"random_recordings"</code></td><td><code>"score_bands"</code></td></tr><tr><td>retraining the classifier</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>calibration curve (<code><a href="calibrate.html">calibrate()</a></code>, <code><a href="fit_calibration.html">fit_calibration()</a></code>)</td><td>high scores only</td><td>yes</td><td>no score</td><td>yes, best near the threshold</td></tr><tr><td>threshold by weighted precision (<code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>)</td><td>no (no <code>inclusion_prob</code>)</td><td>yes, few clips near the threshold</td><td>no score</td><td><strong>yes, recommended</strong></td></tr><tr><td>false-positive occupancy models (crywolf)</td><td>dropped</td><td>yes</td><td>yes (annotated occasions)</td><td><strong>no</strong></td></tr></table><p>The clips of <code>"score_bands"</code> are chosen by their score, so they cannot
 estimate the false-positive rate of the observation-confirmation design,
 which needs clips chosen independently of the score:
 <code><a href="export_occupancy_data.html">export_occupancy_data()</a></code> writes them to <code>validation.csv</code> with a warning,
 and <code><a href="https://provetelab.org/crywolf/reference/fp_read_sheepdog.html" class="external-link">crywolf::fp_read_sheepdog()</a></code> drops them with a warning, or stops
-when they are the only reviewed clips. For both uses in one project,
-draw a <code>"random_detections"</code> round for the occupancy model and a
-<code>"score_bands"</code> round for the threshold; a clip drawn by both is
-reviewed once (<code>previous</code>, <code>inherit</code>).</p>
+when they are the only reviewed clips.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="designs-for-the-threshold">Designs for the threshold<a class="anchor" aria-label="anchor" href="#designs-for-the-threshold"></a></h2>
+
+
+<p>Both <code>"score_bands"</code> and <code>"random_detections"</code> record <code>inclusion_prob</code>,
+so the weighted precision of <code><a href="suggest_thresholds.html">suggest_thresholds()</a></code> and
+<code><a href="threshold_bootstrap.html">threshold_bootstrap()</a></code> is design-consistent with either. They differ in
+efficiency. Most predictions have low scores, so a
+<code>"random_detections"</code> round spends most of its reviews well below the
+threshold and few near it, where the cut is decided; <code>"score_bands"</code>
+spends the same number of reviews in each band. <code>"score_bands"</code> is
+therefore the recommended design for the threshold, and
+<code>"random_detections"</code> is needed only for a false-positive occupancy
+model. <code><a href="review_support.html">review_support()</a></code> and <code><a href="threshold_history.html">threshold_history()</a></code> accept the reviews
+of either design.</p>
+<p>A project that needs both runs two rounds, in this order:</p><ol><li><p>A <code>"score_bands"</code> round, with <code>strata</code> at the level of the cells of
+the threshold (<code>"site_species"</code>, say). Its reviewed table alone gives
+the threshold: <code><a href="threshold_bootstrap.html">threshold_bootstrap()</a></code>, then its
+<code>threshold_conservative</code> in <code><a href="threshold_history.html">threshold_history()</a></code>.</p></li>
+<li><p>A <code>"random_detections"</code> round drawn after the threshold is chosen,
+with <code>threshold</code> set to the value the occupancy analysis will use,
+since the observation-confirmation design verifies the detections
+kept by that threshold. With <code>previous</code> set to the reviewed
+<code>"score_bands"</code> table, the draw stays independent of the first round
+and <code>previously_reviewed</code> marks the clips reviewed there. Leave
+<code>inherit = FALSE</code>: this table goes to the occupancy model, and
+inheriting only the negative verdicts would select clips by their
+verdict (see Reusing the other design). The overlap is usually
+small.</p></li>
+</ol><p>Keep the two tables apart for the threshold: <code><a href="combine_rounds.html">combine_rounds()</a></code> can
+stack them, but their pooled weighted precision is biased upwards at
+cuts below the <code>threshold</code> of the <code>"random_detections"</code> round, where
+only the <code>"score_bands"</code> clips represent the predictions (see Rounds of
+other designs in <code><a href="combine_rounds.html">combine_rounds()</a></code>). The <code>"random_detections"</code> table
+goes to <code><a href="export_occupancy_data.html">export_occupancy_data()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="window-review">Window review<a class="anchor" aria-label="anchor" href="#window-review"></a></h2>
@@ -516,7 +549,10 @@ probability, and <code>previous</code> only leaves out the clips already reviewe
 the threshold after <code>"random_detections"</code> rounds, draw a <code>"score_bands"</code>
 round with those rounds as <code>previous</code> of the other design, and stack all
 of them with <code><a href="combine_rounds.html">combine_rounds()</a></code>, which keeps the <code>inclusion_prob</code> of the
-<code>"score_bands"</code> clips.</p>
+<code>"score_bands"</code> clips. The pooled table estimates the precision only at
+cuts at or above the <code>threshold</code> of the <code>"random_detections"</code> rounds;
+below it, choose the threshold from the <code>"score_bands"</code> clips alone (see
+Designs for the threshold).</p>
 <p>Choosing the cells of a round from their verdicts, and stopping when a
 cell reaches a target, makes the stopping depend on the results; see
 <code><a href="../articles/validation-effort.html">vignette("validation-effort")</a></code>.</p>

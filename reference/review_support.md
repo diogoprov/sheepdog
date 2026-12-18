@@ -132,6 +132,20 @@ by `by` lowers the number of clips per cell, so more cells fall short of
 `min_n`; compare with the reading without `by`. These labels interpret
 counts; they are not a statistical test.
 
+The labels work the same with the reviews of `"score_bands"` and of
+`"random_detections"` (see Designs for the threshold in
+[`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md)).
+`"reached"` follows
+[`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md),
+weighted by `1 / inclusion_prob` as set by `weighted`; `"exhausted"` and
+`"review more"` count the predictions of `detections`, whatever the
+design. `prec_high` is the plain share of positive clips at or above
+`conf_high`. In `"score_bands"` with the default bands, the clips at or
+above 0.7 form one band of each stratum and share one `inclusion_prob`,
+so the plain share is also the weighted one; with a `conf_high` inside a
+band, or with `"random_detections"` strata that split the cell (by night
+or hour), it is only a rough guide.
+
 ## See also
 
 [`vignette("validation-effort")`](https://provetelab.org/sheepdog/articles/validation-effort.md).

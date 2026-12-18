@@ -24,7 +24,7 @@ The detections of a night become one cell of the nightly history.
 
 | if you want… | take | needs |
 |----|----|----|
-| matrices quickly, without a model | **A** · empirical threshold | a `random_detections` review |
+| matrices quickly, without a model | **A** · empirical threshold | a weighted review, best `score_bands` |
 | the standard input to Stage 3 | **B · way 1** · probability cut | a calibration (lme4 or brms) that passed its checks |
 | caution where review was thin | **B · way 2** · probability cut with certainty | a brms calibration |
 | calibration uncertainty in the results | **B · way 3** · one history per draw | a brms calibration |
@@ -57,7 +57,12 @@ runs
 [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)
 on the reviewed clips of each site x species cell and returns the lowest
 score at which the clips above it reach the target precision (0.90),
-weighted by the sampling design, with its diagnosis (diagram below).
+weighted by the sampling design, with its diagnosis (diagram below). Any
+design with `inclusion_prob` serves: a `score_bands` review is the most
+efficient, since it spends the same number of reviews in each score
+band, while a `random_detections` review spends most of them on low
+scores, far from the threshold (Designs for the threshold, in
+[`?select_clips`](https://provetelab.org/sheepdog/reference/select_clips.md)).
 There is no model: the threshold is read off the clips, and
 [`threshold_history()`](https://provetelab.org/sheepdog/reference/threshold_history.md)
 turns the thresholds into a nightly history. The guarantee is for the
@@ -136,6 +141,10 @@ interval per cell of the matrices.
 - The precision is weighted by `inclusion_prob`, which must be right,
   cumulatively over review rounds: read them with
   [`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md).
+- Do not pool a `score_bands` round with a `random_detections` round for
+  the threshold: below the threshold of the `random_detections` round,
+  the pooled precision is too high. Take the threshold from the
+  `score_bands` table alone.
 - Reviewing a cell until it reaches the target makes its precision look
   higher than it is.
   [`review_support()`](https://provetelab.org/sheepdog/reference/review_support.md)
@@ -276,7 +285,8 @@ random
 
 - `random_detections` at **the same threshold** as the occupancy
   analysis (the observation-confirmation design), which anchors the
-  false-positive rate; and/or
+  false-positive rate. When that threshold comes from route A, draw this
+  round after the threshold is chosen (two rounds, below); and/or
 - `random_recordings` (the multiple-methods design), which anchors the
   state of sites and shows what the classifier misses.
 
@@ -305,8 +315,44 @@ take the effort from the nights of the history:
 
 val_clips <- read_validation_tables(val_files)
 thr_A <- review_support(val_clips, pred, target_precision = 0.90)
-history_A <- threshold_history(pred, thr_A)
+boot_A <- threshold_bootstrap(val_clips, target_precision = 0.90,
+                              sustained = FALSE)
+history_A <- threshold_history(
+  pred, dplyr::mutate(boot_A, threshold = threshold_conservative))
 ```
+
+**A, then occupancy: two rounds.** The threshold comes from a
+`score_bands` round; the occupancy model needs a `random_detections`
+round at the threshold it will use, so that round is drawn second. Each
+table feeds its own functions:
+
+``` r
+
+# round 1: score_bands, for the threshold
+sb <- select_clips(pred, "score_bands", strata = "site_species", n_top = 30)
+# ... cut, review, post_validation() -> sb_val (validation_by_clip.csv)
+sb_val <- read_validation_tables("round1/validation_by_clip.csv")
+review_support(sb_val, pred, target_precision = 0.90)   # where to review more
+boot <- threshold_bootstrap(sb_val, target_precision = 0.90,
+                            sustained = FALSE, weighted = TRUE)
+history_A <- threshold_history(
+  pred, dplyr::mutate(boot, threshold = threshold_conservative))
+
+# round 2: random_detections at the threshold of the occupancy analysis
+thr_occ <- 0.8   # the single threshold the occupancy analysis will use
+rd <- select_clips(pred, "random_detections", threshold = thr_occ,
+                   previous = "round1/validation_by_clip.csv")
+# ... cut, review, post_validation() -> rd_val
+export_occupancy_data("occupancy", detections = pred, validation = rd_val)
+```
+
+The `random_detections` round stays an independent draw. Its clips that
+overlap a clip of the first round are marked in `previously_reviewed`
+and are reviewed again: `inherit = TRUE` would skip only those found
+negative, a choice by verdict that can bias the occupancy model. Do not
+stack the two tables with
+[`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md)
+to choose the threshold (Points of caution, A).
 
 **B · way 1.**
 

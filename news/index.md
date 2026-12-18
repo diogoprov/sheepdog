@@ -2,6 +2,24 @@
 
 ## sheepdog (development version)
 
+- Which design feeds the empirical threshold
+  ([\#187](https://github.com/diogoprov/sheepdog/issues/187)):
+  [`?select_clips`](https://provetelab.org/sheepdog/reference/select_clips.md)
+  has a new section, Designs for the threshold. It recommends
+  `"score_bands"` for the threshold and `"random_detections"` for
+  false-positive occupancy models only, and gives the order of the two
+  rounds when a project needs both. The “Choosing a route” article now
+  says that route A works with any weighted design, best
+  `"score_bands"`, applies `threshold_conservative` in its code, and
+  shows the two-round workflow;
+  [`?review_support`](https://provetelab.org/sheepdog/reference/review_support.md)
+  says how its labels behave with each design. The help of
+  [`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md)
+  now warns that the pooled weighted precision of a `"score_bands"`
+  round and `"random_detections"` rounds is biased upwards at cuts below
+  the `threshold` of the `"random_detections"` rounds; it is unbiased at
+  or above it.
+
 - [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)
   and
   [`threshold_bootstrap()`](https://provetelab.org/sheepdog/reference/threshold_bootstrap.md)

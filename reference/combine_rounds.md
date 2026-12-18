@@ -66,8 +66,18 @@ of the draws, so the weighted precision of
 [`precision_by_bin()`](https://provetelab.org/sheepdog/reference/precision_by_bin.md)
 and
 [`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md)
-is still a ratio estimate. Clips of `"score_bands"` are chosen by their
-score and are not for occupancy models
+is still a ratio estimate where every design covers the predictions: at
+scores at or above the `threshold` of the `"random_detections"` rounds.
+Below it, only the `"score_bands"` clips represent the predictions,
+while the denominator still adds the total of the `"random_detections"`
+draw above the threshold, so the pooled precision of a cut below it is
+biased upwards and the threshold can come out too low. Choose a
+threshold that may fall below the `threshold` of the
+`"random_detections"` rounds from the `"score_bands"` clips alone
+(Designs for the threshold, in
+[`select_clips()`](https://provetelab.org/sheepdog/reference/select_clips.md)).
+Clips of `"score_bands"` are chosen by their score and are not for
+occupancy models
 ([`export_occupancy_data()`](https://provetelab.org/sheepdog/reference/export_occupancy_data.md)
 warns about them). See
 [`vignette("validation-effort")`](https://provetelab.org/sheepdog/articles/validation-effort.md).

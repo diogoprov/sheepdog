@@ -153,7 +153,16 @@ other designs are independent draws and keep their own <code>inclusion_prob</cod
 not taken as a repeated round. Weighted by <code>1 / inclusion_prob</code>, the
 pooled table adds the Horvitz-Thompson totals of the draws, so the
 weighted precision of <code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>, <code><a href="precision_by_bin.html">precision_by_bin()</a></code> and
-<code><a href="compare_calibration_curves.html">compare_calibration_curves()</a></code> is still a ratio estimate. Clips of
+<code><a href="compare_calibration_curves.html">compare_calibration_curves()</a></code> is still a ratio estimate where every
+design covers the predictions: at scores at or above the <code>threshold</code> of
+the <code>"random_detections"</code> rounds. Below it, only the <code>"score_bands"</code>
+clips represent the predictions, while the denominator still adds the
+total of the <code>"random_detections"</code> draw above the threshold, so the
+pooled precision of a cut below it is biased upwards and the threshold
+can come out too low. Choose a threshold that may fall below the
+<code>threshold</code> of the <code>"random_detections"</code> rounds from the
+<code>"score_bands"</code> clips alone (Designs for the threshold, in
+<code><a href="select_clips.html">select_clips()</a></code>). Clips of
 <code>"score_bands"</code> are chosen by their score and are not for occupancy
 models (<code><a href="export_occupancy_data.html">export_occupancy_data()</a></code> warns about them). See
 <code><a href="../articles/validation-effort.html">vignette("validation-effort")</a></code>.</p>
