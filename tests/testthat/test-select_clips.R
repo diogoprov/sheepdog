@@ -176,6 +176,26 @@ test_that("strata sets the strata of the random_detections draw", {
                                   balance_by_hour = FALSE)))
 })
 
+test_that("the cap draws within the hour by seed, not by confidence (#183)", {
+  det <- suppressMessages(read_selection_tables(
+    system.file("extdata", "example", "birdnet", package = "sheepdog")))
+  capped <- function(seed) suppressMessages(select_clips(
+    det, n_top = 3, min_confidence = 0.1, target_total = 15, seed = seed))
+  a <- capped(1)
+  # same seed, same set; another seed, another set
+  expect_identical(capped(1)$clip_file, a$clip_file)
+  expect_false(identical(capped(2)$clip_file, a$clip_file))
+  # some kept clip scores below a dropped candidate of the same
+  # site x species x hour: the order within the hour is not by confidence
+  full <- suppressMessages(select_clips(det, n_top = 3, min_confidence = 0.1))
+  dropped <- dplyr::anti_join(full, a, by = "clip_file")
+  worse <- dplyr::inner_join(
+    a, dropped, by = c("site", "species_code", "recording_hour"),
+    suffix = c("_kept", "_dropped"), relationship = "many-to-many") |>
+    dplyr::filter(confidence_kept < confidence_dropped)
+  expect_gt(nrow(worse), 0)
+})
+
 test_that("the min_confidence message is skipped when nothing is dropped", {
   det <- suppressMessages(read_selection_tables(
     system.file("extdata", "example", "birdnet", package = "sheepdog")))

@@ -1,5 +1,9 @@
 # sheepdog (development version)
 
+- The documentation of `select_clips()` and the article on sampling
+  designs now state how `target_total` and `max_per_species` choose the
+  units within an hour: in a random order controlled by `seed`, not by
+  confidence, in `"top"` and in `"random_detections"` (#183).
 - The articles of the website are grouped in six menus (Get started,
   Stage 1: selecting and reviewing clips, Stage 2: calibration, Stage 3:
   from detections to results, Case studies, Beyond the workflow), each with
