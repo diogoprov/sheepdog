@@ -1,5 +1,16 @@
 # sheepdog (development version)
 
+- `cell_status()` takes the predictions as an optional `detections`
+  argument (with `min_confidence`), as `review_support()` does (#198).
+  Without them, a cell with no detection and a fully reviewed cell with
+  fewer than `min_n` clips were both `"unreliable"`, so
+  `suggest_core_species()` could return no species in designs with many
+  rare species. With them, cells with no detection get the status
+  `"not_detected"` ("no detection by the classifier", not a confirmed
+  absence), which does not exclude a species from the core, and a cell
+  whose detections were all reviewed is `"reliable"` when a true positive
+  scores at or above the threshold, whatever `min_n`. The output gains
+  `n_detected`. Without `detections`, the results are unchanged.
 - `combine_rounds()` gives dual-frame weights to `"score_bands"` and
   `"random_detections"` clips above the `threshold` of the random rounds.
   Their weights were added as they were, so the pooled weighted precision
