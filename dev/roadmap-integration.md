@@ -60,15 +60,17 @@ proporcional por sítio. É o equivalente ao `sampling_mode =
 "random_recordings"` do sheepdog e identifica as distribuições de scores dos
 verdadeiros e dos falsos positivos sem depender do classificador.
 
-## Estado (18/12/2026)
+## Estado (19/12/2026)
 
 - 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
   versão enviada em 20/11. A página do pacote
   (https://cran.r-project.org/web/packages/sheepdog/) mostra a 3.4.1
   publicada em 14/12, com o DOI do CRAN 10.32614/CRAN.package.sheepdog e
   as 12 vinhetas; em 18/12 o README passou a instalar pelo CRAN e a
-  r-universe ficou para a versão de desenvolvimento. A `main` segue em 3.4.1.9000, com #178 a #195
-  para a 3.5.0.
+  r-universe ficou para a versão de desenvolvimento (#197). Em 19/12 a
+  `main` passou a 3.4.1.9001, para separar das mudanças de comportamento
+  desde a 3.4.1.9000; ela reúne #178 a #199 para a 3.5.0, que sai na
+  próxima submissão.
 - 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
   os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
   só a faixa de cima (scores >= 0,5) enviesa o ψ̄ do v1 de dois estágios
@@ -137,6 +139,18 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   `plot_inclusion_audit()`, uma seção em `threshold_record(inclusion = )`
   e a coluna `inclusion_flag`: as funções de limiar deixam de fora os
   clipes marcados.
+- 19/12/2026: **células sem detecção e censos no core (#198, PR #199,
+  mergeado).** Achado na análise do El Silencio (Zenodo
+  10.5281/zenodo.17064353) para o workshop: `suggest_core_species()` dava
+  0 espécies, porque `cell_status()` só via os clipes revisados e marcava
+  como `"unreliable"` as células sem detecção (243 de 560) e os censos com
+  menos de `min_n` clipes. Agora `cell_status()` aceita `detections` e
+  `min_confidence`, como `review_support()`. As células sem detecção
+  recebem `"not_detected"` (sem detecção do classificador, não ausência
+  confirmada), que não exclui a espécie do core. Um censo é `"reliable"`
+  quando um verdadeiro positivo atinge o limiar, qualquer que seja
+  `min_n`. Sem `detections`, o resultado não muda. A sessão do workshop
+  foi avisada.
 - 18/12/2026: **compêndio do estudo de desenho no Zenodo.** A fase 1 de
   `review-design-sim` foi publicada com o DOI 10.5281/zenodo.25398880, que
   o artigo de limiares cita.
