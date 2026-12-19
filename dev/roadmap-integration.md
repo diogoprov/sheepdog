@@ -63,7 +63,11 @@ verdadeiros e dos falsos positivos sem depender do classificador.
 ## Estado (18/12/2026)
 
 - 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
-  versão enviada em 20/11. A `main` segue em 3.4.1.9000, com #178 a #195
+  versão enviada em 20/11. A página do pacote
+  (https://cran.r-project.org/web/packages/sheepdog/) mostra a 3.4.1
+  publicada em 14/12, com o DOI do CRAN 10.32614/CRAN.package.sheepdog e
+  as 12 vinhetas; em 18/12 o README passou a instalar pelo CRAN e a
+  r-universe ficou para a versão de desenvolvimento. A `main` segue em 3.4.1.9000, com #178 a #195
   para a 3.5.0.
 - 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
   os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
