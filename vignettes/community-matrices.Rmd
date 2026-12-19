@@ -100,6 +100,24 @@ model and the reviewed clips. Each site × species cell is
 * `"unreliable"`: true positives were reviewed, but the curve never
   reaches `p_min` (or too few clips were reviewed).
 
+From the reviewed clips alone, `cell_status()` cannot tell a cell with no
+detection from a cell whose detections were not sampled, nor see that a
+cell with fewer than `min_n` clips was reviewed in full. Pass the
+predictions the clips were drawn from, `cell_status(fit, val, detections =
+det, min_confidence = )`, and two more cases are kept apart:
+
+* `"not_detected"`: the classifier made no detection at or above
+  `min_confidence` at that site, so there was nothing to review. This is
+  "no detection by the classifier", not a confirmed absence, and it does
+  not exclude the species from the core;
+* a census, every detection reviewed: the cell is `"reliable"` with fewer
+  than `min_n` clips if a true positive scores at or above the threshold
+  (`review_support()` calls such cells `"exhausted"`).
+
+In designs with short recordings and many rare species, most cells can be
+of these two kinds; without `detections`, all of them are unreliable and
+the core may come out empty.
+
 Here the calibration model is refitted to the reviewed clips shipped with
 the example (the model `calibrate()` refits; see
 `vignette("calibration")`):

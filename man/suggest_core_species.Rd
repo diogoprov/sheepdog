@@ -15,8 +15,10 @@ the history).
 }
 \description{
 Keeps the species with no unreliable site x species cell in the table of
-\code{\link[=cell_status]{cell_status()}}: reliable at every site, or reliable where present and
-probably absent elsewhere.
+\code{\link[=cell_status]{cell_status()}} and at least one reliable cell: reliable where present,
+and probably absent or not detected elsewhere. Cells \code{"not_detected"}
+(with \code{detections} in \code{\link[=cell_status]{cell_status()}}) do not exclude a species, but
+their zeros rest on the recall of the classifier, not on review.
 }
 \examples{
 ex <- system.file("extdata", "example", package = "sheepdog")

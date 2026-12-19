@@ -122,7 +122,7 @@ utils::globalVariables(c(
   "hours_with_detections", "identity_certainty", "identity_one",
   "included", "inclusion_prob", "inclusion_prob_unit", "inherited_verdict",
   "label", "level", "logloss_mean", "low_freq", "low_support", "lower",
-  "max_confidence", "max_p", "max_reviewed", "max_rhat", "media_id",
+  "max_confidence", "max_p", "max_reviewed", "max_tp_confidence", "max_rhat", "media_id",
   "mediaID", "min_ess_bulk", "min_ess_tail", "mixed", "model",
   "model_precision_at_empirical", "month", "n_above", "n_candidates",
   "n_checked", "n_det", "n_detections", "n_detections_occasion",
