@@ -17,7 +17,7 @@ species from a calibration that does not work:"><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">sheepdog</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.4.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.4.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,15 @@ species from a calibration that does not work:</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cell_status</span><span class="op">(</span><span class="va">fit</span>, <span class="va">validations</span>, p_min <span class="op">=</span> <span class="fl">0.95</span>, min_n <span class="op">=</span> <span class="fl">15</span>, by <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cell_status</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  <span class="va">validations</span>,</span>
+<span>  p_min <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  min_n <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  detections <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min_confidence <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -124,12 +132,27 @@ the bin of an environmental gradient or of an acoustic index from
 afterwards). Each site x species x <code>by</code> cell gets its own status; the
 threshold uses the <code>by</code> columns only if the calibration model does.</p></dd>
 
+
+<dt id="arg-detections">detections<a class="anchor" aria-label="anchor" href="#arg-detections"></a></dt>
+<dd><p><code>NULL</code> or a data frame (or tibble) of predictions, as
+returned by <code><a href="read_selection_tables.html">read_selection_tables()</a></code> or <code><a href="read_classifier_output.html">read_classifier_output()</a></code>,
+with columns <code>site</code>, <code>species_code</code> and <code>confidence</code> (and the <code>by</code>
+columns, if any). One row per prediction: the predictions the clips
+were drawn from, with the same site names as <code>validations</code>.</p></dd>
+
+
+<dt id="arg-min-confidence">min_confidence<a class="anchor" aria-label="anchor" href="#arg-min-confidence"></a></dt>
+<dd><p>Numeric scalar in [0, 1]. With <code>detections</code>,
+only predictions at or above this score count, e.g. the minimum score
+used when the clips were extracted.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble (class <code>tbl_df</code>) with one row per site x species (x
 <code>by</code>): <code>site</code>,
-<code>species</code>, the <code>by</code> columns,
+<code>species</code>, the <code>by</code> columns, <code>n_detected</code> (only with <code>detections</code>:
+predictions at or above <code>min_confidence</code>),
 <code>n_reviewed</code>, <code>n_tp</code>, <code>max_confidence</code> (highest reviewed score),
 <code>threshold</code> (lowest grid score at which the calibrated probability
 reaches <code>p_min</code>; <code>NA</code> if never), <code>status</code> and <code>reason</code>. The grid
@@ -141,14 +164,28 @@ reviewed range.</p>
 
 <ul><li><p><code>"reliable"</code>: the calibrated curve reaches <code>p_min</code> within the range of
 reviewed scores of the cell, and the cell has at least <code>min_n</code>
-reviewed clips;</p></li>
+reviewed clips. With <code>detections</code>, a cell whose detections were all
+reviewed (a census) is also reliable with fewer than <code>min_n</code> clips,
+if a true positive scores at or above the threshold;</p></li>
 <li><p><code>"probably_absent"</code>: clips were reviewed but none was a true positive.
 The species can enter the matrix with zeros at that site;</p></li>
+<li><p><code>"not_detected"</code> (only with <code>detections</code>): the classifier made no
+detection of the species at the site, at or above <code>min_confidence</code>,
+so there was nothing to review. This means "no detection by the
+classifier", not a confirmed absence: the zero of such a cell carries
+the recall of the classifier, which <code>cell_status()</code> does not assess;</p></li>
 <li><p><code>"unreliable"</code>: true positives were reviewed, but the curve never
 reaches <code>p_min</code> within the reviewed scores, or the cell has fewer than
-<code>min_n</code> reviewed clips, or no clip at all was reviewed. A zero in such
-a cell could be a false negative.</p></li>
-</ul><p><code><a href="suggest_core_species.html">suggest_core_species()</a></code> keeps the species without unreliable cells.
+<code>min_n</code> reviewed clips (and was not reviewed in full), or no clip of
+its detections was reviewed. A zero in such a cell could be a false
+negative.</p></li>
+</ul><p>Without <code>detections</code>, the function sees only the reviewed clips: a cell
+with no detection and a cell whose detections were not sampled are both
+<code>"unreliable"</code> (<code>"no reviewed clip"</code>), and a census with fewer than
+<code>min_n</code> clips stays <code>"unreliable"</code> although more review is impossible.
+Pass the predictions the clips were drawn from to tell these apart, as
+in <code><a href="review_support.html">review_support()</a></code>, which calls such censuses <code>"exhausted"</code>.</p>
+<p><code><a href="suggest_core_species.html">suggest_core_species()</a></code> keeps the species without unreliable cells.
 The final choice of core species remains with the analyst.</p>
     </div>
 
@@ -161,6 +198,28 @@ The final choice of core species remains with the analyst.</p>
 <span class="r-in"><span><span class="co"># A logistic calibration with fixed effects only</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fit_calibration.html">fit_calibration</a></span><span class="op">(</span><span class="va">val</span>, <span class="va">tp</span> <span class="op">~</span> <span class="va">logit_conf</span> <span class="op">*</span> <span class="va">species</span> <span class="op">+</span> <span class="va">site</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu">cell_status</span><span class="op">(</span><span class="va">fit</span>, <span class="va">val</span>, p_min <span class="op">=</span> <span class="fl">0.95</span>, min_n <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">status</span><span class="op">$</span><span class="va">species</span>, <span class="va">status</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           probably_absent reliable unreliable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   boa_ran               0        4          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   den_nan               0        4          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ela_bic               0        4          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   lep_fus               2        2          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   lep_pod               0        4          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   phy_cuv               0        4          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   pse_pla               0        0          4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sci_nas               0        2          2</span>
+<span class="r-in"><span><span class="co"># With the predictions, cells with no detection and cells reviewed in</span></span></span>
+<span class="r-in"><span><span class="co"># full get their own status</span></span></span>
+<span class="r-in"><span><span class="va">det</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_selection_tables.html">read_selection_tables</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">ex</span>, <span class="st">"birdnet"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 4 combined table(s) and 0 per-audio table(s) found in 4 folder(s):</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   - /home/runner/work/_temp/Library/sheepdog/extdata/example/birdnet/ARA: BirdNET_SelectionTable.txt</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   - /home/runner/work/_temp/Library/sheepdog/extdata/example/birdnet/BAI: BirdNET_SelectionTable.txt</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   - /home/runner/work/_temp/Library/sheepdog/extdata/example/birdnet/NHE: BirdNET_SelectionTable.txt</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   - /home/runner/work/_temp/Library/sheepdog/extdata/example/birdnet/XAR: BirdNET_SelectionTable.txt</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 7553 predictions read from 4 site(s).</span>
+<span class="r-in"><span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu">cell_status</span><span class="op">(</span><span class="va">fit</span>, <span class="va">val</span>, p_min <span class="op">=</span> <span class="fl">0.95</span>, min_n <span class="op">=</span> <span class="fl">15</span>,</span></span>
+<span class="r-in"><span>                      detections <span class="op">=</span> <span class="va">det</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">status</span><span class="op">$</span><span class="va">species</span>, <span class="va">status</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           probably_absent reliable unreliable</span>

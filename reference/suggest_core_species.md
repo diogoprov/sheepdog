@@ -1,9 +1,13 @@
 # Suggest the core species of the community matrices
 
 Keeps the species with no unreliable site x species cell in the table of
-[`cell_status()`](https://provetelab.org/sheepdog/reference/cell_status.md):
-reliable at every site, or reliable where present and probably absent
-elsewhere.
+[`cell_status()`](https://provetelab.org/sheepdog/reference/cell_status.md)
+and at least one reliable cell: reliable where present, and probably
+absent or not detected elsewhere. Cells `"not_detected"` (with
+`detections` in
+[`cell_status()`](https://provetelab.org/sheepdog/reference/cell_status.md))
+do not exclude a species, but their zeros rest on the recall of the
+classifier, not on review.
 
 ## Usage
 

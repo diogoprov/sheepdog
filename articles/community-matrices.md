@@ -116,6 +116,28 @@ Each site × species cell is
 - `"unreliable"`: true positives were reviewed, but the curve never
   reaches `p_min` (or too few clips were reviewed).
 
+From the reviewed clips alone,
+[`cell_status()`](https://provetelab.org/sheepdog/reference/cell_status.md)
+cannot tell a cell with no detection from a cell whose detections were
+not sampled, nor see that a cell with fewer than `min_n` clips was
+reviewed in full. Pass the predictions the clips were drawn from,
+`cell_status(fit, val, detections = det, min_confidence = )`, and two
+more cases are kept apart:
+
+- `"not_detected"`: the classifier made no detection at or above
+  `min_confidence` at that site, so there was nothing to review. This is
+  “no detection by the classifier”, not a confirmed absence, and it does
+  not exclude the species from the core;
+- a census, every detection reviewed: the cell is `"reliable"` with
+  fewer than `min_n` clips if a true positive scores at or above the
+  threshold
+  ([`review_support()`](https://provetelab.org/sheepdog/reference/review_support.md)
+  calls such cells `"exhausted"`).
+
+In designs with short recordings and many rare species, most cells can
+be of these two kinds; without `detections`, all of them are unreliable
+and the core may come out empty.
+
 Here the calibration model is refitted to the reviewed clips shipped
 with the example (the model
 [`calibrate()`](https://provetelab.org/sheepdog/reference/calibrate.md)
@@ -309,7 +331,7 @@ mats <- build_community_matrices(history_file, out, core_species = core,
                                  k_min = 2, min_nights_month = 5)
 #> Matrix: 23 rows (site x month) x 5 species | rule k >= 2
 #> Effort: 23 site x month cells included; 1 dropped for having < 5 recorded nights (see effort_site_month.csv)
-#> Files in: /tmp/Rtmpkxjeg5/community_matrices
+#> Files in: /tmp/RtmpRnUwaI/community_matrices
 list.files(out)
 #> [1] "count_matrix_site_month_k2.csv"     "effort_site_month.csv"             
 #> [3] "frequency_matrix_site_month_k2.csv"

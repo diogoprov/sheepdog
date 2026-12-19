@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sheepdog</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.4.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.4.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -221,6 +221,27 @@ true positive;</li>
 curve never reaches <code>p_min</code> (or too few clips were
 reviewed).</li>
 </ul>
+<p>From the reviewed clips alone, <code><a href="../reference/cell_status.html">cell_status()</a></code> cannot tell
+a cell with no detection from a cell whose detections were not sampled,
+nor see that a cell with fewer than <code>min_n</code> clips was
+reviewed in full. Pass the predictions the clips were drawn from,
+<code>cell_status(fit, val, detections = det, min_confidence = )</code>,
+and two more cases are kept apart:</p>
+<ul>
+<li>
+<code>"not_detected"</code>: the classifier made no detection at or
+above <code>min_confidence</code> at that site, so there was nothing to
+review. This is “no detection by the classifier”, not a confirmed
+absence, and it does not exclude the species from the core;</li>
+<li>a census, every detection reviewed: the cell is
+<code>"reliable"</code> with fewer than <code>min_n</code> clips if a
+true positive scores at or above the threshold
+(<code><a href="../reference/review_support.html">review_support()</a></code> calls such cells
+<code>"exhausted"</code>).</li>
+</ul>
+<p>In designs with short recordings and many rare species, most cells
+can be of these two kinds; without <code>detections</code>, all of them
+are unreliable and the core may come out empty.</p>
 <p>Here the calibration model is refitted to the reviewed clips shipped
 with the example (the model <code><a href="../reference/calibrate.html">calibrate()</a></code> refits; see
 <code><a href="../articles/calibration.html">vignette("calibration")</a></code>):</p>
@@ -386,7 +407,7 @@ matrices and the effort table as CSV files:</p>
 <span>                                 k_min <span class="op">=</span> <span class="fl">2</span>, min_nights_month <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Matrix: 23 rows (site x month) x 5 species | rule k &gt;= 2</span></span>
 <span><span class="co">#&gt; Effort: 23 site x month cells included; 1 dropped for having &lt; 5 recorded nights (see effort_site_month.csv)</span></span>
-<span><span class="co">#&gt; Files in: /tmp/Rtmpkxjeg5/community_matrices</span></span>
+<span><span class="co">#&gt; Files in: /tmp/RtmpRnUwaI/community_matrices</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "count_matrix_site_month_k2.csv"     "effort_site_month.csv"             </span></span>
 <span><span class="co">#&gt; [3] "frequency_matrix_site_month_k2.csv"</span></span></code></pre></div>
