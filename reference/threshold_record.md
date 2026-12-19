@@ -110,11 +110,11 @@ threshold_record(thr, bootstrap = boot, groups = groups)
 # Also write the record as a Markdown table
 md <- file.path(tempdir(), "threshold_record.md")
 threshold_record(thr, bootstrap = boot, groups = groups, file = md)
-#> Threshold record written to /tmp/RtmpsIi7Rv/threshold_record.md
+#> Threshold record written to /tmp/Rtmpqxlki8/threshold_record.md
 head(readLines(md))
 #> [1] "# Threshold record"                           
 #> [2] ""                                             
-#> [3] "Written by sheepdog 3.4.1.9000 on 2026-12-18."
+#> [3] "Written by sheepdog 3.4.1.9000 on 2026-12-19."
 #> [4] ""                                             
 #> [5] "## Thresholds"                                
 #> [6] ""                                             

@@ -120,17 +120,20 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the package from <a href="https://diogoprov.r-universe.dev/sheepdog" class="external-link">r-universe</a>, which provides binaries for Windows, macOS and Linux:</p>
+<p>Install the released version from <a href="https://CRAN.R-project.org/package=sheepdog" class="external-link">CRAN</a>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"sheepdog"</span><span class="op">)</span></span></code></pre></div>
+<p><a href="https://diogoprov.r-universe.dev/sheepdog" class="external-link">r-universe</a> builds the development version for Windows, macOS and Linux:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"sheepdog"</span>,</span>
 <span>                 repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://diogoprov.r-universe.dev"</span>,</span>
 <span>                           <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The development version can be installed from GitHub:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>It can also be installed from GitHub:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"diogoprov/sheepdog"</span><span class="op">)</span></span></code></pre></div>
 <p>Cutting the clips for review (the 3-s windows that BirdNET analyses, or whole recordings in the random-recording design) needs <a href="https://cran.r-project.org/package=av" class="external-link">av</a> (it bundles ffmpeg), the hierarchical calibration needs <a href="https://cran.r-project.org/package=lme4" class="external-link">lme4</a>, and the figures need <a href="https://cran.r-project.org/package=ggplot2" class="external-link">ggplot2</a>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"av"</span>, <span class="st">"lme4"</span>, <span class="st">"ggplot2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -152,7 +155,7 @@
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/diogoprov/sheepdog" class="external-link">sheepdog</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 1a. Clips to review: check the selection first, then cut</span></span>
@@ -275,7 +278,7 @@
 <pre><code><span><span class="va">tp</span> <span class="op">~</span> <span class="fu">logit</span><span class="op">(</span><span class="va">conf</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fu">logit</span><span class="op">(</span><span class="va">conf</span><span class="op">)</span> <span class="op">|</span> <span class="va">species</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">site</span><span class="op">:</span><span class="va">species</span><span class="op">)</span></span></code></pre>
 <p>because the same score corresponds to very different probabilities of a true detection across species and sites. The candidate models are compared by stratified k-fold cross-validation, which scores both discrimination (AUC) and the predicted probabilities (log-loss, Brier score, calibration intercept and slope); <code><a href="reference/select_calibration_model.html">select_calibration_model()</a></code> picks a model by the highest AUC or by the simplest model within one standard error of the lowest log-loss, leaving out singular fits. <code><a href="reference/calibration_quality.html">calibration_quality()</a></code> then scores the held-out predictions of that model species by species, against a null model, because measures over all the clips can hide a species whose score says little.</p>
 <p>The selected model can also be fitted in a Bayesian framework with ‘brms’ (<code>engine = "brms"</code>), with an explicit prior, convergence diagnostics, posterior predictive and prior sensitivity checks. Each detection then gets the posterior probability that it is reliable, and the uncertainty of the calibration can be propagated to the detection histories and the community matrices (<code><a href="articles/bayesian-calibration.html">vignette("bayesian-calibration")</a></code>). The prior is never implicit: <code><a href="reference/calibration_prior.html">calibration_prior()</a></code> builds an example centred on an already calibrated score, which can be inspected, changed and checked before the fit.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_validations.html">read_validations</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UEM/validation_by_clip.csv"</span>,</span>
 <span>                          <span class="st">"ARA/validation_by_clip.csv"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="va">tp</span> <span class="op">~</span> <span class="va">logit_conf</span> <span class="op">+</span> <span class="op">(</span><span class="va">logit_conf</span> <span class="op">|</span> <span class="va">species</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">site</span><span class="op">:</span><span class="va">species</span><span class="op">)</span></span>
@@ -306,6 +309,7 @@
 <blockquote>
 <p>Provete, D. B., Sugai, L. S. M., &amp; Piatti, L. (2026). <em>sheepdog: sample, validate and calibrate BirdNET detections for passive acoustic monitoring</em>. Zenodo. <a href="https://doi.org/10.5281/zenodo.22696209" class="external-link uri">https://doi.org/10.5281/zenodo.22696209</a></p>
 </blockquote>
+<p>The CRAN release also has its own DOI, <a href="https://doi.org/10.32614/CRAN.package.sheepdog" class="external-link">10.32614/CRAN.package.sheepdog</a>.</p>
 <p>The hex sticker uses a dog silhouette by Mozillian from <a href="https://www.phylopic.org/images/d3e8133c-e669-4881-9111-b44145f94212" class="external-link">PhyloPic</a> (CC0 1.0).</p>
 </div>
 <div class="section level2">

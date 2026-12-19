@@ -42,9 +42,16 @@ The three stages of sheepdog
 
 ## Installation
 
-Install the package from
-[r-universe](https://diogoprov.r-universe.dev/sheepdog), which provides
-binaries for Windows, macOS and Linux:
+Install the released version from
+[CRAN](https://CRAN.R-project.org/package=sheepdog):
+
+``` r
+
+install.packages("sheepdog")
+```
+
+[r-universe](https://diogoprov.r-universe.dev/sheepdog) builds the
+development version for Windows, macOS and Linux:
 
 ``` r
 
@@ -53,7 +60,7 @@ install.packages("sheepdog",
                            "https://cloud.r-project.org"))
 ```
 
-The development version can be installed from GitHub:
+It can also be installed from GitHub:
 
 ``` r
 
@@ -316,6 +323,9 @@ the same reference in R):
 > Provete, D. B., Sugai, L. S. M., & Piatti, L. (2026). *sheepdog:
 > sample, validate and calibrate BirdNET detections for passive acoustic
 > monitoring*. Zenodo. <https://doi.org/10.5281/zenodo.22696209>
+
+The CRAN release also has its own DOI,
+[10.32614/CRAN.package.sheepdog](https://doi.org/10.32614/CRAN.package.sheepdog).
 
 The hex sticker uses a dog silhouette by Mozillian from
 [PhyloPic](https://www.phylopic.org/images/d3e8133c-e669-4881-9111-b44145f94212)
