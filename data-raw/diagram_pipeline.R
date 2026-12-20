@@ -3,7 +3,8 @@
 #
 # Esquema (DiagrammeR) dos tres estagios do sheepdog, com as funcoes e os
 # arquivos de cada um:
-#   1. Dados de validacao (extracao -> revisao manual -> TP/FP)
+#   1. Dados de validacao (extracao -> revisao manual -> TP/FP; e os
+#      clipes de chamadas anotadas, annotations_to_clips())
 #   2. Calibracao (score -> probabilidade)
 #   3. Matrizes de comunidade
 # e o ramo da ocupacao (export_occupancy_data() -> occasion_draws() -> crywolf).
@@ -57,6 +58,10 @@ digraph pipeline {
           shape = note, fillcolor = "#ffffff"]
     suporte [label = "review_support()\nwhich site x species cells (or bins)\nstill need review",
              fillcolor = "#d9e9f8"]
+    anotacoes [label = "Calls annotated by hand (e.g. Raven)\nannotation tables, one row per call",
+               shape = note, fillcolor = "#ffffff"]
+    anotclips [label = "read_annotation_tables() > annotations_to_clips()\nclips/<species_folder>/ named by recording,\ncall start and species (+ name_fields);\nannotation_clips.csv links each clip to its source",
+               fillcolor = "#d9e9f8"]
   }
 
   /* ------- ESTAGIO 2: calibracao ------- */
@@ -107,7 +112,7 @@ digraph pipeline {
               fillcolor = "#f3e8fa", color = "#b393c9"]
   occupancy [label = "Occupancy models with false positives\n(crywolf, or any occupancy software)",
              fillcolor = "#f3e8fa", color = "#b393c9"]
-  retreino [label = "retraining_clips.csv\nclassifier retraining",
+  retreino [label = "Classifier retraining\nretraining_clips.csv, annotation clips",
             fillcolor = "#f3e8fa", color = "#b393c9"]
 
   /* ------- FLUXO ------- */
@@ -141,6 +146,9 @@ digraph pipeline {
   exportar -> versoes
   versoes -> occupancy
   posval  -> retreino [style = dashed]
+  audios  -> anotacoes [style = dashed]
+  anotacoes -> anotclips
+  anotclips -> retreino [style = dashed]
 }
 ')
 
