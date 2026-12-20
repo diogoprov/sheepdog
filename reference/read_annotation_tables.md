@@ -125,7 +125,7 @@ read_annotation_tables(tmp)
 #> # A tibble: 2 × 10
 #>   recording    source_table species_label begin_time end_time low_freq high_freq
 #>   <chr>        <chr>        <chr>              <dbl>    <dbl>    <dbl>     <dbl>
-#> 1 S1_20240101… /tmp/RtmpA6… boa-ran              4.2      4.9       NA        NA
-#> 2 S1_20240101… /tmp/RtmpA6… boa-ran             10.1     11.5       NA        NA
+#> 1 S1_20240101… /tmp/Rtmpwm… boa-ran              4.2      4.9       NA        NA
+#> 2 S1_20240101… /tmp/Rtmpwm… boa-ran             10.1     11.5       NA        NA
 #> # ℹ 3 more variables: annotator <chr>, has_call <lgl>, complete <lgl>
 ```
