@@ -98,6 +98,8 @@ NULL
 
 # Columns used through tidy evaluation (avoids R CMD check NOTEs)
 utils::globalVariables(c(
+  # annotations_to_clips() (cut_clips.R)
+  "annotator", "call_end_in_clip", "call_start_in_clip",
   # window_labels.R
   ".key", "enough", "f_beta", "f_beta_lower", "f_beta_upper", "fn",
   "has_call", "need", "ov", "overlap", "precision", "precision_lower",

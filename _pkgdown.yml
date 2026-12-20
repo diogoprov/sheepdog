@@ -78,6 +78,7 @@ reference:
       - recall_ceiling
       - read_annotation_tables
       - annotations_to_windows
+      - annotations_to_clips
       - window_performance
       - window_calibration
       - review_to_windows
