@@ -1,5 +1,18 @@
 # sheepdog (development version)
 
+- `annotations_to_clips()` cuts one clip per call annotated by hand (Raven
+  selection tables or csv, read with `read_annotation_tables()`), into one
+  folder per species, the layout of the BirdNET training folders. The clip
+  file name carries the source recording, the start of the call and the
+  species, and `annotation_clips.csv` links each clip to its recording,
+  the times of the call in the recording and in the clip, the frequency
+  band, the annotator and the annotation table, which exporting clips from
+  the annotation software usually loses. Clips span the call plus
+  `padding`, or have a fixed `clip_length` centred on the call. Other
+  fields of the annotations, such as the call type, a quality grade or
+  the confidence of a BirdNET detection, are kept with the new argument
+  `keep` of `read_annotation_tables()`, go into the table, and can be
+  added to the clip name with `name_fields`.
 - `cell_status()` takes the predictions as an optional `detections`
   argument (with `min_confidence`), as `review_support()` does (#198).
   Without them, a cell with no detection and a fully reviewed cell with

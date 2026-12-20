@@ -273,3 +273,277 @@ extraction_info <- function(data_dir, classifier, simulate, args) {
   bind_rows(base, tibble(key = paste0("select_clips.", names(args)),
                          value = map_chr(args, as_value)))
 }
+
+#' Cut clips of annotated calls, keeping their source
+#'
+#' Cuts one clip per call annotated by hand (from [read_annotation_tables()],
+#' e.g. Raven selection tables) into
+#' `<output_dir>/clips/<species_folder>/<clip_file>`, one folder per species,
+#' the layout of the BirdNET training folders. Each clip keeps the record of
+#' where it came from in two places:
+#'
+#' * its file name, `<recording>_<begin>s_<species_folder>.wav`, where
+#'   `<begin>` is the start of the call in the source recording, in seconds
+#'   with three decimals, followed by the values of `name_fields`, if any
+#'   (e.g. `..._boa_ran_type-1_good.wav`); a suffix `_2`, `_3`, ...
+#'   separates calls with the same name, e.g. from two annotators;
+#' * the table `<output_dir>/annotation_clips.csv`, one row per clip, with
+#'   the source recording and its path, the times of the call in the
+#'   recording and in the clip, the frequency band, the annotator, the
+#'   annotation table it came from and every other column of
+#'   `annotations` (such as those kept by `read_annotation_tables(keep = )`).
+#'
+#' The name is for reading at a glance: the values of `name_fields` lose
+#' every character other than letters, digits, `.` and `-` (a run of them
+#' becomes `-`; `NA` is written `NA`). The table keeps them as they were.
+#'
+#' Exporting the selections as clips from the annotation software usually
+#' renames the files, so the link to the source recording has to be rebuilt
+#' by hand; here it is never lost.
+#'
+#' **Length.** With `clip_length = NULL`, each clip spans the call plus
+#' `padding` seconds on each side. With a number, every clip lasts
+#' `clip_length` seconds, centred on the middle of the call (e.g. 3 s for
+#' BirdNET training); calls longer than that are cut, with a warning. Clips
+#' never start before 0; a clip that runs past the end of the recording is
+#' shorter than asked (the length of the recordings is not read).
+#'
+#' **Source recordings.** The path comes from the `begin_path` column when
+#' the annotation tables give one (Raven tables with `Begin Path`), or else
+#' from the audio files in `audio_dir`, found by the name of the recording
+#' without its extension. A recording that is not found gets the status
+#' `"audio_not_found"`; a name shared by two files is an error.
+#'
+#' @param annotations A data frame (or tibble) returned by
+#'   [read_annotation_tables()], one row per call. Rows of recordings with
+#'   no call are left out.
+#' @param output_dir Character scalar, path to the output folder; created if
+#'   needed.
+#' @param audio_dir `NULL` or character vector of folders searched
+#'   recursively for the source recordings. Needed when `annotations` has no
+#'   `begin_path`.
+#' @param clip_length `NULL` or positive numeric scalar, the length of every
+#'   clip in seconds (see Length).
+#' @param padding Non-negative numeric scalar, seconds added before and
+#'   after each call when `clip_length` is `NULL`.
+#' @param species_map `NULL` or a named character vector, the species folder
+#'   of each label, as `c("Boana raniceps" = "boa_ran")`. Every label must be
+#'   named. `NULL` uses the label with every run of characters other than
+#'   letters and digits replaced by `_`.
+#' @param audio_ext Character vector, extensions of the audio files searched
+#'   in `audio_dir` (case is ignored).
+#' @param name_fields `NULL` or a character vector of columns of
+#'   `annotations` whose values are added to the clip name, in order, after
+#'   the species: e.g. `c("call_type", "quality")`, or `"confidence"` for
+#'   clips of BirdNET detections (read with
+#'   `read_annotation_tables(keep = )`).
+#' @inheritParams select_clips
+#' @inheritParams cut_clips
+#'
+#' @return A tibble (class `tbl_df`), the table written to
+#'   `annotation_clips.csv`: `species_folder`, `clip_file`, `status` (as in
+#'   [cut_clips()]), `recording`, `species_label`, `begin_time` and
+#'   `end_time` (the call in the recording, s), `call_start_in_clip` and
+#'   `call_end_in_clip` (the call in the clip, s), `clip_start` and
+#'   `duration` (the clip in the recording, s), `low_freq`, `high_freq`,
+#'   `annotator`, `recording_date`, `recording_hour` (from names of the form
+#'   `<...>_YYYYMMDD_HHMMSS`), `source_audio`, `begin_path`,
+#'   `source_table` and the other columns of `annotations` (but
+#'   `has_call` and `complete`). With `simulate = TRUE` nothing is
+#'   written.
+#' @seealso [read_annotation_tables()], [cut_clips()].
+#' @examples
+#' # A Raven selection table with two calls, and a 15-s silent recording
+#' # (16-bit PCM WAV) written with base R
+#' tmp <- file.path(tempdir(), "annotated")
+#' dir.create(tmp, showWarnings = FALSE)
+#' raven <- data.frame(
+#'   Selection = c(1, 2), View = "Spectrogram 1", Channel = 1,
+#'   `Begin Time (s)` = c(4.2, 10.1), `End Time (s)` = c(4.9, 11.5),
+#'   Species = "boa-ran", check.names = FALSE)
+#' utils::write.table(raven,
+#'   file.path(tmp, "S1_20240101_200000.Table.1.selections.txt"),
+#'   sep = "\t", row.names = FALSE, quote = FALSE)
+#' wav <- file.path(tmp, "S1_20240101_200000.wav")
+#' n <- 15 * 8000
+#' con <- file(wav, "wb")
+#' writeChar("RIFF", con, eos = NULL)
+#' writeBin(as.integer(36 + 2 * n), con, size = 4, endian = "little")
+#' writeChar("WAVEfmt ", con, eos = NULL)
+#' writeBin(16L, con, size = 4, endian = "little")
+#' writeBin(c(1L, 1L), con, size = 2, endian = "little")
+#' writeBin(c(8000L, 16000L), con, size = 4, endian = "little")
+#' writeBin(c(2L, 16L), con, size = 2, endian = "little")
+#' writeChar("data", con, eos = NULL)
+#' writeBin(as.integer(2 * n), con, size = 4, endian = "little")
+#' writeBin(integer(n), con, size = 2, endian = "little")
+#' close(con)
+#' ann <- read_annotation_tables(tmp)
+#' out <- file.path(tempdir(), "annotation_clips")
+#' # Other columns of the tables (a call type, a quality grade, the
+#' # confidence of a BirdNET detection) can be kept and put in the name:
+#' # read_annotation_tables(tmp, keep = "call_type") and then
+#' # annotations_to_clips(ann, out, name_fields = "call_type")
+#' # 3-s clips centred on each call; check before cutting
+#' clips <- annotations_to_clips(ann, out, audio_dir = tmp, clip_length = 3,
+#'                               simulate = TRUE)
+#' clips[, c("clip_file", "clip_start", "call_start_in_clip", "status")]
+#' if (requireNamespace("av", quietly = TRUE)) {
+#'   clips <- annotations_to_clips(ann, out, audio_dir = tmp,
+#'                                 clip_length = 3)
+#'   list.files(out, recursive = TRUE)
+#' }
+#' @export
+annotations_to_clips <- function(annotations, output_dir, audio_dir = NULL,
+                                 clip_length = NULL, padding = 0,
+                                 species_map = NULL,
+                                 audio_ext = c("wav", "flac", "mp3", "ogg",
+                                               "m4a", "aac"),
+                                 name_fields = NULL,
+                                 remap_from = NULL, remap_to = NULL,
+                                 simulate = FALSE) {
+  check_data_frame(annotations, "annotations")
+  if (!is.null(name_fields)) {
+    if (!is.character(name_fields) || length(name_fields) == 0 ||
+        anyNA(name_fields)) {
+      stop("`name_fields` must be NULL or a character vector of column ",
+           "names.", call. = FALSE)
+    }
+    check_columns(annotations, name_fields, "annotations",
+                  hint = "Keep them with read_annotation_tables(keep = ).")
+  }
+  check_columns(annotations, c("recording", "species_label", "begin_time",
+                               "end_time", "has_call"), "annotations",
+                hint = "Read it with read_annotation_tables().")
+  check_string(output_dir, "output_dir")
+  check_number(clip_length, "clip_length", lower = 0, open = TRUE,
+               null_ok = TRUE)
+  check_number(padding, "padding", lower = 0)
+  check_flag(simulate, "simulate")
+  if (!is.null(audio_dir) &&
+      (!is.character(audio_dir) || length(audio_dir) == 0 ||
+       anyNA(audio_dir) || !all(dir.exists(audio_dir)))) {
+    stop("`audio_dir` must be NULL or existing folder(s).", call. = FALSE)
+  }
+  if (!is.character(audio_ext) || length(audio_ext) == 0 ||
+      anyNA(audio_ext)) {
+    stop("`audio_ext` must be a character vector of extensions.",
+         call. = FALSE)
+  }
+
+  # 1. the calls; recordings annotated with no call give no clip
+  calls <- tibble::as_tibble(annotations) |>
+    filter(has_call)
+  n_empty <- sum(!annotations$has_call)
+  if (n_empty > 0) {
+    message(n_empty, " row(s) of recordings with no call give no clip.")
+  }
+  if (nrow(calls) == 0) stop("`annotations` has no call.", call. = FALSE)
+  for (col in c("low_freq", "high_freq", "annotator", "source_table",
+                "begin_path")) {
+    if (!col %in% names(calls)) calls[[col]] <- NA_character_
+  }
+
+  # 2. the species folder of each call
+  if (is.null(species_map)) {
+    calls$species_folder <- str_replace_all(str_trim(calls$species_label),
+                                            "[^A-Za-z0-9]+", "_")
+  } else {
+    if (!is.character(species_map) || is.null(names(species_map))) {
+      stop("`species_map` must be a named character vector.", call. = FALSE)
+    }
+    unmapped <- setdiff(unique(calls$species_label), names(species_map))
+    if (length(unmapped) > 0) {
+      stop("Label(s) not in `species_map`: ",
+           paste(utils::head(unmapped, 5), collapse = ", "), call. = FALSE)
+    }
+    calls$species_folder <- unname(species_map[calls$species_label])
+  }
+
+  # 3. the source recording: the path of the tables, else audio_dir
+  from_tables <- remap_path(calls$begin_path, remap_from, remap_to)
+  need_dir <- is.na(from_tables)
+  calls$source_audio <- from_tables
+  if (any(need_dir)) {
+    if (is.null(audio_dir)) {
+      stop("The annotations give no recording path (`begin_path`): set ",
+           "`audio_dir`.", call. = FALSE)
+    }
+    ext_re <- paste0("\\.(", paste(audio_ext, collapse = "|"), ")$")
+    files <- unlist(lapply(audio_dir, list.files, pattern = ext_re,
+                           recursive = TRUE, full.names = TRUE,
+                           ignore.case = TRUE))
+    stems <- recording_stem(files)
+    wanted <- unique(calls$recording[need_dir])
+    shared <- wanted[wanted %in% stems[duplicated(stems)]]
+    if (length(shared) > 0) {
+      stop("Recording(s) matching more than one audio file in `audio_dir`: ",
+           paste(utils::head(shared, 5), collapse = ", "), call. = FALSE)
+    }
+    calls$source_audio[need_dir] <-
+      files[match(calls$recording[need_dir], stems)]
+    n_missing <- sum(is.na(calls$source_audio))
+    if (n_missing > 0) {
+      message(n_missing, " call(s) of recordings not found in `audio_dir`.")
+    }
+  }
+  calls$begin_path <- calls$source_audio
+
+  # 4. the clip around each call, never before the start of the recording
+  if (is.null(clip_length)) {
+    calls$clip_start <- pmax(calls$begin_time - padding, 0)
+    calls$duration <- calls$end_time + padding - calls$clip_start
+  } else {
+    mid <- (calls$begin_time + calls$end_time) / 2
+    calls$clip_start <- pmax(mid - clip_length / 2, 0)
+    calls$duration <- clip_length
+    n_long <- sum(calls$end_time - calls$begin_time > clip_length)
+    if (n_long > 0) {
+      warning(n_long, " call(s) longer than `clip_length` are cut in their ",
+              "clip; see `call_start_in_clip` and `call_end_in_clip`.",
+              call. = FALSE)
+    }
+  }
+  calls$call_start_in_clip <- pmax(calls$begin_time - calls$clip_start, 0)
+  calls$call_end_in_clip <- pmin(calls$end_time - calls$clip_start,
+                                 calls$duration)
+
+  # 5. a name that carries the source recording and the time of the call;
+  # repeated names (same call by two annotators) get a suffix
+  base <- paste0(calls$recording, "_",
+                 formatC(calls$begin_time, format = "f", digits = 3), "s_",
+                 calls$species_folder)
+  for (col in name_fields) {
+    value <- as.character(calls[[col]])
+    value[is.na(value)] <- "NA"
+    value <- str_replace_all(str_trim(value), "[^A-Za-z0-9.-]+", "-")
+    base <- paste0(base, "_", value)
+  }
+  nth <- stats::ave(seq_along(base), base, FUN = seq_along)
+  calls$clip_file <- paste0(base, ifelse(nth > 1, paste0("_", nth), ""),
+                            ".wav")
+  calls <- bind_cols(calls, parse_date_hour(calls$recording))
+
+  # the other columns of the annotations (e.g. kept with
+  # read_annotation_tables(keep = )) follow, so no metadata is lost
+  others <- setdiff(names(annotations), c("has_call", "complete"))
+  manifest <- calls |>
+    select(species_folder, clip_file, recording, species_label, begin_time,
+           end_time, call_start_in_clip, call_end_in_clip, clip_start,
+           duration, low_freq, high_freq, annotator, recording_date,
+           recording_hour, source_audio, begin_path, source_table,
+           any_of(others))
+  manifest <- cut_clips(manifest, output_dir, simulate = simulate) |>
+    relocate(status, .after = clip_file)
+
+  # 6. the table that links each clip to its source, written whole or not
+  # at all
+  if (!simulate) {
+    path <- file.path(output_dir, "annotation_clips.csv")
+    tmp <- tempfile("annotation_clips", tmpdir = output_dir, fileext = ".csv")
+    write_csv(manifest, tmp, na = "")
+    file.rename(tmp, path)
+    message("Clip table written to ", path)
+  }
+  manifest
+}

@@ -47,6 +47,12 @@
 #' @param complete `TRUE` or a character vector of recording names (file
 #'   names without extension): the recordings that were fully annotated. A
 #'   `complete` column of a `"csv"` table takes precedence.
+#' @param keep `NULL` or a character vector of other columns to retain, as
+#'   text, e.g. `c("call_type", "quality", "confidence")` for the type of
+#'   call, a quality grade or the score of a BirdNET detection. Names are
+#'   standardised like the columns (`"Call Type"` becomes `call_type`). A
+#'   column missing from some tables is `NA` in their rows; a column found
+#'   in no table is an error.
 #'
 #' @return A tibble (class `tbl_df`) with one row per call, and one row
 #'   per recording annotated with no call: `recording` (file name without
@@ -55,7 +61,7 @@
 #'   (seconds within the recording, `NA` for a recording with no call),
 #'   `low_freq`, `high_freq` and `annotator` (`NA` when the table has no
 #'   such column), `has_call` (logical) and `complete` (logical); also
-#'   `begin_path` when the tables give it.
+#'   `begin_path` when the tables give it, and the columns of `keep`.
 #' @seealso [annotations_to_windows()], [window_performance()].
 #' @export
 #' @examples
@@ -75,8 +81,22 @@
 #' read_annotation_tables(tmp)
 read_annotation_tables <- function(path, format = c("raven", "csv"),
                                    species_column = NULL, pattern = NULL,
-                                   complete = TRUE) {
+                                   complete = TRUE, keep = NULL) {
   format <- match.arg(format)
+  if (!is.null(keep) && (!is.character(keep) || length(keep) == 0 ||
+                           anyNA(keep) || any(!nzchar(keep)))) {
+    stop("`keep` must be NULL or a character vector of column names.",
+         call. = FALSE)
+  }
+  keep <- unique(standardise_names(keep))
+  reserved <- intersect(keep, c("recording", "source_table", "species_label",
+                                "begin_time", "end_time", "low_freq",
+                                "high_freq", "annotator", "has_call",
+                                "complete", "begin_path"))
+  if (length(reserved) > 0) {
+    stop("Column(s) of `keep` already in the output: ",
+         paste(reserved, collapse = ", "), call. = FALSE)
+  }
   if (!is.character(path) || length(path) == 0 || anyNA(path)) {
     stop("`path` must be a character vector of files or folders.",
          call. = FALSE)
@@ -116,8 +136,29 @@ read_annotation_tables <- function(path, format = c("raven", "csv"),
                na = c("", "NA"), progress = FALSE, show_col_types = FALSE)
     }
     names(tb) <- standardise_names(names(tb))
-    annotation_rows(tb, f, format, species_column)
+    found <- intersect(keep, names(tb))
+    extra <- tb[found]
+    rows <- annotation_rows(tb, f, format, species_column)
+    # the kept columns follow the rows of the calls (one view of Raven)
+    if ("view" %in% names(tb) && nrow(tb) > 0 && nrow(rows) < nrow(tb)) {
+      views <- unique(tb$view)
+      one <- views[str_detect(views, "^Spectrogram")][1]
+      if (is.na(one)) one <- views[1]
+      extra <- extra[tb$view == one, , drop = FALSE]
+    }
+    for (col in keep) {
+      rows[[col]] <- if (col %in% found && nrow(extra) == nrow(rows)) {
+        extra[[col]]
+      } else NA_character_
+    }
+    attr(rows, "found") <- found
+    rows
   })
+  absent <- setdiff(keep, unlist(lapply(tables, attr, "found")))
+  if (length(absent) > 0) {
+    stop("Column(s) of `keep` in no annotation table: ",
+         paste(absent, collapse = ", "), call. = FALSE)
+  }
   out <- list_rbind(tables)
 
   # 3. completeness: a csv column wins, otherwise the argument
