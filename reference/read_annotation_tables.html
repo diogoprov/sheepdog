@@ -96,7 +96,8 @@ Raven or the export of an annotation platform. They are the input of
 <span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raven"</span>, <span class="st">"csv"</span><span class="op">)</span>,</span>
 <span>  species_column <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  pattern <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  complete <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  complete <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  keep <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -131,6 +132,15 @@ and <code>"\\.csv$"</code> for <code>"csv"</code>.</p></dd>
 names without extension): the recordings that were fully annotated. A
 <code>complete</code> column of a <code>"csv"</code> table takes precedence.</p></dd>
 
+
+<dt id="arg-keep">keep<a class="anchor" aria-label="anchor" href="#arg-keep"></a></dt>
+<dd><p><code>NULL</code> or a character vector of other columns to retain, as
+text, e.g. <code>c("call_type", "quality", "confidence")</code> for the type of
+call, a quality grade or the score of a BirdNET detection. Names are
+standardised like the columns (<code>"Call Type"</code> becomes <code>call_type</code>). A
+column missing from some tables is <code>NA</code> in their rows; a column found
+in no table is an error.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -141,7 +151,7 @@ extension), <code>source_table</code>, <code>species_label</code> (the species a
 (seconds within the recording, <code>NA</code> for a recording with no call),
 <code>low_freq</code>, <code>high_freq</code> and <code>annotator</code> (<code>NA</code> when the table has no
 such column), <code>has_call</code> (logical) and <code>complete</code> (logical); also
-<code>begin_path</code> when the tables give it.</p>
+<code>begin_path</code> when the tables give it, and the columns of <code>keep</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -191,8 +201,8 @@ file name without extension), and the others are kept with
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   recording    source_table species_label begin_time end_time low_freq high_freq</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> S1_20240101… /tmp/Rtmpr2… boa-ran              4.2      4.9       <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> S1_20240101… /tmp/Rtmpr2… boa-ran             10.1     11.5       <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> S1_20240101… /tmp/RtmpaX… boa-ran              4.2      4.9       <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> S1_20240101… /tmp/RtmpaX… boa-ran             10.1     11.5       <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: annotator &lt;chr&gt;, has_call &lt;lgl&gt;, complete &lt;lgl&gt;</span></span>
 </code></pre></div>
     </div>

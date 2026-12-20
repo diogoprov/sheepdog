@@ -125,6 +125,8 @@ precision.
   : Read annotation tables
 - [`annotations_to_windows()`](https://provetelab.org/sheepdog/reference/annotations_to_windows.md)
   : Label the classifier windows from annotated calls
+- [`annotations_to_clips()`](https://provetelab.org/sheepdog/reference/annotations_to_clips.md)
+  : Cut clips of annotated calls, keeping their source
 - [`window_performance()`](https://provetelab.org/sheepdog/reference/window_performance.md)
   : Precision and recall per classifier window
 - [`window_calibration()`](https://provetelab.org/sheepdog/reference/window_calibration.md)

@@ -14,7 +14,8 @@ read_annotation_tables(
   format = c("raven", "csv"),
   species_column = NULL,
   pattern = NULL,
-  complete = TRUE
+  complete = TRUE,
+  keep = NULL
 )
 ```
 
@@ -48,6 +49,15 @@ read_annotation_tables(
   extension): the recordings that were fully annotated. A `complete`
   column of a `"csv"` table takes precedence.
 
+- keep:
+
+  `NULL` or a character vector of other columns to retain, as text, e.g.
+  `c("call_type", "quality", "confidence")` for the type of call, a
+  quality grade or the score of a BirdNET detection. Names are
+  standardised like the columns (`"Call Type"` becomes `call_type`). A
+  column missing from some tables is `NA` in their rows; a column found
+  in no table is an error.
+
 ## Value
 
 A tibble (class `tbl_df`) with one row per call, and one row per
@@ -57,7 +67,7 @@ extension), `source_table`, `species_label` (the species as written,
 within the recording, `NA` for a recording with no call), `low_freq`,
 `high_freq` and `annotator` (`NA` when the table has no such column),
 `has_call` (logical) and `complete` (logical); also `begin_path` when
-the tables give it.
+the tables give it, and the columns of `keep`.
 
 ## Details
 
@@ -115,7 +125,7 @@ read_annotation_tables(tmp)
 #> # A tibble: 2 × 10
 #>   recording    source_table species_label begin_time end_time low_freq high_freq
 #>   <chr>        <chr>        <chr>              <dbl>    <dbl>    <dbl>     <dbl>
-#> 1 S1_20240101… /tmp/Rtmpr2… boa-ran              4.2      4.9       NA        NA
-#> 2 S1_20240101… /tmp/Rtmpr2… boa-ran             10.1     11.5       NA        NA
+#> 1 S1_20240101… /tmp/RtmpaX… boa-ran              4.2      4.9       NA        NA
+#> 2 S1_20240101… /tmp/RtmpaX… boa-ran             10.1     11.5       NA        NA
 #> # ℹ 3 more variables: annotator <chr>, has_call <lgl>, complete <lgl>
 ```
