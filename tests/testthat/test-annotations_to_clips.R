@@ -178,3 +178,67 @@ test_that("annotations_to_clips() cuts the clips and writes the table", {
     ann, out, audio_dir = dir, clip_length = 3)))
   expect_identical(clips2$status, rep("already_exists", 4))
 })
+
+test_that("other annotation fields are kept and can go in the clip name", {
+  dir <- withr::local_tempdir()
+  raven <- data.frame(
+    Selection = c(1, 1, 2, 2),
+    View = rep(c("Waveform 1", "Spectrogram 1"), 2), Channel = 1,
+    `Begin Time (s)` = c(1, 1, 5, 5), `End Time (s)` = c(2, 2, 6, 6),
+    Species = "boa-ran", `Call Type` = c("type 1", "type 1", "type 2", "type 2"),
+    Quality = c("good", "good", NA, NA), Confidence = c(0.87, 0.87, 0.5, 0.5),
+    check.names = FALSE)
+  utils::write.table(raven,
+    file.path(dir, "S1_20240101_200000.Table.1.selections.txt"),
+    sep = "\t", row.names = FALSE, quote = FALSE, na = "")
+  # a second table without the quality column
+  utils::write.table(raven[1:2, setdiff(names(raven), "Quality")],
+    file.path(dir, "S2_20240101_200000.Table.1.selections.txt"),
+    sep = "\t", row.names = FALSE, quote = FALSE)
+  ann <- suppressMessages(read_annotation_tables(
+    dir, keep = c("Call Type", "quality", "confidence")))
+  expect_identical(nrow(ann), 3L)
+  expect_identical(ann$call_type, c("type 1", "type 2", "type 1"))
+  expect_identical(ann$quality, c("good", NA, NA))
+  expect_identical(ann$confidence, c("0.87", "0.5", "0.87"))
+  expect_error(read_annotation_tables(dir, keep = "nothing"),
+               "in no annotation table")
+  expect_error(read_annotation_tables(dir, keep = "begin_time"),
+               "already in the output")
+  expect_error(read_annotation_tables(dir, keep = NA_character_), "keep")
+
+  clips <- suppressWarnings(suppressMessages(annotations_to_clips(
+    ann, withr::local_tempdir(), audio_dir = dir,
+    name_fields = c("call_type", "quality", "confidence"), simulate = TRUE)))
+  expect_identical(clips$clip_file, c(
+    "S1_20240101_200000_1.000s_boa_ran_type-1_good_0.87.wav",
+    "S1_20240101_200000_5.000s_boa_ran_type-2_NA_0.5.wav",
+    "S2_20240101_200000_1.000s_boa_ran_type-1_NA_0.87.wav"))
+  # the table keeps the values as they were
+  expect_identical(clips$call_type, ann$call_type)
+  expect_identical(clips$quality, ann$quality)
+  expect_error(annotations_to_clips(ann, tempdir(), audio_dir = dir,
+                                    name_fields = "grade", simulate = TRUE),
+               "grade")
+})
+
+test_that("annotations_to_clips() writes the table without 'av'", {
+  # cut_clips() is mocked, so the table is tested where 'av' is missing
+  local_mocked_bindings(cut_clips = function(manifest, output_dir,
+                                             simulate = FALSE) {
+    manifest$status <- "ok"
+    manifest
+  })
+  dir <- annotated_dir()
+  ann <- suppressMessages(read_annotation_tables(dir))
+  out <- withr::local_tempdir()
+  expect_message(clips <- annotations_to_clips(ann, out, audio_dir = dir),
+                 "Clip table written")
+  tab <- readr::read_csv(file.path(out, "annotation_clips.csv"),
+                         show_col_types = FALSE)
+  expect_identical(names(tab), names(clips))
+  expect_identical(tab$clip_file, clips$clip_file)
+  expect_identical(list.files(out), "annotation_clips.csv")
+  expect_error(annotations_to_clips(ann, out, name_fields = NA_character_),
+               "name_fields")
+})

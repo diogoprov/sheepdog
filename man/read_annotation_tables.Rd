@@ -9,7 +9,8 @@ read_annotation_tables(
   format = c("raven", "csv"),
   species_column = NULL,
   pattern = NULL,
-  complete = TRUE
+  complete = TRUE,
+  keep = NULL
 )
 }
 \arguments{
@@ -30,6 +31,13 @@ and \code{"\\\\.csv$"} for \code{"csv"}.}
 \item{complete}{\code{TRUE} or a character vector of recording names (file
 names without extension): the recordings that were fully annotated. A
 \code{complete} column of a \code{"csv"} table takes precedence.}
+
+\item{keep}{\code{NULL} or a character vector of other columns to retain, as
+text, e.g. \code{c("call_type", "quality", "confidence")} for the type of
+call, a quality grade or the score of a BirdNET detection. Names are
+standardised like the columns (\code{"Call Type"} becomes \code{call_type}). A
+column missing from some tables is \code{NA} in their rows; a column found
+in no table is an error.}
 }
 \value{
 A tibble (class \code{tbl_df}) with one row per call, and one row
@@ -39,7 +47,7 @@ extension), \code{source_table}, \code{species_label} (the species as written,
 (seconds within the recording, \code{NA} for a recording with no call),
 \code{low_freq}, \code{high_freq} and \code{annotator} (\code{NA} when the table has no
 such column), \code{has_call} (logical) and \code{complete} (logical); also
-\code{begin_path} when the tables give it.
+\code{begin_path} when the tables give it, and the columns of \code{keep}.
 }
 \description{
 Reads tables of calls annotated by hand, one row per call with its start

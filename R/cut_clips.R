@@ -284,12 +284,18 @@ extraction_info <- function(data_dir, classifier, simulate, args) {
 #'
 #' * its file name, `<recording>_<begin>s_<species_folder>.wav`, where
 #'   `<begin>` is the start of the call in the source recording, in seconds
-#'   with three decimals (a suffix `_2`, `_3`, ... separates calls with the
-#'   same recording, start and species, e.g. from two annotators);
+#'   with three decimals, followed by the values of `name_fields`, if any
+#'   (e.g. `..._boa_ran_type-1_good.wav`); a suffix `_2`, `_3`, ...
+#'   separates calls with the same name, e.g. from two annotators;
 #' * the table `<output_dir>/annotation_clips.csv`, one row per clip, with
 #'   the source recording and its path, the times of the call in the
-#'   recording and in the clip, the frequency band, the annotator and the
-#'   annotation table it came from.
+#'   recording and in the clip, the frequency band, the annotator, the
+#'   annotation table it came from and every other column of
+#'   `annotations` (such as those kept by `read_annotation_tables(keep = )`).
+#'
+#' The name is for reading at a glance: the values of `name_fields` lose
+#' every character other than letters, digits, `.` and `-` (a run of them
+#' becomes `-`; `NA` is written `NA`). The table keeps them as they were.
 #'
 #' Exporting the selections as clips from the annotation software usually
 #' renames the files, so the link to the source recording has to be rebuilt
@@ -326,6 +332,11 @@ extraction_info <- function(data_dir, classifier, simulate, args) {
 #'   letters and digits replaced by `_`.
 #' @param audio_ext Character vector, extensions of the audio files searched
 #'   in `audio_dir` (case is ignored).
+#' @param name_fields `NULL` or a character vector of columns of
+#'   `annotations` whose values are added to the clip name, in order, after
+#'   the species: e.g. `c("call_type", "quality")`, or `"confidence"` for
+#'   clips of BirdNET detections (read with
+#'   `read_annotation_tables(keep = )`).
 #' @inheritParams select_clips
 #' @inheritParams cut_clips
 #'
@@ -336,8 +347,10 @@ extraction_info <- function(data_dir, classifier, simulate, args) {
 #'   `call_end_in_clip` (the call in the clip, s), `clip_start` and
 #'   `duration` (the clip in the recording, s), `low_freq`, `high_freq`,
 #'   `annotator`, `recording_date`, `recording_hour` (from names of the form
-#'   `<...>_YYYYMMDD_HHMMSS`), `source_audio`, `begin_path` and
-#'   `source_table`. With `simulate = TRUE` nothing is written.
+#'   `<...>_YYYYMMDD_HHMMSS`), `source_audio`, `begin_path`,
+#'   `source_table` and the other columns of `annotations` (but
+#'   `has_call` and `complete`). With `simulate = TRUE` nothing is
+#'   written.
 #' @seealso [read_annotation_tables()], [cut_clips()].
 #' @examples
 #' # A Raven selection table with two calls, and a 15-s silent recording
@@ -367,6 +380,10 @@ extraction_info <- function(data_dir, classifier, simulate, args) {
 #' close(con)
 #' ann <- read_annotation_tables(tmp)
 #' out <- file.path(tempdir(), "annotation_clips")
+#' # Other columns of the tables (a call type, a quality grade, the
+#' # confidence of a BirdNET detection) can be kept and put in the name:
+#' # read_annotation_tables(tmp, keep = "call_type") and then
+#' # annotations_to_clips(ann, out, name_fields = "call_type")
 #' # 3-s clips centred on each call; check before cutting
 #' clips <- annotations_to_clips(ann, out, audio_dir = tmp, clip_length = 3,
 #'                               simulate = TRUE)
@@ -382,9 +399,19 @@ annotations_to_clips <- function(annotations, output_dir, audio_dir = NULL,
                                  species_map = NULL,
                                  audio_ext = c("wav", "flac", "mp3", "ogg",
                                                "m4a", "aac"),
+                                 name_fields = NULL,
                                  remap_from = NULL, remap_to = NULL,
                                  simulate = FALSE) {
   check_data_frame(annotations, "annotations")
+  if (!is.null(name_fields)) {
+    if (!is.character(name_fields) || length(name_fields) == 0 ||
+        anyNA(name_fields)) {
+      stop("`name_fields` must be NULL or a character vector of column ",
+           "names.", call. = FALSE)
+    }
+    check_columns(annotations, name_fields, "annotations",
+                  hint = "Keep them with read_annotation_tables(keep = ).")
+  }
   check_columns(annotations, c("recording", "species_label", "begin_time",
                                "end_time", "has_call"), "annotations",
                 hint = "Read it with read_annotation_tables().")
@@ -486,16 +513,26 @@ annotations_to_clips <- function(annotations, output_dir, audio_dir = NULL,
   base <- paste0(calls$recording, "_",
                  formatC(calls$begin_time, format = "f", digits = 3), "s_",
                  calls$species_folder)
+  for (col in name_fields) {
+    value <- as.character(calls[[col]])
+    value[is.na(value)] <- "NA"
+    value <- str_replace_all(str_trim(value), "[^A-Za-z0-9.-]+", "-")
+    base <- paste0(base, "_", value)
+  }
   nth <- stats::ave(seq_along(base), base, FUN = seq_along)
   calls$clip_file <- paste0(base, ifelse(nth > 1, paste0("_", nth), ""),
                             ".wav")
   calls <- bind_cols(calls, parse_date_hour(calls$recording))
 
+  # the other columns of the annotations (e.g. kept with
+  # read_annotation_tables(keep = )) follow, so no metadata is lost
+  others <- setdiff(names(annotations), c("has_call", "complete"))
   manifest <- calls |>
     select(species_folder, clip_file, recording, species_label, begin_time,
            end_time, call_start_in_clip, call_end_in_clip, clip_start,
            duration, low_freq, high_freq, annotator, recording_date,
-           recording_hour, source_audio, begin_path, source_table)
+           recording_hour, source_audio, begin_path, source_table,
+           any_of(others))
   manifest <- cut_clips(manifest, output_dir, simulate = simulate) |>
     relocate(status, .after = clip_file)
 

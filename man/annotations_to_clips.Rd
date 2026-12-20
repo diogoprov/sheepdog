@@ -12,6 +12,7 @@ annotations_to_clips(
   padding = 0,
   species_map = NULL,
   audio_ext = c("wav", "flac", "mp3", "ogg", "m4a", "aac"),
+  name_fields = NULL,
   remap_from = NULL,
   remap_to = NULL,
   simulate = FALSE
@@ -43,6 +44,12 @@ letters and digits replaced by \verb{_}.}
 \item{audio_ext}{Character vector, extensions of the audio files searched
 in \code{audio_dir} (case is ignored).}
 
+\item{name_fields}{\code{NULL} or a character vector of columns of
+\code{annotations} whose values are added to the clip name, in order, after
+the species: e.g. \code{c("call_type", "quality")}, or \code{"confidence"} for
+clips of BirdNET detections (read with
+\code{read_annotation_tables(keep = )}).}
+
 \item{remap_from, remap_to}{\code{NULL} or character scalars. Replace the
 prefix \code{remap_from} of the
 \code{begin_path} paths by \code{remap_to}, e.g. \code{"N:/"} and \code{"/Volumes/Arara/"}.
@@ -61,8 +68,10 @@ A tibble (class \code{tbl_df}), the table written to
 \code{call_end_in_clip} (the call in the clip, s), \code{clip_start} and
 \code{duration} (the clip in the recording, s), \code{low_freq}, \code{high_freq},
 \code{annotator}, \code{recording_date}, \code{recording_hour} (from names of the form
-\verb{<...>_YYYYMMDD_HHMMSS}), \code{source_audio}, \code{begin_path} and
-\code{source_table}. With \code{simulate = TRUE} nothing is written.
+\verb{<...>_YYYYMMDD_HHMMSS}), \code{source_audio}, \code{begin_path},
+\code{source_table} and the other columns of \code{annotations} (but
+\code{has_call} and \code{complete}). With \code{simulate = TRUE} nothing is
+written.
 }
 \description{
 Cuts one clip per call annotated by hand (from \code{\link[=read_annotation_tables]{read_annotation_tables()}},
@@ -75,13 +84,19 @@ where it came from in two places:
 \itemize{
 \item its file name, \verb{<recording>_<begin>s_<species_folder>.wav}, where
 \verb{<begin>} is the start of the call in the source recording, in seconds
-with three decimals (a suffix \verb{_2}, \verb{_3}, ... separates calls with the
-same recording, start and species, e.g. from two annotators);
+with three decimals, followed by the values of \code{name_fields}, if any
+(e.g. \verb{..._boa_ran_type-1_good.wav}); a suffix \verb{_2}, \verb{_3}, ...
+separates calls with the same name, e.g. from two annotators;
 \item the table \verb{<output_dir>/annotation_clips.csv}, one row per clip, with
 the source recording and its path, the times of the call in the
-recording and in the clip, the frequency band, the annotator and the
-annotation table it came from.
+recording and in the clip, the frequency band, the annotator, the
+annotation table it came from and every other column of
+\code{annotations} (such as those kept by \code{read_annotation_tables(keep = )}).
 }
+
+The name is for reading at a glance: the values of \code{name_fields} lose
+every character other than letters, digits, \code{.} and \code{-} (a run of them
+becomes \code{-}; \code{NA} is written \code{NA}). The table keeps them as they were.
 
 Exporting the selections as clips from the annotation software usually
 renames the files, so the link to the source recording has to be rebuilt
@@ -128,6 +143,10 @@ writeBin(integer(n), con, size = 2, endian = "little")
 close(con)
 ann <- read_annotation_tables(tmp)
 out <- file.path(tempdir(), "annotation_clips")
+# Other columns of the tables (a call type, a quality grade, the
+# confidence of a BirdNET detection) can be kept and put in the name:
+# read_annotation_tables(tmp, keep = "call_type") and then
+# annotations_to_clips(ann, out, name_fields = "call_type")
 # 3-s clips centred on each call; check before cutting
 clips <- annotations_to_clips(ann, out, audio_dir = tmp, clip_length = 3,
                               simulate = TRUE)
