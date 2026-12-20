@@ -60,7 +60,7 @@ proporcional por sítio. É o equivalente ao `sampling_mode =
 "random_recordings"` do sheepdog e identifica as distribuições de scores dos
 verdadeiros e dos falsos positivos sem depender do classificador.
 
-## Estado (19/12/2026)
+## Estado (20/12/2026)
 
 - 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
   versão enviada em 20/11. A página do pacote
@@ -69,7 +69,7 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   as 12 vinhetas; em 18/12 o README passou a instalar pelo CRAN e a
   r-universe ficou para a versão de desenvolvimento (#197). Em 19/12 a
   `main` passou a 3.4.1.9001, para separar das mudanças de comportamento
-  desde a 3.4.1.9000; ela reúne #178 a #199 para a 3.5.0, que sai na
+  desde a 3.4.1.9000; ela reúne #178 a #202 para a 3.5.0, que sai na
   próxima submissão.
 - 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
   os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
@@ -139,6 +139,24 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   `plot_inclusion_audit()`, uma seção em `threshold_record(inclusion = )`
   e a coluna `inclusion_flag`: as funções de limiar deixam de fora os
   clipes marcados.
+- 20/12/2026: **clipes de chamadas anotadas (PR #202, mergeado).** Pedido
+  da Liliana: exportar as seleções como clipes no Raven renomeia os
+  arquivos e perde a gravação de origem, que era refeita à mão no Excel.
+  `annotations_to_clips()` corta um clipe por chamada de
+  `read_annotation_tables()` em `clips/<espécie>/` (o formato das pastas
+  de treino do BirdNET). O nome leva a gravação, o início da chamada e a
+  espécie, e `annotation_clips.csv` liga cada clipe à gravação, aos tempos
+  da chamada, à faixa de frequência, ao anotador e à tabela. Por um segundo
+  pedido dela, `read_annotation_tables(keep = )` guarda outras colunas
+  (tipo de canto, qualidade, confiança do BirdNET) e `name_fields` as põe
+  no nome do clipe. Página:
+  https://provetelab.org/sheepdog/reference/annotations_to_clips.html.
+- 19/12/2026: **plano da rodada por faixas abaixo de 0,5 no FrogNet (PR
+  #201, mergeado).** `dev/fase2/PLANO-rodada-faixas-frognet.md` fixa,
+  antes de qualquer sorteio, a rodada `score_bands` por ocasião nas faixas
+  0,1–0,3 e 0,3–0,5 que testa ψ como ocupação (critério 3b), com o braço
+  C de `sim_trunc.R` para o tamanho da amostra. As decisões em aberto são
+  do Diogo; o script do sorteio e o manifesto ficam no repositório privado.
 - 19/12/2026: **células sem detecção e censos no core (#198, PR #199,
   mergeado).** Achado na análise do El Silencio (Zenodo
   10.5281/zenodo.17064353) para o workshop: `suggest_core_species()` dava
