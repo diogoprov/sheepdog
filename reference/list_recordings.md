@@ -113,7 +113,7 @@ list_recordings(audio)
 #> # A tibble: 3 × 2
 #>   site  source_audio                                       
 #>   <chr> <chr>                                              
-#> 1 ARA   /tmp/RtmpwmW3kM/audio/ARA/ARA01_20211001_190000.wav
-#> 2 ARA   /tmp/RtmpwmW3kM/audio/ARA/ARA01_20211001_200000.wav
-#> 3 BAI   /tmp/RtmpwmW3kM/audio/BAI/BAI01_20211001_190000.wav
+#> 1 ARA   /tmp/RtmpY2myn3/audio/ARA/ARA01_20211001_190000.wav
+#> 2 ARA   /tmp/RtmpY2myn3/audio/ARA/ARA01_20211001_200000.wav
+#> 3 BAI   /tmp/RtmpY2myn3/audio/BAI/BAI01_20211001_190000.wav
 ```
