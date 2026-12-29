@@ -123,6 +123,8 @@ reference:
       - plot_calibration_curves
       - detection_history
       - threshold_history
+      - occasion_history
+      - history_matrix
       - summarise_history
       - plot_calibration
   - title: Stage 2 - Bayesian calibration

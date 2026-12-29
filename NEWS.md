@@ -1,5 +1,15 @@
 # sheepdog (development version)
 
+- `occasion_history()` joins the nights of `threshold_history()` or
+  `detection_history()` into occasions of `block` days, for occupancy
+  models (#206, proposed by Larissa S. M. Sugai). It takes the list of
+  recordings, so the recorded days without a prediction enter as
+  non-detections, and reports the effort of each occasion
+  (`days_recorded`, `n_recordings`). Blocks start on the first day of each
+  site or on the same date at all sites (`start`), and occasions with
+  fewer than `min_days` recorded days are `NA`. Site x species cells
+  without a threshold stay `NA` instead of being filled with zeros.
+  `history_matrix()` gives the site x occasion matrix of a species.
 - `annotations_to_clips()` cuts one clip per call annotated by hand (Raven
   selection tables or csv, read with `read_annotation_tables()`), into one
   folder per species, the layout of the BirdNET training folders. The clip

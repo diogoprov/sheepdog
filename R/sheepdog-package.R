@@ -136,6 +136,9 @@ utils::globalVariables(c(
   "p_tp_at_threshold", "p_tp_lower", "p_value", "pos", "pr_reliable",
   "prec", "prec_empirical", "prec_high", "precision_above",
   "precision_at_threshold", "precision_used", "n_missing",
+  # occasion_history.R
+  ".start", ".unknown", ".reported", "day", "days_recorded", "detection",
+  "first_day", "last_day", "n_recordings", "occasion",
   # inclusion_audit.R
   ".a", ".b", ".centre", ".checked", ".dur", ".e", ".end", ".flag",
   ".half", ".has_verdict", ".positive", ".rec", ".row", ".site", ".sp",
