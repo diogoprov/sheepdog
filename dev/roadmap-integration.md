@@ -60,7 +60,7 @@ proporcional por sítio. É o equivalente ao `sampling_mode =
 "random_recordings"` do sheepdog e identifica as distribuições de scores dos
 verdadeiros e dos falsos positivos sem depender do classificador.
 
-## Estado (20/12/2026)
+## Estado (29/12/2026)
 
 - 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
   versão enviada em 20/11. A página do pacote
@@ -69,7 +69,7 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   as 12 vinhetas; em 18/12 o README passou a instalar pelo CRAN e a
   r-universe ficou para a versão de desenvolvimento (#197). Em 19/12 a
   `main` passou a 3.4.1.9001, para separar das mudanças de comportamento
-  desde a 3.4.1.9000; ela reúne #178 a #202 para a 3.5.0, que sai na
+  desde a 3.4.1.9000; ela reúne #178 a #207 para a 3.5.0, que sai na
   próxima submissão.
 - 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
   os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
@@ -139,6 +139,18 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   `plot_inclusion_audit()`, uma seção em `threshold_record(inclusion = )`
   e a coluna `inclusion_flag`: as funções de limiar deixam de fora os
   clipes marcados.
+- 29/12/2026: **histórias em blocos de dias (#206, PR #207).** Proposta da
+  Larissa, com a primeira implementação. `occasion_history()` junta as
+  noites de `threshold_history()` ou `detection_history()` em ocasiões de
+  um ou mais dias; com a lista de gravações, os dias gravados sem predição
+  entram como não detecções, e cada ocasião traz o seu esforço.
+  `history_matrix()` dá a matriz sítio x ocasião de uma espécie. As funções
+  que já existiam não mudam. Duas diferenças em relação ao código da issue:
+  a célula sem limiar fica toda `NA` (preencher só os dias sem predição com
+  0 daria uma história que nunca chega a 1), e uma noite da história que
+  não está nas gravações gera erro. A história ainda leva os falsos
+  positivos que passam do limiar; para estimá-los, a rota segue sendo
+  `export_occupancy_data()` e o crywolf.
 - 20/12/2026: **clipes de chamadas anotadas (PR #202, mergeado).** Pedido
   da Liliana: exportar as seleções como clipes no Raven renomeia os
   arquivos e perde a gravação de origem, que era refeita à mão no Excel.
