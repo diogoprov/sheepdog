@@ -301,7 +301,20 @@ mats_3 <- community_matrices_draws(history_3, core_species = core)
 mats_A <- community_matrices(history_A, core_species = core_A)
 ```
 
-**Or, for occupancy** (`vignette("crywolf-integration")`):
+**For a detection history in occasions of several days**, from any of the
+nightly histories above except the draws. The list of recordings adds the
+days recorded without a prediction, which are not in the nightly history:
+
+```{r}
+recs <- list_recordings("audio")              # every recording made
+occ  <- occasion_history(history_A, recs, block = 5, min_days = 3)
+history_matrix(occ, "boa_ran")                # site x occasion: 1, 0 or NA
+```
+
+This history keeps the false positives that passed the threshold, and a
+model that takes it as it is assumes that there are none.
+
+**Or, for occupancy with false positives** (`vignette("crywolf-integration")`):
 
 ```{r}
 # threshold route
