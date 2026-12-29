@@ -526,9 +526,19 @@ of core species is manual (<code>core_A</code> below):</p>
 <span><span class="va">mats</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/community_matrices.html">community_matrices</a></span><span class="op">(</span><span class="va">history_1</span>, core_species <span class="op">=</span> <span class="va">core</span><span class="op">)</span></span>
 <span><span class="va">mats_3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/community_matrices_draws.html">community_matrices_draws</a></span><span class="op">(</span><span class="va">history_3</span>, core_species <span class="op">=</span> <span class="va">core</span><span class="op">)</span></span>
 <span><span class="va">mats_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/community_matrices.html">community_matrices</a></span><span class="op">(</span><span class="va">history_A</span>, core_species <span class="op">=</span> <span class="va">core_A</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Or, for occupancy</strong>
-(<code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code>):</p>
+<p><strong>For a detection history in occasions of several
+days</strong>, from any of the nightly histories above except the draws.
+The list of recordings adds the days recorded without a prediction,
+which are not in the nightly history:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">recs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/list_recordings.html">list_recordings</a></span><span class="op">(</span><span class="st">"audio"</span><span class="op">)</span>              <span class="co"># every recording made</span></span>
+<span><span class="va">occ</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/occasion_history.html">occasion_history</a></span><span class="op">(</span><span class="va">history_A</span>, <span class="va">recs</span>, block <span class="op">=</span> <span class="fl">5</span>, min_days <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/history_matrix.html">history_matrix</a></span><span class="op">(</span><span class="va">occ</span>, <span class="st">"boa_ran"</span><span class="op">)</span>                <span class="co"># site x occasion: 1, 0 or NA</span></span></code></pre></div>
+<p>This history keeps the false positives that passed the threshold, and
+a model that takes it as it is assumes that there are none.</p>
+<p><strong>Or, for occupancy with false positives</strong>
+(<code><a href="../articles/crywolf-integration.html">vignette("crywolf-integration")</a></code>):</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># threshold route</span></span>
 <span><span class="fu"><a href="../reference/export_occupancy_data.html">export_occupancy_data</a></span><span class="op">(</span><span class="st">"occupancy"</span>, detections <span class="op">=</span> <span class="va">pred</span>, validation <span class="op">=</span> <span class="va">val_clips</span><span class="op">)</span></span>
 <span><span class="co"># draws route</span></span>

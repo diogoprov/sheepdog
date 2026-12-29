@@ -2,6 +2,23 @@
 
 ## sheepdog (development version)
 
+- [`occasion_history()`](https://provetelab.org/sheepdog/reference/occasion_history.md)
+  joins the nights of
+  [`threshold_history()`](https://provetelab.org/sheepdog/reference/threshold_history.md)
+  or
+  [`detection_history()`](https://provetelab.org/sheepdog/reference/detection_history.md)
+  into occasions of `block` days, for occupancy models
+  ([\#206](https://github.com/diogoprov/sheepdog/issues/206), proposed
+  by Larissa S. M. Sugai). It takes the list of recordings, so the
+  recorded days without a prediction enter as non-detections, and
+  reports the effort of each occasion (`days_recorded`, `n_recordings`).
+  Blocks start on the first day of each site or on the same date at all
+  sites (`start`), and occasions with fewer than `min_days` recorded
+  days are `NA`. Site x species cells without a threshold stay `NA`
+  instead of being filled with zeros.
+  [`history_matrix()`](https://provetelab.org/sheepdog/reference/history_matrix.md)
+  gives the site x occasion matrix of a species.
+
 - [`annotations_to_clips()`](https://provetelab.org/sheepdog/reference/annotations_to_clips.md)
   cuts one clip per call annotated by hand (Raven selection tables or
   csv, read with

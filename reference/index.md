@@ -219,6 +219,10 @@ The detections of a night become one cell of the nightly history.
   : Nightly detection history
 - [`threshold_history()`](https://provetelab.org/sheepdog/reference/threshold_history.md)
   : Nightly detection history from empirical thresholds
+- [`occasion_history()`](https://provetelab.org/sheepdog/reference/occasion_history.md)
+  : Detection history in occasions of one or more days
+- [`history_matrix()`](https://provetelab.org/sheepdog/reference/history_matrix.md)
+  : Site x occasion matrix of one species
 - [`summarise_history()`](https://provetelab.org/sheepdog/reference/summarise_history.md)
   : Summarise the detection history by site and species
 - [`plot_calibration()`](https://provetelab.org/sheepdog/reference/plot_calibration.md)
