@@ -69,8 +69,10 @@ verdadeiros e dos falsos positivos sem depender do classificador.
   as 12 vinhetas; em 18/12 o README passou a instalar pelo CRAN e a
   r-universe ficou para a versão de desenvolvimento (#197). Em 19/12 a
   `main` passou a 3.4.1.9001, para separar das mudanças de comportamento
-  desde a 3.4.1.9000; ela reúne #178 a #207 para a 3.5.0, que sai na
-  próxima submissão.
+  desde a 3.4.1.9000; em 30/12 passou a 3.4.1.9002, com
+  `annotations_to_clips()` (#202), `occasion_history()` e
+  `history_matrix()` (#207). Ela reúne #178 a #207 para a 3.5.0, que sai
+  na próxima submissão.
 - 12/12/2026: **verificação só acima do limiar (#182).** Na simulação com
   os geradores calibrados do Curiango (`dev/fase2/sim_trunc.R`), verificar
   só a faixa de cima (scores >= 0,5) enviesa o ψ̄ do v1 de dois estágios
