@@ -312,6 +312,12 @@ article. The full statement is in the
 The plans for sheepdog and crywolf in 2027 are in the
 [roadmap](https://github.com/diogoprov/sheepdog/blob/main/ROADMAP.md).
 
+## Maintainers
+
+- Diogo B. Provete ([@diogoprov](https://github.com/diogoprov)), who is also
+  the CRAN maintainer
+- Larissa S. M. Sugai ([@LSMSugai](https://github.com/LSMSugai))
+
 ## Contributing
 
 Bug reports, questions and pull requests are welcome; see the
