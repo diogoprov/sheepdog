@@ -94,7 +94,10 @@ occasion_draws <- function(export_dir, species = NULL,
     stop("No schema.json in `export_dir`; was it written by ",
          "export_occupancy_data()?", call. = FALSE)
   }
-  require_suggested("arrow", "to read calibration_draws.parquet")
+  # arrow 4.0.0 to 16.1.0 can run code hidden in a Parquet file
+  # (CVE-2024-52338), and the export may come from someone else
+  require_suggested("arrow", "to read calibration_draws.parquet",
+                    min_version = "17.0.0")
   schema <- jsonlite::read_json(schema_file, simplifyVector = TRUE)
   if (length(schema$calibration$covariates) > 0) {
     stop("The calibration of this export depends on continuous ",

@@ -88,6 +88,7 @@
       "@type": "SoftwareApplication",
       "identifier": "arrow",
       "name": "arrow",
+      "version": ">= 17.0.0",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",

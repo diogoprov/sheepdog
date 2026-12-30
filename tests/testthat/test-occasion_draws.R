@@ -23,6 +23,16 @@ test_that("the 1.2 fixture is reproduced from its own settings", {
   expect_identical(unique(guardado$species), "phy_cuv")
 })
 
+test_that("an arrow open to CVE-2024-52338 is refused before reading", {
+  skip_if_not_installed("arrow")
+  dir <- fixture_copy()
+  # finge o arrow 16.1.0, o ultimo com a falha
+  local_mocked_bindings(getNamespaceVersion = function(ns) c(version = "16.1.0"),
+                        .package = "base")
+  expect_error(occasion_draws(dir, write = FALSE),
+               "'arrow' 17.0.0 or newer is needed .* version 16.1.0")
+})
+
 test_that("unscored occasions are NA and drop out of the draw", {
   skip_if_not_installed("arrow")
   dir <- fixture_copy()
