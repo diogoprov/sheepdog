@@ -309,6 +309,14 @@ numbers follow semantic versioning; breaking changes come with a major
 version, an entry in `NEWS.md` and, when results change, a migration
 article. The full statement is in the
 [contributing guide](https://github.com/diogoprov/sheepdog/blob/main/.github/CONTRIBUTING.md#life-cycle).
+The plans for sheepdog and crywolf in 2027 are in the
+[roadmap](https://github.com/diogoprov/sheepdog/blob/main/ROADMAP.md).
+
+## Maintainers
+
+- Diogo B. Provete ([@diogoprov](https://github.com/diogoprov)), who is also
+  the CRAN maintainer
+- Larissa S. M. Sugai ([@LSMSugai](https://github.com/LSMSugai))
 
 ## Contributing
 

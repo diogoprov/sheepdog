@@ -80,9 +80,9 @@ and, when it changes results, in a migration article such as
 `vignette("migration-3.0.0")`. Changes to defaults that alter results are
 announced with a warning before they take effect. Files written by earlier
 versions (clip manifests, validation tables and detection histories, back
-to the scripts of v1.2.0) remain readable. Planned work is tracked in the
-[issues](https://github.com/diogoprov/sheepdog/issues), including the
-alignment with the rOpenSci standards for statistical software.
+to the scripts of v1.2.0) remain readable. Planned work, and what
+is out of scope, is described in the
+[roadmap](https://github.com/diogoprov/sheepdog/blob/main/ROADMAP.md).
 
 ## Code style
 
