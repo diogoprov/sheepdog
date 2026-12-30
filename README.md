@@ -309,6 +309,8 @@ numbers follow semantic versioning; breaking changes come with a major
 version, an entry in `NEWS.md` and, when results change, a migration
 article. The full statement is in the
 [contributing guide](https://github.com/diogoprov/sheepdog/blob/main/.github/CONTRIBUTING.md#life-cycle).
+The plans for sheepdog and crywolf in 2027 are in the
+[roadmap](https://github.com/diogoprov/sheepdog/blob/main/ROADMAP.md).
 
 ## Contributing
 

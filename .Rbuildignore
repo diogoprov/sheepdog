@@ -4,6 +4,7 @@
 ^LICENSE\.md$
 ^README\.md$
 ^NEWS\.md$
+^ROADMAP\.md$
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^\.github$
