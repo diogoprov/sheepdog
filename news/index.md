@@ -2,6 +2,12 @@
 
 ## sheepdog (development version)
 
+- [`occasion_draws()`](https://provetelab.org/sheepdog/reference/occasion_draws.md)
+  now needs ‘arrow’ 17.0.0 or newer, and stops with an older version
+  before it reads the export. Versions 4.0.0 to 16.1.0 can run code
+  hidden in a Parquet file (CVE-2024-52338), a risk when the export
+  folder comes from someone else.
+
 - [`occasion_history()`](https://provetelab.org/sheepdog/reference/occasion_history.md)
   joins the nights of
   [`threshold_history()`](https://provetelab.org/sheepdog/reference/threshold_history.md)
