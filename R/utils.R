@@ -65,13 +65,26 @@ has_suggested <- function(pkg) {
 #' @param pkg Character scalar, package name.
 #' @param purpose Character scalar, completes the error message (e.g.
 #'   `"for the posterior predictive checks"`).
-#' @return `NULL` invisibly; errors when the package is not installed.
+#' @param min_version Character scalar, oldest version accepted, or `NULL`
+#'   for any. R does not enforce the versions in Suggests when a package is
+#'   loaded, so a minimum that matters is checked here.
+#' @return `NULL` invisibly; errors when the package is not installed or is
+#'   older than `min_version`.
 #' @noRd
-require_suggested <- function(pkg, purpose) {
+require_suggested <- function(pkg, purpose, min_version = NULL) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
     stop("Package '", pkg, "' is needed ", purpose, ". Install it with ",
          "install.packages(\"", pkg, "\").", call. = FALSE)
   }
+  if (!is.null(min_version)) {
+    installed <- getNamespaceVersion(pkg)
+    if (package_version(installed) < min_version) {
+      stop("Package '", pkg, "' ", min_version, " or newer is needed ",
+           purpose, "; version ", installed, " is installed. Update it with ",
+           "install.packages(\"", pkg, "\") and restart R.", call. = FALSE)
+    }
+  }
+  invisible(NULL)
 }
 
 #' Take the site from file names

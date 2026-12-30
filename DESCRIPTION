@@ -41,7 +41,7 @@ Imports:
     zip
 Suggests:
     ape,
-    arrow,
+    arrow (>= 17.0.0),
     av,
     brms,
     crywolf,

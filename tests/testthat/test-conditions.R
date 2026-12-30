@@ -22,6 +22,9 @@ test_that("the shared checks give one message for each condition", {
   expect_error(stop_without_inclusion_prob(), "needs `inclusion_prob`")
   expect_error(require_suggested("pacoteinexistente123", "for a test"),
                "Package 'pacoteinexistente123' is needed for a test")
+  expect_error(require_suggested("stats", "for a test", min_version = "999.0"),
+               "Package 'stats' 999.0 or newer is needed for a test; version")
+  expect_silent(require_suggested("stats", "for a test", min_version = "3.0"))
 })
 
 test_that("calibration functions report folds that failed", {
