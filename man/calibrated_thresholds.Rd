@@ -112,6 +112,39 @@ of the classifier with how often the species calls at the site. For a
 threshold this is what is wanted: the precision at a site depends on
 both. It is not a measure of the classifier alone.
 }
+\section{Conditional predictions and sites without reviewed clips}{
+
+P(TP) is \strong{conditional} on the site and the species: the predictions use
+the estimated random effects of each level, not only the fixed
+(population-level) effects. This holds for every function that predicts
+from the calibration, \code{\link[=score_detections]{score_detections()}} and \code{\link[=calibrate]{calibrate()}} included.
+Which effects enter depends on the formula: without a site term, as in
+\code{m2_species_slope} of \code{\link[=calibration_models]{calibration_models()}}, every site of a species has
+the same threshold.
+
+A site with no reviewed clip has no estimated effect. It gets a threshold
+when it is in \code{scored} or \code{cells}, with a warning, and what the threshold
+rests on depends on the model:\tabular{ll}{
+   model \tab site effect of an unreviewed site \cr
+   \code{lme4}, random site effect \tab set to 0: P(TP) comes from the fixed effects and the effects of the species, if the species was reviewed elsewhere \cr
+   \code{brms}, random site effect \tab drawn, in each posterior draw, from the effects of the reviewed sites (\code{sample_new_levels = "uncertainty"} of 'brms'): the posterior is wider, and \code{threshold_lower} usually higher \cr
+   \code{glm} or \code{lme4}, site as a fixed effect (\code{tp ~ logit_conf + site}) \tab cannot be predicted: the threshold is \code{NA} \cr
+   \code{brms}, site as a fixed effect \tab that of the reference level (the first site): do not use this threshold \cr
+   no site term \tab none needed: the same threshold as at the other sites \cr
+}
+
+
+With a site x species effect (\code{m4_species_x_site}), the same applies to a
+combination without reviewed clips even when its site and its species were
+both reviewed, and \strong{no warning is given} in that case; count the
+reviewed clips by site and species to find them. With \code{rule = "precision"} the probabilities are those already in \code{scored}, so the
+warning is the one of \code{\link[=score_detections]{score_detections()}}.
+
+A threshold for an unreviewed site is that of an average site, and says
+nothing about how the classifier does there. Review some clips of the
+site before relying on it.
+}
+
 \examples{
 ex <- system.file("extdata", "example", package = "sheepdog")
 files <- list.files(file.path(ex, "validation"), full.names = TRUE)

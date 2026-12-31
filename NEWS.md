@@ -1,5 +1,16 @@
 # sheepdog (development version)
 
+- Documentation of the thresholds and of the calibration (#211, asked by
+  Larissa S. M. Sugai). `?calibrated_thresholds`, `?score_detections` and
+  `?calibrate` say that the predictions are conditional on the site and
+  species effects, and what happens to a site without reviewed clips with
+  each engine; the warning for such sites no longer says that only the
+  population-level effects are used, since the species effects are too.
+  `?compare_calibration_curves` says that its curves are new fits without
+  random effects, not the chosen calibration model. `?warning_signs` gives
+  the numeric criterion of every sign, with the details of signs 7 and 8.
+  The "Choosing a route" article no longer asks for `"random_detections"`
+  clips in the calibration, nor contradicts itself on `combine_rounds()`.
 - `occasion_draws()` now needs 'arrow' 17.0.0 or newer, and stops with an
   older version before it reads the export. Versions 4.0.0 to 16.1.0 can
   run code hidden in a Parquet file (CVE-2024-52338), a risk when the

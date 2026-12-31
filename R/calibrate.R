@@ -1110,8 +1110,15 @@ calibration_effort <- function(validations, formula,
 #' `glmerMod` model (`allow.new.levels = TRUE` of 'lme4'), the effects of
 #' the new site are set to zero, so P(TP) comes from the fixed and
 #' species effects only. With a `brmsfit` (`allow_new_levels = TRUE` of
-#' 'brms'), the effects of the new site are drawn from the fitted
-#' random-effects distribution, which widens the posterior of P(TP).
+#' 'brms'), the effects of the new site are drawn, in each posterior draw,
+#' from those of the calibrated sites (`sample_new_levels = "uncertainty"`),
+#' which widens the posterior of P(TP). When site is a fixed effect of the
+#' formula, a new site cannot be predicted: its `p_tp` is `NA` with a `glm`
+#' or `glmerMod`, and that of the reference site, not to be used, with a
+#' `brmsfit`. For
+#' sites in the calibration, P(TP) is conditional on the site and species
+#' effects of the model; see the section on conditional predictions in
+#' [calibrated_thresholds()].
 #'
 #' @srrstats {RE4.16} New site levels are predicted from the fixed and
 #'   species effects, as documented here, with a warning.
@@ -1485,6 +1492,12 @@ plot_calibration <- function(fit, validations, min_confidence = 0.1,
 #' selection by highest mean AUC. When the refit is singular,
 #' [fit_calibration()] warns; read `calibration_model.txt` and the
 #' comparison before using the probabilities.
+#'
+#' The probabilities, the thresholds and the history are conditional on the
+#' site and species effects of the selected model, not population-level. A
+#' site of `prediction_tables` with no reviewed clip is scored without a site
+#' effect of its own, with a warning; see the section on conditional
+#' predictions in [calibrated_thresholds()].
 #'
 #' Wood & Kahl (2024, \doi{10.1007/s10336-024-02144-5}) describe the
 #' conversion of BirdNET confidence scores into probabilities for studies in

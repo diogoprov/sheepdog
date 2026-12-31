@@ -117,6 +117,18 @@ and its thresholds are compared with the model-free threshold of the
 weighted precision (\code{\link[=suggest_thresholds]{suggest_thresholds()}}).
 }
 \details{
+\strong{Not the fitted calibration model.} The curves are fitted anew from
+\code{validation}, one group at a time, with the score as the only predictor.
+They have no random effects and no pooling between groups, and the
+function does not take the model chosen by \code{\link[=select_calibration_model]{select_calibration_model()}}.
+With the default \code{by = "species_folder"}, the clips of all sites of a
+species are put together and differences between sites are ignored. The
+\code{"logistic"} curve therefore has the form of \code{\link[=fit_calibration]{fit_calibration()}}, linear
+in the logit, but not its coefficients, and its thresholds differ from
+those of \code{\link[=calibrated_thresholds]{calibrated_thresholds()}}. The verdict is about that form. To
+check the chosen model itself, use \code{\link[=calibration_quality]{calibration_quality()}} and
+\code{\link[=compare_thresholds]{compare_thresholds()}}.
+
 \strong{What is compared.} For each curve:
 \itemize{
 \item \code{cv_logloss}: log-loss of held-out clips in \code{k_folds}-fold

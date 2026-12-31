@@ -109,3 +109,30 @@ test_that("the brms backend adds a conservative threshold", {
   expect_true("threshold_lower" %in% names(thr))
   expect_gte(thr$threshold_lower, thr$threshold)
 })
+
+test_that("thresholds are conditional, and an unreviewed site has no effect", {
+  skip_if_not_installed("lme4")
+  val <- example_validations()
+  fit <- suppressMessages(suppressWarnings(
+    fit_calibration(val, tp ~ logit_conf + (1 | species) + (1 | site))))
+  nd <- data.frame(site = c("NOVO", "ARA"), species = "boa_ran",
+                   logit_conf = stats::qlogis(0.6))
+  b <- lme4::fixef(fit)
+  re <- lme4::ranef(fit)
+  eta <- b[[1]] + b[[2]] * nd$logit_conf + re$species["boa_ran", 1]
+  # new site: fixed and species effects; known site: also its own effect
+  expect_equal(unname(predict_tp(fit, nd)),
+               stats::plogis(eta + c(0, re$site["ARA", 1])))
+  cells <- nd[c("site", "species")]
+  expect_warning(thr <- calibrated_thresholds(fit, target = 0.8,
+                                              cells = cells),
+                 "without an estimated effect of their own.*NOVO")
+  expect_false(anyNA(thr$threshold))
+
+  # site as a fixed effect: a new site cannot be predicted
+  fixed <- fit_calibration(val, tp ~ logit_conf + site)
+  expect_warning(thr <- calibrated_thresholds(fixed, target = 0.8,
+                                              cells = cells),
+                 "NOVO")
+  expect_identical(is.na(thr$threshold), c(TRUE, FALSE))
+})

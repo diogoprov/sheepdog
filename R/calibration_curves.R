@@ -9,6 +9,18 @@
 #' and its thresholds are compared with the model-free threshold of the
 #' weighted precision ([suggest_thresholds()]).
 #'
+#' **Not the fitted calibration model.** The curves are fitted anew from
+#' `validation`, one group at a time, with the score as the only predictor.
+#' They have no random effects and no pooling between groups, and the
+#' function does not take the model chosen by [select_calibration_model()].
+#' With the default `by = "species_folder"`, the clips of all sites of a
+#' species are put together and differences between sites are ignored. The
+#' `"logistic"` curve therefore has the form of [fit_calibration()], linear
+#' in the logit, but not its coefficients, and its thresholds differ from
+#' those of [calibrated_thresholds()]. The verdict is about that form. To
+#' check the chosen model itself, use [calibration_quality()] and
+#' [compare_thresholds()].
+#'
 #' **What is compared.** For each curve:
 #'
 #' - `cv_logloss`: log-loss of held-out clips in `k_folds`-fold

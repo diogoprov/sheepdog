@@ -157,6 +157,12 @@ selection by highest mean AUC. When the refit is singular,
 \code{\link[=fit_calibration]{fit_calibration()}} warns; read \code{calibration_model.txt} and the
 comparison before using the probabilities.
 
+The probabilities, the thresholds and the history are conditional on the
+site and species effects of the selected model, not population-level. A
+site of \code{prediction_tables} with no reviewed clip is scored without a site
+effect of its own, with a warning; see the section on conditional
+predictions in \code{\link[=calibrated_thresholds]{calibrated_thresholds()}}.
+
 Wood & Kahl (2024, \doi{10.1007/s10336-024-02144-5}) describe the
 conversion of BirdNET confidence scores into probabilities for studies in
 which the predictions cannot all be reviewed;

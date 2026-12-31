@@ -340,8 +340,10 @@ When it is not, the curve can fit the bulk of the clips, at low scores,
 and still be wrong near the threshold, where it matters; cross-validated
 log-loss, dominated by the bulk, may not show it.
 `compare_calibration_curves()` fits, for each species, the logistic, a
-quadratic, a GAM (package `mgcv`) and a monotone GAM (package `scam`), and
-judges them in the high score bins and by their thresholds:
+quadratic, a GAM (package `mgcv`) and a monotone GAM (package `scam`), each
+with the score as the only predictor. These are new fits, without the random
+effects of the calibration model: they check the logistic form, not the model
+chosen above. The function judges them in the high score bins and by their thresholds:
 `threshold_precision`, the cut from which the precision of the clips kept,
 as predicted by the curve, reaches the target, is compared with
 `threshold_weighted`, the same cut from the reviewed clips alone (the
@@ -393,7 +395,7 @@ plot_calibration_curves(cmp, validation = val_tab)
 reviewed clips) and predicts P(TP) for every detection of a calibrated
 species. The tables are passed as a vector named by site; the names must
 match the sites of the calibration. A site absent from the calibration is
-scored with the species effects only, with a warning. The night of a
+scored without a site effect of its own, with a warning. The night of a
 detection is its recording date, or the day before for recordings that
 start before `dawn_hour`.
 
@@ -444,6 +446,13 @@ A threshold is `NA` when the cell never reaches the target. With a model
 fitted with `engine = "brms"`, `rule = "probability"` also returns
 `threshold_lower`, the score at which the lower quantile of the posterior of
 P(TP) reaches the target.
+
+The thresholds are conditional on the site and species effects of the model,
+not population-level. A site without reviewed clips has no effect of its own:
+with `lme4` its effect is set to zero, and with `brms` it is drawn from those
+of the reviewed sites, which widens the posterior. Either way the threshold is
+that of an average site; the section on conditional predictions of
+`?calibrated_thresholds` has the details.
 
 Two cautions. With a site effect, P(TP | score, site) mixes the error of
 the classifier with how often the species calls at the site; for a
