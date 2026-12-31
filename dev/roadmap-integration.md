@@ -60,8 +60,17 @@ proporcional por sítio. É o equivalente ao `sampling_mode =
 "random_recordings"` do sheepdog e identifica as distribuições de scores dos
 verdadeiros e dos falsos positivos sem depender do classificador.
 
-## Estado (29/12/2026)
+## Estado (30/12/2026)
 
+- 30/12/2026: **a fazer, `NA` para sítio novo no `brms`.** Quando o sítio é
+  efeito fixo da fórmula (`tp ~ logit_conf + site`), um sítio ausente da
+  calibração recebe, com `engine = "brms"`, a curva do sítio de referência;
+  com `glm` e `lme4`, recebe `NA`. Visto ao responder à #211 e só
+  documentado no #213. Devolver `NA` também no `brms`, em
+  `calibrated_thresholds()` e `score_detections()`, com teste. Conferir o
+  mesmo caso em `history_draws()` e `export_occupancy_data(fit = )`, que
+  também predizem com o modelo. Os modelos de `calibration_models()` não
+  são afetados, porque neles o sítio é efeito aleatório.
 - 14/12/2026: **sheepdog 3.4.1 no CRAN.** A revisão manual aceitou a
   versão enviada em 20/11. A página do pacote
   (https://cran.r-project.org/web/packages/sheepdog/) mostra a 3.4.1
