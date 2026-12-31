@@ -329,8 +329,14 @@ and sites inside it (unless <code>by</code> is used).</li>
 <ul>
 <li>It depends on the model being right: use only species marked “ok” by
 <code><a href="../reference/calibration_quality.html">calibration_quality()</a></code>.</li>
-<li>The reviewed clips must be a random draw of the detections
-(<code>random_detections</code>).</li>
+<li>The reviewed clips must be chosen at random or by their score only,
+never by their verdict. <code>score_bands</code> and
+<code>random_detections</code> clips both serve; only the occupancy
+models with false positives need <code>random_detections</code>.</li>
+<li>P(tp) is conditional on the site and species effects of the model. A
+site without reviewed clips has no effect of its own and is treated as
+an average site, with a warning
+(<code><a href="../reference/calibrated_thresholds.html">?calibrated_thresholds</a></code>).</li>
 <li>Partial pooling can lend a weak cell the curve of the others, and
 outside the reviewed scores the curve is extrapolated.</li>
 <li>A site effect in the curve mixes local calling rate into P(tp).</li>
@@ -498,9 +504,10 @@ that round is drawn second. Each table feeds its own functions:</p>
 Its clips that overlap a clip of the first round are marked in
 <code>previously_reviewed</code> and are reviewed again:
 <code>inherit = TRUE</code> would skip only those found negative, a
-choice by verdict that can bias the occupancy model. Do not stack the
-two tables with <code><a href="../reference/combine_rounds.html">combine_rounds()</a></code> to choose the threshold
-(Points of caution, A).</p>
+choice by verdict that can bias the occupancy model. The threshold comes
+from the <code>score_bands</code> round alone. To add the second round
+to it, read both with <code><a href="../reference/combine_rounds.html">combine_rounds()</a></code>, and never stack the
+tables by hand (Points of caution, A).</p>
 <p><strong>B · way 1.</strong></p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibrate.html">calibrate</a></span><span class="op">(</span>validation_files <span class="op">=</span> <span class="va">val_files</span>, prediction_tables <span class="op">=</span> <span class="va">tables</span>,</span>

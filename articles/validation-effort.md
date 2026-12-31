@@ -105,7 +105,7 @@ select(cv, model, auc_mean, auc_sd)
 #> 2 m3_plus_site            0.928 0.00640
 #> 3 m2_species_slope        0.916 0.00556
 #> 4 m1_species_intercept    0.902 0.00544
-#> 5 m0_global               0.862 0.0121
+#> 5 m0_global               0.862 0.0120
 ```
 
 The effort curve below is drawn for the global model (`m0_global`, a
@@ -629,21 +629,29 @@ target in some group (sign 7, from
 a logistic curve wrong near the threshold (sign 8, from
 [`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md))
 and false positives that cluster in a few recordings (sign 9, the design
-effect by recording). Each species gets a verdict:
-`"trustworthy_with_care"`, `"use_with_caveats"` or `"not_trustworthy"`.
-The verdict describes the heterogeneity of the data, that is what the
-ecological model has to account for, and not the reliability of the
-threshold: larger samples tend to raise more signs, and a threshold
-misses its target mostly by sampling variation, which no sign from the
-same sample tells apart. Apply `threshold_conservative` whatever the
-verdict. Signs 3 to 5 (occupied sites lost, detected days that do not
-track the true activity, false negatives that vary by site) need
-recordings annotated in full and are not checked.
+effect by recording). Sign 7 is raised when at least one group with
+`min_n` clips above the threshold is below `target_precision`, which
+should be the target the threshold was set for; sign 8 follows the
+verdict of
+[`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md).
+The limits of all the signs are in
+[`?warning_signs`](https://provetelab.org/sheepdog/reference/warning_signs.md).
+Each species gets a verdict: `"trustworthy_with_care"`,
+`"use_with_caveats"` or `"not_trustworthy"`. The verdict describes the
+heterogeneity of the data, that is what the ecological model has to
+account for, and not the reliability of the threshold: larger samples
+tend to raise more signs, and a threshold misses its target mostly by
+sampling variation, which no sign from the same sample tells apart.
+Apply `threshold_conservative` whatever the verdict. Signs 3 to 5
+(occupied sites lost, detected days that do not track the true activity,
+false negatives that vary by site) need recordings annotated in full and
+are not checked.
 
 ``` r
 
 warning_signs(val, boot, groups = c("site", "month"),
               threshold_column = "threshold_conservative",
+              target_precision = 0.95,   # the target of `boot`
               curves = compare_calibration_curves(val),
               recall = recall_ceiling(rr, pred, thresholds = boot,
                                       by = c("site", "species_folder"),

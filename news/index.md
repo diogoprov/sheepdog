@@ -2,6 +2,27 @@
 
 ## sheepdog (development version)
 
+- Documentation of the thresholds and of the calibration
+  ([\#211](https://github.com/diogoprov/sheepdog/issues/211), asked by
+  Larissa S. M. Sugai).
+  [`?calibrated_thresholds`](https://provetelab.org/sheepdog/reference/calibrated_thresholds.md),
+  [`?score_detections`](https://provetelab.org/sheepdog/reference/score_detections.md)
+  and
+  [`?calibrate`](https://provetelab.org/sheepdog/reference/calibrate.md)
+  say that the predictions are conditional on the site and species
+  effects, and what happens to a site without reviewed clips with each
+  engine; the warning for such sites no longer says that only the
+  population-level effects are used, since the species effects are too.
+  [`?compare_calibration_curves`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md)
+  says that its curves are new fits without random effects, not the
+  chosen calibration model.
+  [`?warning_signs`](https://provetelab.org/sheepdog/reference/warning_signs.md)
+  gives the numeric criterion of every sign, with the details of signs 7
+  and 8. The “Choosing a route” article no longer asks for
+  `"random_detections"` clips in the calibration, nor contradicts itself
+  on
+  [`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md).
+
 - [`occasion_draws()`](https://provetelab.org/sheepdog/reference/occasion_draws.md)
   now needs ‘arrow’ 17.0.0 or newer, and stops with an older version
   before it reads the export. Versions 4.0.0 to 16.1.0 can run code

@@ -142,6 +142,55 @@ whose true activity is known, that is recordings annotated in full, and
 are not computed here. A sign whose input is missing is `NA`, not
 `FALSE`: it was not checked.
 
+**When each sign is raised.** The limits are arguments, and their
+defaults are screening values:
+
+|  |  |  |
+|----|----|----|
+| sign | raised when | not checked (`NA`) when |
+| 1 | the lowest recall ceiling of the species is below `min_ceiling` (0.5) | no `recall` |
+| 2 | the share of true positives kept is below `min_tp_kept` (0.25) | no threshold, or no positive clip |
+| 6 | the false-positive rate of two levels of a group differs by more than `max_fp_spread` (0.3) | fewer than two levels with `min_n` (15) clips |
+| 7 | the precision above the threshold is below `target_precision` (0.95) in **at least one** group | no group with `min_n` clips above the threshold |
+| 8 | the worst verdict of `curves` is `"no_curve_reaches_target"` or `"use_monotone_or_weighted"` | no `curves`, or the worst verdict is `"sample_more_near_threshold"` or `"too_few_clips"` |
+| 9 | the design effect is above `max_deff` (2) | fewer than `min_n` clips above the threshold, or one per recording |
+
+**Sign 7.** The groups are the levels of each column of `groups`: each
+site, for `"site"`, and each site x level for the other columns. In
+each, the precision is that of the reviewed clips at or above the
+threshold already set for the cell; no new threshold is estimated. It is
+weighted by `1 / inclusion_prob` when every clip has it, and is the
+plain share of positives otherwise. `sign7_share_below` is the share of
+the groups checked that are below the target, and any value above 0
+raises the sign. There is no allowance for sampling error, so a group of
+15 clips can raise it by chance. Give `target_precision` the target the
+thresholds were set for: its default is 0.95, while that of
+[`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)
+is 0.90, and a threshold set for 0.90 is expected to raise the sign at
+0.95.
+
+**Sign 8.** It repeats the verdict of
+[`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md),
+whose limits are the arguments of that function, not of this one. With
+its defaults, and at least 15 effective clips with scores from 0.7
+(`min_n`, `top_from`), the sign is clear (`"keep_logistic"`) when both
+hold:
+
+- the calibration error of the logistic in the high score bins exceeds
+  that of the best flexible curve by at most 0.03 (`max_error`);
+
+- the precision threshold of the logistic is within 0.03 (`tolerance`)
+  of that of the weighted count or, with `n_boot > 0`, the bootstrap
+  interval of their difference includes 0.
+
+It is raised when either fails, and when neither a flexible curve nor
+the weighted count reaches the target. The target is the one given to
+[`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md);
+with several, the worst verdict counts. Its curves have no random
+effects, so the sign is about the logistic form and not about the
+calibration model fitted by
+[`fit_calibration()`](https://provetelab.org/sheepdog/reference/fit_calibration.md).
+
 **Sign 9.** Among the reviewed clips at or above the threshold of their
 cell (all cells of the species together, unweighted), the false
 positives may concentrate in a few recordings, for instance a recording
@@ -228,7 +277,7 @@ warning_signs(val, thr, groups = "site",
               threshold_column = "threshold_conservative",
               file = tempfile(fileext = ".md"))
 #> No reviewed clip has `inclusion_prob`: signs 2 and 6 use every clip, unweighted, and are only indicative.
-#> Warning signs written to /tmp/RtmpePDGVd/file1b663f5cfe63.md
+#> Warning signs written to /tmp/Rtmp0qLmTA/file19821a0d642e.md
 #> # A tibble: 8 × 19
 #>   species_folder threshold sign1_ceiling sign1 sign2_tp_kept sign2
 #>   <chr>              <dbl>         <dbl> <lgl>         <dbl> <lgl>

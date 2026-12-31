@@ -89,8 +89,14 @@ in the calibration are scored with a warning. With a `glm` or `glmerMod`
 model (`allow.new.levels = TRUE` of 'lme4'), the effects of the new site
 are set to zero, so P(TP) comes from the fixed and species effects only.
 With a `brmsfit` (`allow_new_levels = TRUE` of 'brms'), the effects of
-the new site are drawn from the fitted random-effects distribution,
-which widens the posterior of P(TP).
+the new site are drawn, in each posterior draw, from those of the
+calibrated sites (`sample_new_levels = "uncertainty"`), which widens the
+posterior of P(TP). When site is a fixed effect of the formula, a new
+site cannot be predicted: its `p_tp` is `NA` with a `glm` or `glmerMod`,
+and that of the reference site, not to be used, with a `brmsfit`. For
+sites in the calibration, P(TP) is conditional on the site and species
+effects of the model; see the section on conditional predictions in
+[`calibrated_thresholds()`](https://provetelab.org/sheepdog/reference/calibrated_thresholds.md).
 
 ## Examples
 

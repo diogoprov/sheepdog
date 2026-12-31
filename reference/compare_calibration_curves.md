@@ -155,6 +155,23 @@ The attribute `"curves"` holds the fitted curves on the grid (`score`,
 
 ## Details
 
+**Not the fitted calibration model.** The curves are fitted anew from
+`validation`, one group at a time, with the score as the only predictor.
+They have no random effects and no pooling between groups, and the
+function does not take the model chosen by
+[`select_calibration_model()`](https://provetelab.org/sheepdog/reference/select_calibration_model.md).
+With the default `by = "species_folder"`, the clips of all sites of a
+species are put together and differences between sites are ignored. The
+`"logistic"` curve therefore has the form of
+[`fit_calibration()`](https://provetelab.org/sheepdog/reference/fit_calibration.md),
+linear in the logit, but not its coefficients, and its thresholds differ
+from those of
+[`calibrated_thresholds()`](https://provetelab.org/sheepdog/reference/calibrated_thresholds.md).
+The verdict is about that form. To check the chosen model itself, use
+[`calibration_quality()`](https://provetelab.org/sheepdog/reference/calibration_quality.md)
+and
+[`compare_thresholds()`](https://provetelab.org/sheepdog/reference/compare_thresholds.md).
+
 **What is compared.** For each curve:
 
 - `cv_logloss`: log-loss of held-out clips in `k_folds`-fold

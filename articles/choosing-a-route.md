@@ -160,8 +160,14 @@ interval per cell of the matrices.
 
 - It depends on the model being right: use only species marked “ok” by
   [`calibration_quality()`](https://provetelab.org/sheepdog/reference/calibration_quality.md).
-- The reviewed clips must be a random draw of the detections
-  (`random_detections`).
+- The reviewed clips must be chosen at random or by their score only,
+  never by their verdict. `score_bands` and `random_detections` clips
+  both serve; only the occupancy models with false positives need
+  `random_detections`.
+- P(tp) is conditional on the site and species effects of the model. A
+  site without reviewed clips has no effect of its own and is treated as
+  an average site, with a warning
+  ([`?calibrated_thresholds`](https://provetelab.org/sheepdog/reference/calibrated_thresholds.md)).
 - Partial pooling can lend a weak cell the curve of the others, and
   outside the reviewed scores the curve is extrapolated.
 - A site effect in the curve mixes local calling rate into P(tp).
@@ -352,10 +358,11 @@ export_occupancy_data("occupancy", detections = pred, validation = rd_val)
 The `random_detections` round stays an independent draw. Its clips that
 overlap a clip of the first round are marked in `previously_reviewed`
 and are reviewed again: `inherit = TRUE` would skip only those found
-negative, a choice by verdict that can bias the occupancy model. Do not
-stack the two tables with
-[`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md)
-to choose the threshold (Points of caution, A).
+negative, a choice by verdict that can bias the occupancy model. The
+threshold comes from the `score_bands` round alone. To add the second
+round to it, read both with
+[`combine_rounds()`](https://provetelab.org/sheepdog/reference/combine_rounds.md),
+and never stack the tables by hand (Points of caution, A).
 
 **B · way 1.**
 

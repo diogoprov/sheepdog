@@ -144,6 +144,45 @@ error of the classifier with how often the species calls at the site.
 For a threshold this is what is wanted: the precision at a site depends
 on both. It is not a measure of the classifier alone.
 
+## Conditional predictions and sites without reviewed clips
+
+P(TP) is **conditional** on the site and the species: the predictions
+use the estimated random effects of each level, not only the fixed
+(population-level) effects. This holds for every function that predicts
+from the calibration,
+[`score_detections()`](https://provetelab.org/sheepdog/reference/score_detections.md)
+and
+[`calibrate()`](https://provetelab.org/sheepdog/reference/calibrate.md)
+included. Which effects enter depends on the formula: without a site
+term, as in `m2_species_slope` of
+[`calibration_models()`](https://provetelab.org/sheepdog/reference/calibration_models.md),
+every site of a species has the same threshold.
+
+A site with no reviewed clip has no estimated effect. It gets a
+threshold when it is in `scored` or `cells`, with a warning, and what
+the threshold rests on depends on the model:
+
+|  |  |
+|----|----|
+| model | site effect of an unreviewed site |
+| `lme4`, random site effect | set to 0: P(TP) comes from the fixed effects and the effects of the species, if the species was reviewed elsewhere |
+| `brms`, random site effect | drawn, in each posterior draw, from the effects of the reviewed sites (`sample_new_levels = "uncertainty"` of 'brms'): the posterior is wider, and `threshold_lower` usually higher |
+| `glm` or `lme4`, site as a fixed effect (`tp ~ logit_conf + site`) | cannot be predicted: the threshold is `NA` |
+| `brms`, site as a fixed effect | that of the reference level (the first site): do not use this threshold |
+| no site term | none needed: the same threshold as at the other sites |
+
+With a site x species effect (`m4_species_x_site`), the same applies to
+a combination without reviewed clips even when its site and its species
+were both reviewed, and **no warning is given** in that case; count the
+reviewed clips by site and species to find them. With
+`rule = "precision"` the probabilities are those already in `scored`, so
+the warning is the one of
+[`score_detections()`](https://provetelab.org/sheepdog/reference/score_detections.md).
+
+A threshold for an unreviewed site is that of an average site, and says
+nothing about how the classifier does there. Review some clips of the
+site before relying on it.
+
 ## See also
 
 [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)

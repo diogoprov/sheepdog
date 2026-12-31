@@ -229,6 +229,33 @@ the true activity, false negatives that vary by site) need site-days
 whose true activity is known, that is recordings annotated in full, and
 are not computed here. A sign whose input is missing is <code>NA</code>, not
 <code>FALSE</code>: it was not checked.</p>
+<p><strong>When each sign is raised.</strong> The limits are arguments, and their
+defaults are screening values:</p><table class="table table"><tr><td>sign</td><td>raised when</td><td>not checked (<code>NA</code>) when</td></tr><tr><td>1</td><td>the lowest recall ceiling of the species is below <code>min_ceiling</code> (0.5)</td><td>no <code>recall</code></td></tr><tr><td>2</td><td>the share of true positives kept is below <code>min_tp_kept</code> (0.25)</td><td>no threshold, or no positive clip</td></tr><tr><td>6</td><td>the false-positive rate of two levels of a group differs by more than <code>max_fp_spread</code> (0.3)</td><td>fewer than two levels with <code>min_n</code> (15) clips</td></tr><tr><td>7</td><td>the precision above the threshold is below <code>target_precision</code> (0.95) in <strong>at least one</strong> group</td><td>no group with <code>min_n</code> clips above the threshold</td></tr><tr><td>8</td><td>the worst verdict of <code>curves</code> is <code>"no_curve_reaches_target"</code> or <code>"use_monotone_or_weighted"</code></td><td>no <code>curves</code>, or the worst verdict is <code>"sample_more_near_threshold"</code> or <code>"too_few_clips"</code></td></tr><tr><td>9</td><td>the design effect is above <code>max_deff</code> (2)</td><td>fewer than <code>min_n</code> clips above the threshold, or one per recording</td></tr></table><p><strong>Sign 7.</strong> The groups are the levels of each column of <code>groups</code>: each
+site, for <code>"site"</code>, and each site x level for the other columns. In each,
+the precision is that of the reviewed clips at or above the threshold
+already set for the cell; no new threshold is estimated. It is weighted
+by <code>1 / inclusion_prob</code> when every clip has it, and is the plain share of
+positives otherwise. <code>sign7_share_below</code> is the share of the groups
+checked that are below the target, and any value above 0 raises the sign.
+There is no allowance for sampling error, so a group of 15 clips can
+raise it by chance. Give <code>target_precision</code> the target the thresholds
+were set for: its default is 0.95, while that of <code><a href="suggest_thresholds.html">suggest_thresholds()</a></code>
+is 0.90, and a threshold set for 0.90 is expected to raise the sign at
+0.95.</p>
+<p><strong>Sign 8.</strong> It repeats the verdict of <code><a href="compare_calibration_curves.html">compare_calibration_curves()</a></code>,
+whose limits are the arguments of that function, not of this one. With
+its defaults, and at least 15 effective clips with scores from 0.7
+(<code>min_n</code>, <code>top_from</code>), the sign is clear (<code>"keep_logistic"</code>) when both
+hold:</p><ul><li><p>the calibration error of the logistic in the high score bins exceeds
+that of the best flexible curve by at most 0.03 (<code>max_error</code>);</p></li>
+<li><p>the precision threshold of the logistic is within 0.03 (<code>tolerance</code>) of
+that of the weighted count or, with <code>n_boot &gt; 0</code>, the bootstrap interval
+of their difference includes 0.</p></li>
+</ul><p>It is raised when either fails, and when neither a flexible curve nor the
+weighted count reaches the target. The target is the one given to
+<code><a href="compare_calibration_curves.html">compare_calibration_curves()</a></code>; with several, the worst verdict counts.
+Its curves have no random effects, so the sign is about the logistic form
+and not about the calibration model fitted by <code><a href="fit_calibration.html">fit_calibration()</a></code>.</p>
 <p><strong>Sign 9.</strong> Among the reviewed clips at or above the threshold of their
 cell (all cells of the species together, unweighted), the false
 positives may concentrate in a few recordings, for instance a recording
@@ -299,7 +326,7 @@ then only indicative.</p>
 <span class="r-in"><span>              threshold_column <span class="op">=</span> <span class="st">"threshold_conservative"</span>,</span></span>
 <span class="r-in"><span>              file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".md"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> No reviewed clip has `inclusion_prob`: signs 2 and 6 use every clip, unweighted, and are only indicative.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Warning signs written to /tmp/RtmpePDGVd/file1b663f5cfe63.md</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Warning signs written to /tmp/Rtmp0qLmTA/file19821a0d642e.md</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 8 × 19</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   species_folder threshold sign1_ceiling sign1 sign2_tp_kept sign2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span></span>

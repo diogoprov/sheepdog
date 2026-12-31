@@ -246,7 +246,18 @@ and <code>"bins"</code> the observed precision by bin, for
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>What is compared.</strong> For each curve:</p><ul><li><p><code>cv_logloss</code>: log-loss of held-out clips in <code>k_folds</code>-fold
+    <p><strong>Not the fitted calibration model.</strong> The curves are fitted anew from
+<code>validation</code>, one group at a time, with the score as the only predictor.
+They have no random effects and no pooling between groups, and the
+function does not take the model chosen by <code><a href="select_calibration_model.html">select_calibration_model()</a></code>.
+With the default <code>by = "species_folder"</code>, the clips of all sites of a
+species are put together and differences between sites are ignored. The
+<code>"logistic"</code> curve therefore has the form of <code><a href="fit_calibration.html">fit_calibration()</a></code>, linear
+in the logit, but not its coefficients, and its thresholds differ from
+those of <code><a href="calibrated_thresholds.html">calibrated_thresholds()</a></code>. The verdict is about that form. To
+check the chosen model itself, use <code><a href="calibration_quality.html">calibration_quality()</a></code> and
+<code><a href="compare_thresholds.html">compare_thresholds()</a></code>.</p>
+<p><strong>What is compared.</strong> For each curve:</p><ul><li><p><code>cv_logloss</code>: log-loss of held-out clips in <code>k_folds</code>-fold
 cross-validation, with folds made of whole recordings (<code>cluster</code>), so
 that clips of the same recording are not split between fitting and
 testing. It is dominated by the bulk of the clips, mostly at low

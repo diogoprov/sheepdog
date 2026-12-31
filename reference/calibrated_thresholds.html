@@ -218,6 +218,28 @@ threshold this is what is wanted: the precision at a site depends on
 both. It is not a measure of the classifier alone.</p>
     </div>
     <div class="section level2">
+    <h2 id="conditional-predictions-and-sites-without-reviewed-clips">Conditional predictions and sites without reviewed clips<a class="anchor" aria-label="anchor" href="#conditional-predictions-and-sites-without-reviewed-clips"></a></h2>
+
+
+<p>P(TP) is <strong>conditional</strong> on the site and the species: the predictions use
+the estimated random effects of each level, not only the fixed
+(population-level) effects. This holds for every function that predicts
+from the calibration, <code><a href="score_detections.html">score_detections()</a></code> and <code><a href="calibrate.html">calibrate()</a></code> included.
+Which effects enter depends on the formula: without a site term, as in
+<code>m2_species_slope</code> of <code><a href="calibration_models.html">calibration_models()</a></code>, every site of a species has
+the same threshold.</p>
+<p>A site with no reviewed clip has no estimated effect. It gets a threshold
+when it is in <code>scored</code> or <code>cells</code>, with a warning, and what the threshold
+rests on depends on the model:</p><table class="table table"><tr><td>model</td><td>site effect of an unreviewed site</td></tr><tr><td><code>lme4</code>, random site effect</td><td>set to 0: P(TP) comes from the fixed effects and the effects of the species, if the species was reviewed elsewhere</td></tr><tr><td><code>brms</code>, random site effect</td><td>drawn, in each posterior draw, from the effects of the reviewed sites (<code>sample_new_levels = "uncertainty"</code> of 'brms'): the posterior is wider, and <code>threshold_lower</code> usually higher</td></tr><tr><td><code>glm</code> or <code>lme4</code>, site as a fixed effect (<code>tp ~ logit_conf + site</code>)</td><td>cannot be predicted: the threshold is <code>NA</code></td></tr><tr><td><code>brms</code>, site as a fixed effect</td><td>that of the reference level (the first site): do not use this threshold</td></tr><tr><td>no site term</td><td>none needed: the same threshold as at the other sites</td></tr></table><p>With a site x species effect (<code>m4_species_x_site</code>), the same applies to a
+combination without reviewed clips even when its site and its species were
+both reviewed, and <strong>no warning is given</strong> in that case; count the
+reviewed clips by site and species to find them. With <code>rule = "precision"</code> the probabilities are those already in <code>scored</code>, so the
+warning is the one of <code><a href="score_detections.html">score_detections()</a></code>.</p>
+<p>A threshold for an unreviewed site is that of an average site, and says
+nothing about how the classifier does there. Review some clips of the
+site before relying on it.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="suggest_thresholds.html">suggest_thresholds()</a></code> for thresholds from the reviewed clips of
 each cell; <code><a href="compare_thresholds.html">compare_thresholds()</a></code> to put both side by side; <code><a href="calibrate.html">calibrate()</a></code>,

@@ -219,6 +219,13 @@ the 2.x selection by highest mean AUC. When the refit is singular,
 warns; read `calibration_model.txt` and the comparison before using the
 probabilities.
 
+The probabilities, the thresholds and the history are conditional on the
+site and species effects of the selected model, not population-level. A
+site of `prediction_tables` with no reviewed clip is scored without a
+site effect of its own, with a warning; see the section on conditional
+predictions in
+[`calibrated_thresholds()`](https://provetelab.org/sheepdog/reference/calibrated_thresholds.md).
+
 Wood & Kahl (2024,
 [doi:10.1007/s10336-024-02144-5](https://doi.org/10.1007/s10336-024-02144-5)
 ) describe the conversion of BirdNET confidence scores into
@@ -261,7 +268,7 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #> Scoring XAR (/home/runner/work/_temp/Library/sheepdog/extdata/example/birdnet/XAR/BirdNET_SelectionTable.txt)...
 #>   1866 detections of calibrated species (0 of species NOT calibrated were dropped).
 #> Nights with a reliable detection (p_tp >= 0.95): 339 (k = 1), 268 (k = 2), 217 (k = 3).
-#> Done! Outputs in /tmp/RtmpePDGVd/calibration
+#> Done! Outputs in /tmp/Rtmp0qLmTA/calibration
 #> nightly_detection_history.csv is the input of the analyses; the column 'detection' uses k = 1; detection_k1/k2/k3 give the sensitivity to the rule.
 #>  [1] "calibrated_detections_ARA.csv" "calibrated_detections_BAI.csv"
 #>  [3] "calibrated_detections_NHE.csv" "calibrated_detections_XAR.csv"

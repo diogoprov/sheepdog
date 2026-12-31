@@ -163,7 +163,7 @@ cv |> select(model, auc_mean, auc_sd, n_failed)
 #> 2 m3_plus_site            0.928 0.00640        0
 #> 3 m2_species_slope        0.916 0.00556        0
 #> 4 m1_species_intercept    0.902 0.00544        0
-#> 5 m0_global               0.862 0.0121         0
+#> 5 m0_global               0.862 0.0120         0
 ```
 
 The table is ordered by mean AUC. Read the differences between models
@@ -294,7 +294,7 @@ coef(fit_global)
 #>  -0.5310926   1.5993695
 lme4::fixef(fit_full)
 #> (Intercept)  logit_conf 
-#>  -0.2818956   2.8003919
+#>  -0.2818964   2.8003889
 lme4::VarCorr(fit_full)
 #>  Groups       Name        Std.Dev. Corr  
 #>  site:species (Intercept) 1.19511        
@@ -454,11 +454,14 @@ scores, and still be wrong near the threshold, where it matters;
 cross-validated log-loss, dominated by the bulk, may not show it.
 [`compare_calibration_curves()`](https://provetelab.org/sheepdog/reference/compare_calibration_curves.md)
 fits, for each species, the logistic, a quadratic, a GAM (package
-`mgcv`) and a monotone GAM (package `scam`), and judges them in the high
-score bins and by their thresholds: `threshold_precision`, the cut from
-which the precision of the clips kept, as predicted by the curve,
-reaches the target, is compared with `threshold_weighted`, the same cut
-from the reviewed clips alone (the weighted count of
+`mgcv`) and a monotone GAM (package `scam`), each with the score as the
+only predictor. These are new fits, without the random effects of the
+calibration model: they check the logistic form, not the model chosen
+above. The function judges them in the high score bins and by their
+thresholds: `threshold_precision`, the cut from which the precision of
+the clips kept, as predicted by the curve, reaches the target, is
+compared with `threshold_weighted`, the same cut from the reviewed clips
+alone (the weighted count of
 [`suggest_thresholds()`](https://provetelab.org/sheepdog/reference/suggest_thresholds.md)).
 
 ``` r
@@ -529,8 +532,8 @@ plot_calibration_curves(cmp, validation = val_tab)
 reads the complete selection tables (not only the reviewed clips) and
 predicts P(TP) for every detection of a calibrated species. The tables
 are passed as a vector named by site; the names must match the sites of
-the calibration. A site absent from the calibration is scored with the
-species effects only, with a warning. The night of a detection is its
+the calibration. A site absent from the calibration is scored without a
+site effect of its own, with a warning. The night of a detection is its
 recording date, or the day before for recordings that start before
 `dawn_hour`.
 
@@ -630,6 +633,15 @@ A threshold is `NA` when the cell never reaches the target. With a model
 fitted with `engine = "brms"`, `rule = "probability"` also returns
 `threshold_lower`, the score at which the lower quantile of the
 posterior of P(TP) reaches the target.
+
+The thresholds are conditional on the site and species effects of the
+model, not population-level. A site without reviewed clips has no effect
+of its own: with `lme4` its effect is set to zero, and with `brms` it is
+drawn from those of the reviewed sites, which widens the posterior.
+Either way the threshold is that of an average site; the section on
+conditional predictions of
+[`?calibrated_thresholds`](https://provetelab.org/sheepdog/reference/calibrated_thresholds.md)
+has the details.
 
 Two cautions. With a site effect, P(TP \| score, site) mixes the error
 of the classifier with how often the species calls at the site; for a
