@@ -495,7 +495,11 @@ or months (sign 6, with the main confusing identity when the clips have
 identities), a threshold that misses the target in some group (sign 7, from
 `threshold_by_group()`), a logistic curve wrong near the threshold (sign
 8, from `compare_calibration_curves()`) and false positives that cluster in
-a few recordings (sign 9, the design effect by recording). Each species
+a few recordings (sign 9, the design effect by recording). Sign 7 is raised
+when at least one group with `min_n` clips above the threshold is below
+`target_precision`, which should be the target the threshold was set for;
+sign 8 follows the verdict of `compare_calibration_curves()`. The limits of
+all the signs are in `?warning_signs`. Each species
 gets a verdict: `"trustworthy_with_care"`, `"use_with_caveats"` or
 `"not_trustworthy"`. The verdict describes the heterogeneity of the
 data, that is what the ecological model has to account for, and not the
@@ -510,6 +514,7 @@ full and are not checked.
 ```{r, eval = FALSE}
 warning_signs(val, boot, groups = c("site", "month"),
               threshold_column = "threshold_conservative",
+              target_precision = 0.95,   # the target of `boot`
               curves = compare_calibration_curves(val),
               recall = recall_ceiling(rr, pred, thresholds = boot,
                                       by = c("site", "species_folder"),

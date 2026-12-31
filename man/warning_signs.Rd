@@ -115,6 +115,50 @@ whose true activity is known, that is recordings annotated in full, and
 are not computed here. A sign whose input is missing is \code{NA}, not
 \code{FALSE}: it was not checked.
 
+\strong{When each sign is raised.} The limits are arguments, and their
+defaults are screening values:\tabular{lll}{
+   sign \tab raised when \tab not checked (\code{NA}) when \cr
+   1 \tab the lowest recall ceiling of the species is below \code{min_ceiling} (0.5) \tab no \code{recall} \cr
+   2 \tab the share of true positives kept is below \code{min_tp_kept} (0.25) \tab no threshold, or no positive clip \cr
+   6 \tab the false-positive rate of two levels of a group differs by more than \code{max_fp_spread} (0.3) \tab fewer than two levels with \code{min_n} (15) clips \cr
+   7 \tab the precision above the threshold is below \code{target_precision} (0.95) in \strong{at least one} group \tab no group with \code{min_n} clips above the threshold \cr
+   8 \tab the worst verdict of \code{curves} is \code{"no_curve_reaches_target"} or \code{"use_monotone_or_weighted"} \tab no \code{curves}, or the worst verdict is \code{"sample_more_near_threshold"} or \code{"too_few_clips"} \cr
+   9 \tab the design effect is above \code{max_deff} (2) \tab fewer than \code{min_n} clips above the threshold, or one per recording \cr
+}
+
+
+\strong{Sign 7.} The groups are the levels of each column of \code{groups}: each
+site, for \code{"site"}, and each site x level for the other columns. In each,
+the precision is that of the reviewed clips at or above the threshold
+already set for the cell; no new threshold is estimated. It is weighted
+by \code{1 / inclusion_prob} when every clip has it, and is the plain share of
+positives otherwise. \code{sign7_share_below} is the share of the groups
+checked that are below the target, and any value above 0 raises the sign.
+There is no allowance for sampling error, so a group of 15 clips can
+raise it by chance. Give \code{target_precision} the target the thresholds
+were set for: its default is 0.95, while that of \code{\link[=suggest_thresholds]{suggest_thresholds()}}
+is 0.90, and a threshold set for 0.90 is expected to raise the sign at
+0.95.
+
+\strong{Sign 8.} It repeats the verdict of \code{\link[=compare_calibration_curves]{compare_calibration_curves()}},
+whose limits are the arguments of that function, not of this one. With
+its defaults, and at least 15 effective clips with scores from 0.7
+(\code{min_n}, \code{top_from}), the sign is clear (\code{"keep_logistic"}) when both
+hold:
+\itemize{
+\item the calibration error of the logistic in the high score bins exceeds
+that of the best flexible curve by at most 0.03 (\code{max_error});
+\item the precision threshold of the logistic is within 0.03 (\code{tolerance}) of
+that of the weighted count or, with \code{n_boot > 0}, the bootstrap interval
+of their difference includes 0.
+}
+
+It is raised when either fails, and when neither a flexible curve nor the
+weighted count reaches the target. The target is the one given to
+\code{\link[=compare_calibration_curves]{compare_calibration_curves()}}; with several, the worst verdict counts.
+Its curves have no random effects, so the sign is about the logistic form
+and not about the calibration model fitted by \code{\link[=fit_calibration]{fit_calibration()}}.
+
 \strong{Sign 9.} Among the reviewed clips at or above the threshold of their
 cell (all cells of the species together, unweighted), the false
 positives may concentrate in a few recordings, for instance a recording
